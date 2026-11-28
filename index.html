@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kash Quest – Apprends la Bourse en jouant</title>
+<meta name="theme-color" content="#6d4ae0">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#111827; --muted:#5b6475; --line:#e3e7ef;
+  --gold:#f5b301; --pri:#1f3a8a; --pri-ink:#ffffff; --up:#15803d; --down:#b91c1c; --soft:#eef2ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1320; --card:#171e2e; --ink:#eef1f8; --muted:#a3adc2; --line:#2a3349;
+    --gold:#f5b301; --pri:#6d8cff; --pri-ink:#0e1320; --up:#4ade80; --down:#f87171; --soft:#1d2640; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+#app{max-width:560px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:1.45rem;margin:8px 0 4px}
+h2{font-size:1.1rem;margin:0 0 8px}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--pri);background:var(--soft);padding:3px 8px;border-radius:999px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.muted{color:var(--muted);font-size:.9rem}
+.small{font-size:.78rem;color:var(--muted)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 14px;border-radius:12px;width:100%;text-align:left}
+button:hover{border-color:var(--pri)}
+button.primary{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:600;text-align:center}
+button strong{display:block}
+button span{font-size:.85rem;color:var(--muted)}
+button.primary span{color:inherit;opacity:.85}
+.stack{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.big{font-size:2rem;font-weight:700}
+.up{color:var(--up)} .down{color:var(--down)}
+.date{font-weight:700;color:var(--pri)}
+.news{border-left:4px solid var(--pri);padding:4px 0 4px 12px;margin:8px 0}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar>i{display:block;height:100%;background:var(--pri)}
+svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+ul{padding-left:18px;margin:6px 0}
+li{margin:5px 0}
+.verdict{background:var(--soft);border-radius:12px;padding:12px;margin-top:10px}
+.nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;overflow-x:auto}
+.nav button{width:auto;flex:1 0 auto;text-align:center;padding:9px 12px;font-weight:600;font-size:.9rem;border-radius:999px}
+.nav button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{width:auto;padding:5px 10px;font-size:.82rem;border-radius:999px}
+.chips button.on{background:var(--soft);border-color:var(--pri);color:var(--pri)}
+input[type=search]{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=range]{width:100%}
+.term{padding:10px 0;border-bottom:1px solid var(--line)}
+.term:last-child{border-bottom:0}
+.term b{color:var(--pri)}
+.term .cat{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.opt{margin:6px 0}
+.ok{border-color:var(--up)!important}
+.ko{border-color:var(--down)!important}
+.badge{font-size:.7rem;padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--pri);font-weight:600;margin-left:6px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.brand{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.brand b{font-size:1.3rem;letter-spacing:.01em}
+.brand small{display:block;color:var(--muted);font-size:.78rem}
+.xp{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.xp .bar{flex:1;margin:0}
+.xp .bar>i{background:var(--gold)}
+.hero{background:linear-gradient(135deg,#1f3a8a,#5b3fd1);color:#fff;border-radius:18px;padding:16px;margin:8px 0 12px}
+.hero b{display:block;font-size:1.2rem;margin-bottom:4px}
+.hero p{margin:0;opacity:.92;font-size:.92rem}
+.toast{background:var(--gold);color:#1b2a6b;font-weight:700;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:.88rem}
+.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bd{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.8rem;color:var(--muted)}
+.bd b{display:block;color:var(--ink);font-size:.86rem}
+.bd.lock{opacity:.5}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.brand svg{width:46px;height:auto;flex:none}
+.say{display:flex;align-items:flex-end;gap:10px}
+.mwrap{flex:none}
+.mwrap svg{height:auto}
+.bubble{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;flex:1;min-width:0;font-size:.95rem}
+.bubble p{margin:6px 0}
+.bubble b.who{display:block;color:var(--pri);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.brand>div{min-width:0}
+.brand b{white-space:nowrap}
+button.primary span{display:block;margin-top:2px}
+@media (min-width:900px){.brand svg{width:54px}}
+.top{display:flex;flex-direction:column;gap:2px}
+.only-wide{display:none}
+.game,.pgrid,.cols2,.cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.game .card,.pgrid .card,.cols2 .card,.cards .card{margin:0}
+.pr h2,.g-act h2{margin-top:0}
+@media (pointer:coarse){.chips button{padding:9px 14px}button{min-height:44px}.nav button{min-height:40px}}
+@media (min-width:760px){
+  .stack.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards,.cols2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media (min-width:900px){
+  body{font-size:17px}
+  #app{max-width:1100px;padding:20px 32px 56px}
+  .top{flex-direction:row;align-items:center;justify-content:space-between;gap:24px}
+  .top .xp{width:340px}
+  .nav button{flex:0 0 auto;padding:10px 22px;font-size:.95rem}
+  h1{font-size:1.9rem}
+  .hero{padding:24px 28px}.hero b{font-size:1.5rem}.hero p{font-size:1.02rem;max-width:720px}
+  .stack.cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .game{grid-template-columns:1.05fr 1fr;grid-template-areas:"news val" "act val";align-items:start}
+  .g-news{grid-area:news}.g-val{grid-area:val}.g-act{grid-area:act}
+  .pgrid{grid-template-columns:minmax(320px,1fr) 1.25fr;align-items:start}
+  .pgrid .pl{display:grid;gap:12px;align-content:start}
+  .only-wide{display:block}.only-narrow{display:none}
+  #lexlist{columns:2;column-gap:32px}
+  .term{break-inside:avoid}
+}
+@font-face{font-family:'KQ';font-weight:800;font-style:normal;font-display:swap;src:url(data:font/woff;base64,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) format('woff')}
+@font-face{font-family:'KQ';font-weight:600;font-style:normal;font-display:swap;src:url(data:font/woff;base64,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) format('woff')}
+/* ===== identité Kash Quest v0.7 : 4 styles au choix ===== */
+:root{
+  --navy:#1b1f5e; --violet:#6d4ae0; --pri:#4b32c3; --gold:#ffc233; --soft:#f0ecff;
+  --bg:#fbf8f1; --line:#1b1f5e22; --shadow:#1b1f5e; --pri-ink:#fff;
+  --acc:#ffc233; --acc2:#ffe08a; --acc-ink:#1b1f5e; --on-bg:#1b1f5e; --on-ink:#ffc233;
+  --hero:linear-gradient(135deg,#3a2aa8 0%,#6d4ae0 60%,#8f73f2 100%); --hero-ink:#fff;
+  --rad:20px; --radb:14px; --bw:2px; --sh:0 4px 0 var(--shadow); --shb:0 3px 0 var(--shadow); --shp:0 0 0 var(--shadow);
+  --dots:1; --hhead:none; --hls:-.01em;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1033; --card:#1a1c4d; --ink:#f4f1ff; --muted:#b4b2dc; --line:#ffffff1f; --soft:#262866;
+    --pri:#a99bff; --pri-ink:#0f1033; --shadow:#000; --on-bg:#ffc233; --on-ink:#1b1f5e; }
+}
+html[data-theme="arcade"]{
+  --bg:#0b0820; --card:#15103a; --ink:#f6f3ff; --muted:#a9a3d6; --line:#29f0ff26; --soft:#221a5c;
+  --pri:#ff7cf5; --pri-ink:#0b0820; --shadow:#29f0ff; --navy:#29f0ff; --gold:#ffe14a; --violet:#a855f7;
+  --acc:#29f0ff; --acc2:#8cf7ff; --acc-ink:#06121a; --on-bg:#ff3df0; --on-ink:#fff;
+  --hero:linear-gradient(135deg,#ff3df0 0%,#7c3aed 55%,#2b1d86 100%); --hero-ink:#fff;
+  --up:#3dff9a; --down:#ff5d7a; --rad:10px; --radb:8px; --bw:2px;
+  --sh:0 0 0 1px #29f0ff55,0 0 22px #29f0ff40; --shb:0 0 12px #29f0ff55; --shp:0 0 4px #29f0ff;
+  --hhead:uppercase; --hls:.04em;
+}
+html[data-theme="ocean"]{
+  --bg:#eaf9fd; --card:#ffffff; --ink:#0b3a4a; --muted:#4f7a88; --line:#0b3a4a14; --soft:#dff4f8;
+  --pri:#0369a1; --pri-ink:#fff; --shadow:#9fd8e6; --navy:#0b3a4a; --gold:#ffb703; --violet:#0ea5e9;
+  --acc:#5eead4; --acc2:#99f6e4; --acc-ink:#053b44; --on-bg:#0369a1; --on-ink:#fff;
+  --hero:linear-gradient(135deg,#0ea5e9 0%,#14b8a6 100%); --hero-ink:#fff;
+  --up:#15803d; --down:#be123c; --rad:26px; --radb:18px; --bw:1.5px;
+  --sh:0 10px 28px #0a507a1a; --shb:0 4px 10px #0a507a1f; --shp:0 1px 2px #0a507a22; --dots:0;
+}
+html[data-theme="studio"]{
+  --bg:#f5f5f0; --card:#ffffff; --ink:#111111; --muted:#5f5f58; --line:#11111122; --soft:#ecece4;
+  --pri:#111111; --pri-ink:#fff; --shadow:#111111; --navy:#111111; --gold:#c6ff3d; --violet:#111111;
+  --acc:#c6ff3d; --acc2:#d9ff7a; --acc-ink:#111111; --on-bg:#111111; --on-ink:#c6ff3d;
+  --hero:#111111; --hero-ink:#fff; --up:#15803d; --down:#b91c1c;
+  --rad:8px; --radb:6px; --bw:1.5px; --sh:none; --shb:none; --shp:none; --dots:0; --hls:-.03em;
+}
+body{
+  background:var(--bg);
+  background-image:radial-gradient(var(--line) 1.2px,transparent 1.3px);
+  background-size:22px 22px;
+}
+html[data-theme="ocean"] body,html[data-theme="studio"] body{background-image:none}
+h1,h2,.big,.brand b,.hero b,.who,.tag,button.primary,.nav button,.bd b,.stack.cols>button strong{font-family:'KQ',system-ui,sans-serif}
+h1,h2,.big,.brand b,.hero b,.stack.cols>button strong{font-weight:800;letter-spacing:var(--hls);text-transform:var(--hhead)}
+.nav button,button.primary{font-weight:600}
+.card{border:var(--bw) solid var(--shadow);border-radius:var(--rad);box-shadow:var(--sh)}
+.bubble{border:var(--bw) solid var(--shadow);border-radius:var(--rad) var(--rad) var(--rad) 4px;background:var(--soft)}
+button{border:var(--bw) solid var(--shadow);border-radius:var(--radb);box-shadow:var(--shb);transition:transform .08s,box-shadow .08s,background .15s}
+button:hover{border-color:var(--shadow);background:var(--soft)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:var(--shp)}
+button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--shadow);font-size:1.02rem}
+button.primary:hover{background:var(--acc2)}
+button.primary span{color:var(--acc-ink);opacity:.8}
+.nav{background:transparent;backdrop-filter:blur(6px)}
+.nav button{border-radius:999px}
+.nav button.on{background:var(--on-bg);color:var(--on-ink);border-color:var(--shadow)}
+.chips button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--shadow)}
+.tag{background:var(--acc);color:var(--acc-ink);border:var(--bw) solid var(--shadow);font-weight:800}
+.hero{background:var(--hero);color:var(--hero-ink);border:var(--bw) solid var(--shadow);border-radius:calc(var(--rad) + 4px);box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98f,#ffc233 60%,#f29a00);opacity:.22}
+.hero::before{content:"";position:absolute;left:-40px;bottom:-50px;width:110px;height:110px;border-radius:50%;border:12px solid #ffffff22}
+.hero .say{position:relative;z-index:1}
+.xp .bar{height:12px;border:var(--bw) solid var(--shadow);background:var(--card);border-radius:99px}
+.xp .bar>i{background:repeating-linear-gradient(135deg,var(--acc) 0 8px,var(--acc2) 8px 16px)}
+.bar>i{background:var(--pri)}
+.toast{background:var(--acc);color:var(--acc-ink);border:var(--bw) solid var(--shadow);box-shadow:var(--shb);font-family:'KQ',system-ui,sans-serif;font-weight:600}
+.bd{border:var(--bw) solid var(--shadow);border-radius:var(--radb)}
+.bd:not(.lock){background:var(--acc);color:var(--acc-ink)}
+.bd:not(.lock) b{color:var(--acc-ink)}
+.bd.lock{opacity:.55;border-style:dashed}
+.news{border-left:6px solid var(--acc)}
+.verdict{border:2px dashed var(--pri);background:var(--soft)}
+.term b,.date{color:var(--pri)}
+.stack.cols>button{border-top:8px solid var(--c,var(--acc));border-radius:var(--rad)}
+.stack.cols>button:nth-child(5n+1){--c:#ff6f91}.stack.cols>button:nth-child(5n+2){--c:#ffc233}.stack.cols>button:nth-child(5n+3){--c:#3ec9a7}.stack.cols>button:nth-child(5n+4){--c:#8b6cf0}.stack.cols>button:nth-child(5n+5){--c:#4aa3ff}
+html[data-theme="studio"] .stack.cols>button{--c:#111}
+html[data-theme="studio"] .stack.cols>button:nth-child(odd){--c:#c6ff3d}
+html[data-theme="studio"] .hero::after,html[data-theme="studio"] .hero::before{opacity:.12}
+.brand b{font-size:1.45rem}
+.brand small{font-weight:600}
+input[type=search]{border:var(--bw) solid var(--shadow);border-radius:var(--radb)}
+::selection{background:var(--acc);color:var(--acc-ink)}
+/* sélecteur de style */
+@media (max-width:520px){.nav{gap:4px}.nav button{padding:9px 6px;font-size:.82rem;flex:1 1 0;min-width:0}}
+.step.now{outline:3px solid var(--acc);outline-offset:3px}
+.step.ok-step{opacity:.75}
+.step p{margin:6px 0 10px}
+.themes{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.themes small{color:var(--muted);font-weight:600;font-size:.78rem;margin-right:2px}
+.themes button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;box-shadow:none;border:2px solid var(--shadow)}
+.themes button.on{outline:3px solid var(--acc);outline-offset:2px}
+.themes button[data-theme="sticker"]{background:linear-gradient(135deg,#ffc233 50%,#6d4ae0 50%)}
+.themes button[data-theme="arcade"]{background:linear-gradient(135deg,#29f0ff 50%,#ff3df0 50%)}
+.themes button[data-theme="ocean"]{background:linear-gradient(135deg,#5eead4 50%,#0ea5e9 50%)}
+.themes button[data-theme="studio"]{background:linear-gradient(135deg,#c6ff3d 50%,#111 50%)}
+.themes button:active:not(:disabled){transform:none}
+@media (pointer:coarse){.themes button{min-height:30px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   DONNÉES — prototype v0.2
+   Niveaux d'indices et de prix arrondis (valeurs approximatives,
+   hors dividendes). À remplacer par des données officielles
+   avant toute diffusion.
+   ============================================================ */
+const SCENARIOS = [
+  {
+    id:"2008", title:"La crise de 2008", theme:"Panique bancaire", asset:"un indice de 500 grandes entreprises américaines (S&P 500)",
+    intro:"Une grande banque américaine s'effondre et la panique gagne le monde entier.",
+    terms:["krach","recession","liquidite","bc","horizon"],
+    steps:[
+      {d:"29 août 2008",p:1283,news:"Les marchés sont nerveux à cause de la crise des prêts immobiliers américains, mais rien ne s'écroule encore."},
+      {d:"15 sept. 2008",p:1193,news:"Lehman Brothers, une banque d'affaires géante, fait faillite. Les journaux parlent d'un séisme financier."},
+      {d:"10 oct. 2008",p:899,news:"Les Bourses du monde entier chutent semaine après semaine. Les banques n'osent plus se prêter d'argent entre elles."},
+      {d:"20 nov. 2008",p:752,news:"La récession s'installe, le chômage grimpe. Beaucoup d'experts parlent de la pire crise depuis 1929."},
+      {d:"9 mars 2009",p:677,news:"Ton placement a perdu presque la moitié de sa valeur. Autour de toi, on dit que la Bourse ne remontera jamais."},
+      {d:"31 déc. 2009",p:1115,news:"Les banques centrales ont injecté énormément d'argent. L'économie se stabilise, mais personne n'en est sûr."},
+      {d:"31 déc. 2012",p:1426,news:"Quatre ans plus tard, la reprise est solide. Voyons où tu en es."}
+    ]
+  },
+  {
+    id:"2020", title:"Le krach du Covid (2020)", theme:"Chute éclair", asset:"un indice de 500 grandes entreprises américaines (S&P 500)",
+    intro:"Un virus arrête le monde et la Bourse chute à une vitesse jamais vue.",
+    terms:["volatilite","krach","bc","haussier"],
+    steps:[
+      {d:"19 fév. 2020",p:3386,news:"Les marchés battent des records. Un nouveau virus circule en Chine, mais cela semble loin."},
+      {d:"28 fév. 2020",p:2954,news:"En une semaine, la Bourse a perdu plus de 10 %. Le virus arrive en Europe."},
+      {d:"16 mars 2020",p:2386,news:"Les confinements commencent. Les marchés s'effondrent, certains jours sont parmi les pires de l'histoire."},
+      {d:"23 mars 2020",p:2237,news:"Incertitude totale : personne ne sait combien de temps cela va durer."},
+      {d:"30 juin 2020",p:3100,news:"Les États et les banques centrales ont mis en place des aides massives. La Bourse a vivement rebondi."},
+      {d:"31 déc. 2020",p:3756,news:"Des vaccins arrivent et la Bourse bat de nouveaux records. Voyons où tu en es."}
+    ]
+  },
+  {
+    id:"1987", title:"Le Lundi noir (1987)", theme:"Chute en une journée", asset:"un indice de 500 grandes entreprises américaines (S&P 500)",
+    intro:"En une seule journée, la Bourse américaine perd plus de 20 %.",
+    terms:["krach","volatilite","taux","horizon"],
+    steps:[
+      {d:"25 août 1987",p:337,news:"Cinq ans de hausse presque sans pause. Tout le monde est optimiste."},
+      {d:"16 oct. 1987",p:282,news:"Les taux d'intérêt montent et les investisseurs s'inquiètent. La semaine a été difficile."},
+      {d:"19 oct. 1987",p:225,news:"« Lundi noir » : la Bourse américaine s'effondre de plus de 20 % en une seule journée, du jamais vu."},
+      {d:"4 déc. 1987",p:224,news:"Le choc a été violent, mais l'économie ne s'est pas effondrée."},
+      {d:"30 déc. 1988",p:277,news:"Un an après, la Bourse remonte."},
+      {d:"29 déc. 1989",p:353,news:"Tu as retrouvé et même dépassé ton niveau de départ. Voyons où tu en es."}
+    ]
+  },
+  {
+    id:"2000", title:"La bulle internet (2000)", theme:"Bulle spéculative", asset:"un indice de 500 grandes entreprises américaines (S&P 500)",
+    intro:"Tout le monde veut acheter des entreprises d'internet, même celles qui ne gagnent pas d'argent.",
+    terms:["bulle","speculation","fomo","per","horizon"],
+    steps:[
+      {d:"24 mars 2000",p:1527,news:"Les entreprises d'internet valent des fortunes, même celles qui perdent de l'argent. Tout le monde veut en acheter."},
+      {d:"14 avr. 2000",p:1357,news:"Premier gros coup de froid : les valeurs technologiques chutent fortement."},
+      {d:"21 sept. 2001",p:966,news:"Après les attentats du 11 septembre, les marchés rouvrent après quelques jours de fermeture et plongent."},
+      {d:"9 oct. 2002",p:777,news:"De nombreuses entreprises font faillite. La Bourse a perdu près de la moitié de sa valeur depuis son sommet."},
+      {d:"31 déc. 2003",p:1112,news:"La reprise est là, mais la confiance est encore fragile."},
+      {d:"9 oct. 2007",p:1565,news:"Sept ans et demi après, tu retrouves enfin ton niveau de départ. Voyons où tu en es."}
+    ]
+  },
+  {
+    id:"2022", title:"Inflation et hausse des taux (2022)", theme:"Inflation", asset:"un indice de 500 grandes entreprises américaines (S&P 500)",
+    intro:"Les prix montent, les banques centrales relèvent leurs taux et la Bourse recule.",
+    terms:["inflation","taux","bc","baissier"],
+    steps:[
+      {d:"3 janv. 2022",p:4797,news:"Après deux ans de hausse, tout va bien. Mais les prix commencent à augmenter plus vite que prévu : c'est l'inflation."},
+      {d:"16 juin 2022",p:3667,news:"Les banques centrales relèvent leurs taux pour freiner l'inflation. Actions et obligations baissent en même temps."},
+      {d:"12 oct. 2022",p:3577,news:"La guerre en Ukraine et le prix de l'énergie pèsent sur l'économie."},
+      {d:"30 déc. 2022",p:3840,news:"Année difficile : l'indice a perdu environ un cinquième de sa valeur sur l'année."},
+      {d:"29 déc. 2023",p:4770,news:"L'inflation ralentit et les investisseurs deviennent plus confiants. Tu n'as pas encore retrouvé ton niveau de départ."},
+      {d:"31 déc. 2024",p:5882,news:"Le marché atteint de nouveaux sommets. Voyons où tu en es."}
+    ]
+  },
+  {
+    id:"1929", title:"La crise de 1929", theme:"Horizon très long", asset:"un indice de 30 grandes entreprises américaines (Dow Jones)",
+    intro:"La plus grande crise boursière de l'histoire : il faudra 25 ans pour retrouver le niveau de départ.",
+    terms:["krach","speculation","levier","recession","horizon"],
+    steps:[
+      {d:"3 sept. 1929",p:381,news:"Les « Années folles » : beaucoup d'Américains achètent des actions en empruntant de l'argent."},
+      {d:"29 oct. 1929",p:230,news:"« Mardi noir » : panique générale, des millions d'actions sont vendues en une journée."},
+      {d:"13 nov. 1929",p:199,news:"Ceux qui avaient emprunté pour acheter sont ruinés."},
+      {d:"17 avr. 1930",p:294,news:"Un rebond trompeur : beaucoup croient la crise terminée."},
+      {d:"8 juil. 1932",p:41,news:"La Bourse a perdu près de 90 %. Les banques ferment, le chômage est énorme."},
+      {d:"31 déc. 1936",p:180,news:"La reprise est lente mais bien réelle."},
+      {d:"23 nov. 1954",p:383,news:"Vingt-cinq ans plus tard, tu retrouves ton niveau de 1929. Voyons où tu en es."}
+    ]
+  },
+  {
+    id:"btc", title:"Bitcoin : la montagne russe (2017-2022)", theme:"Un seul actif très risqué", asset:"un seul actif très volatil : le Bitcoin (une cryptomonnaie)",
+    intro:"Un actif unique qui monte de façon spectaculaire, puis chute encore plus vite.",
+    terms:["volatilite","risque","fomo","diversification","speculation"],
+    steps:[
+      {d:"1 janv. 2017",p:1000,news:"Le Bitcoin, une monnaie numérique sans banque, intrigue. Peu de gens en parlent."},
+      {d:"17 déc. 2017",p:19500,news:"Le Bitcoin explose. Les médias parlent partout de gens devenus millionnaires, et chacun a peur de rater l'occasion."},
+      {d:"15 déc. 2018",p:3500,news:"Un an plus tard, le Bitcoin a perdu plus de 80 % depuis son sommet."},
+      {d:"31 déc. 2020",p:29000,news:"Le Bitcoin repart à la hausse, porté par un nouvel engouement."},
+      {d:"10 nov. 2021",p:68000,news:"Nouveau record. Tout le monde en parle de nouveau."},
+      {d:"21 nov. 2022",p:16000,news:"La chute de la plateforme FTX fait plonger le marché des cryptomonnaies. Voyons où tu en es."}
+    ]
+  }
+];
+
+const LEX = [
+ {id:"bourse",t:"Bourse",c:"Bases",d:"Un marché organisé où des acheteurs et des vendeurs échangent des actions, des obligations et d'autres titres."},
+ {id:"action",t:"Action",c:"Bases",d:"Une petite part d'une entreprise. En achetant une action, tu deviens actionnaire : tu possèdes un minuscule morceau de la société."},
+ {id:"actionnaire",t:"Actionnaire",c:"Bases",d:"Personne ou organisation qui possède des actions d'une entreprise."},
+ {id:"obligation",t:"Obligation",c:"Bases",d:"Un prêt que tu fais à une entreprise ou à un État. En échange, il te verse des intérêts et te rembourse à la date prévue."},
+ {id:"indice",t:"Indice boursier",c:"Bases",d:"Un chiffre qui résume l'évolution d'un groupe d'entreprises. Le CAC 40 regroupe 40 grandes entreprises françaises, le S&P 500 en regroupe 500 américaines."},
+ {id:"etf",t:"ETF (tracker)",c:"Bases",d:"Un fonds coté en Bourse qui copie un indice. Avec une seule part, tu possèdes un petit morceau de beaucoup d'entreprises à la fois."},
+ {id:"titre",t:"Titre financier",c:"Bases",d:"Nom général pour une action, une obligation, un ETF ou tout produit qui s'échange sur les marchés."},
+ {id:"dividende",t:"Dividende",c:"Bases",d:"Une partie des bénéfices qu'une entreprise reverse à ses actionnaires."},
+ {id:"cours",t:"Cours",c:"Bases",d:"Le prix d'un titre à un instant donné. Il change en permanence selon l'offre et la demande."},
+ {id:"capitalisation",t:"Capitalisation boursière",c:"Bases",d:"La valeur totale d'une entreprise en Bourse : le cours d'une action multiplié par le nombre d'actions."},
+ {id:"ipo",t:"Introduction en Bourse (IPO)",c:"Bases",d:"Le moment où une entreprise vend ses actions au public pour la première fois."},
+ {id:"benefice",t:"Bénéfice",c:"Bases",d:"Ce qu'il reste à une entreprise après avoir payé toutes ses dépenses. C'est ce qui intéresse les actionnaires."},
+ {id:"per",t:"PER",c:"Bases",d:"Rapport entre le cours d'une action et le bénéfice par action. Il aide à voir si une action est chère par rapport à ce que l'entreprise gagne."},
+ {id:"haussier",t:"Marché haussier",c:"Marchés",d:"Période où les cours montent durablement. On parle aussi de « bull market »."},
+ {id:"baissier",t:"Marché baissier",c:"Marchés",d:"Période où les cours baissent durablement, souvent de plus de 20 %. On parle aussi de « bear market »."},
+ {id:"krach",t:"Krach",c:"Marchés",d:"Une chute très rapide et brutale des cours, souvent accompagnée de panique."},
+ {id:"bulle",t:"Bulle spéculative",c:"Marchés",d:"Quand des prix montent bien plus que la valeur réelle parce que tout le monde achète en espérant revendre plus cher. Quand elle éclate, les prix s'effondrent."},
+ {id:"volatilite",t:"Volatilité",c:"Marchés",d:"À quel point un prix bouge. Un titre très volatil monte et descend fortement en peu de temps."},
+ {id:"inflation",t:"Inflation",c:"Marchés",d:"La hausse générale des prix. Avec de l'inflation, 100 € permettent d'acheter moins de choses qu'avant."},
+ {id:"taux",t:"Taux d'intérêt",c:"Marchés",d:"Le prix de l'argent emprunté. Quand les taux montent, emprunter coûte plus cher, ce qui pèse souvent sur la Bourse."},
+ {id:"bc",t:"Banque centrale",c:"Marchés",d:"Institution (comme la BCE en Europe) qui contrôle la monnaie et fixe les taux directeurs."},
+ {id:"recession",t:"Récession",c:"Marchés",d:"Période où l'économie d'un pays se contracte : moins de production, plus de chômage."},
+ {id:"risque",t:"Risque",c:"Stratégie",d:"La possibilité que le résultat soit différent de ce que tu espères, notamment de perdre de l'argent. En général, plus le rendement espéré est élevé, plus le risque l'est aussi."},
+ {id:"rendement",t:"Rendement",c:"Stratégie",d:"Ce qu'un placement rapporte, souvent exprimé en pourcentage par an."},
+ {id:"diversification",t:"Diversification",c:"Stratégie",d:"Ne pas mettre tous ses œufs dans le même panier : répartir son argent entre plusieurs entreprises, secteurs et pays."},
+ {id:"horizon",t:"Horizon de placement",c:"Stratégie",d:"La durée pendant laquelle tu peux laisser ton argent investi sans en avoir besoin. Plus il est long, mieux tu peux supporter les baisses."},
+ {id:"interets",t:"Intérêts composés",c:"Stratégie",d:"Quand les gains rapportent à leur tour des gains. Avec le temps, l'effet devient très puissant."},
+ {id:"speculation",t:"Spéculation",c:"Stratégie",d:"Parier sur des variations de prix à court terme, avec un risque élevé de perte. C'est différent d'un investissement à long terme."},
+ {id:"levier",t:"Effet de levier",c:"Stratégie",d:"Utiliser de l'argent emprunté pour investir davantage. Il amplifie les gains, mais aussi les pertes."},
+ {id:"liquidite",t:"Liquidités",c:"Stratégie",d:"De l'argent disponible tout de suite (compte courant, livret). Aussi : la facilité à revendre un titre rapidement."},
+ {id:"biais",t:"Biais émotionnels",c:"Stratégie",d:"Réflexes psychologiques qui faussent nos décisions, comme la peur de rater une occasion ou la peur de perdre."},
+ {id:"fomo",t:"FOMO",c:"Stratégie",d:"« Fear Of Missing Out » : la peur de rater une occasion, qui pousse à acheter parce que tout le monde le fait."},
+ {id:"plusvalue",t:"Plus-value / moins-value",c:"Stratégie",d:"Gain (plus-value) ou perte (moins-value) quand tu revends un titre à un prix différent de celui d'achat."},
+ {id:"courtier",t:"Courtier (broker)",c:"Pratique",d:"L'intermédiaire (banque ou plateforme) par lequel on passe ses ordres en Bourse."},
+ {id:"comptetitres",t:"Compte-titres",c:"Pratique",d:"Le compte qui permet de détenir des actions, des ETF ou des obligations."},
+ {id:"pea",t:"PEA",c:"Pratique",d:"Plan d'Épargne en Actions : une enveloppe française pour investir surtout en actions européennes, avec des règles fiscales avantageuses si on garde longtemps. À voir avec un adulte."},
+ {id:"ordremarche",t:"Ordre au marché",c:"Pratique",d:"Tu achètes ou vends tout de suite au meilleur prix disponible. C'est rapide, mais le prix exact n'est pas garanti."},
+ {id:"ordrelimite",t:"Ordre à cours limité",c:"Pratique",d:"Tu fixes le prix maximum d'achat ou minimum de vente. L'ordre ne s'exécute que si ce prix est atteint."},
+ {id:"carnet",t:"Carnet d'ordres",c:"Pratique",d:"La liste des ordres d'achat et de vente en attente pour un titre, avec leurs prix."},
+ {id:"frais",t:"Frais",c:"Pratique",d:"Ce que coûtent les placements : frais de courtage à chaque ordre, frais de gestion chaque année. Petits en apparence, importants sur le long terme."},
+ {id:"fiscalite",t:"Fiscalité",c:"Pratique",d:"Les impôts sur les gains d'un placement. Les règles dépendent du pays et du type de compte."},
+ {id:"epargne",t:"Épargne",c:"Pratique",d:"L'argent mis de côté. L'épargne n'est pas forcément investie en Bourse."},
+ {id:"patrimoine",t:"Patrimoine",c:"Pratique",d:"L'ensemble de ce que l'on possède (épargne, biens, placements) moins ce que l'on doit."}
+];
+const LEXMAP = Object.fromEntries(LEX.map(x => [x.id, x]));
+const CATS = ["Tous","Bases","Marchés","Stratégie","Pratique"];
+
+const LESSONS = [
+ {t:"C'est quoi la Bourse ?",
+  body:"La Bourse est un marché où l'on achète et vend de petites parts d'entreprises, les actions. Si l'entreprise gagne de l'argent et que les gens croient en elle, son cours monte. Sinon, il baisse. Un actionnaire peut gagner en revendant plus cher qu'il n'a acheté, ou grâce aux dividendes (une part des bénéfices que l'entreprise verse à ses actionnaires).",
+  q:"Quand tu achètes une action, tu deviens…", o:["prêteur de l'entreprise","propriétaire d'une petite part de l'entreprise","client de l'entreprise"], g:1,
+  why:"Une action est une part de propriété. Prêter de l'argent, c'est le principe de l'obligation."},
+ {t:"Action, obligation, ETF",
+  body:"L'action est une part d'entreprise : elle peut rapporter beaucoup, mais fluctue. L'obligation est un prêt : elle rapporte moins, mais plus régulièrement. L'ETF est un panier qui copie un indice (par exemple 500 entreprises) : une seule ligne, beaucoup d'entreprises.",
+  q:"Quel produit copie un indice comme le S&P 500 ?", o:["Une action","Une obligation","Un ETF"], g:2,
+  why:"Un ETF (ou tracker) réplique un indice, ce qui permet d'être diversifié avec un seul achat."},
+ {t:"Risque et rendement",
+  body:"En général, plus un placement peut rapporter, plus il peut aussi te faire perdre. Il n'existe pas de rendement élevé garanti. Les promesses de gains rapides et sûrs sont le signe numéro un d'une arnaque.",
+  q:"Quelqu'un te promet 30 % de gain garanti par mois. Que penses-tu ?", o:["Excellente affaire","Très suspect : probable arnaque","Normal pour la Bourse"], g:1,
+  why:"Aucun placement honnête ne peut garantir un tel rendement. Méfie-toi des promesses de gains rapides."},
+ {t:"Pourquoi les prix bougent ?",
+  body:"Le prix d'une action est l'accord du moment entre un acheteur et un vendeur. S'il y a plus d'acheteurs que de vendeurs, le prix monte. Dans le cas inverse, il baisse. Les nouvelles changent l'envie d'acheter ou de vendre : résultats d'une entreprise, hausse des taux, crise, rumeur. Les prix bougent aussi un peu sans raison claire : c'est du bruit.",
+  q:"Une entreprise annonce de bien meilleurs résultats que prévu. Que se passe-t-il le plus souvent ?", o:["Plus d'acheteurs arrivent et le cours monte","Le cours baisse, car c'est trop beau","Rien ne change jamais"], g:0,
+  why:"Une bonne nouvelle donne envie d'acheter : la demande augmente et le prix monte. Mais le marché anticipe parfois déjà la nouvelle."},
+ {t:"Lire un graphique",
+  body:"Un graphique de cours montre le prix d'un titre au fil du temps. La variation, c'est le changement en pourcentage. La volatilité, c'est l'ampleur des mouvements : un titre très volatil monte et descend fort. Attention aux pourcentages : si un titre perd 50 %, il doit gagner 100 % pour revenir à son point de départ (100 € devient 50 €, puis 50 € doivent redevenir 100 €).",
+  q:"Un titre perd 50 %. Quelle hausse faut-il pour revenir au prix de départ ?", o:["+50 %","+75 %","+100 %"], g:2,
+  why:"On part d'une base plus petite : 50 € doivent doubler pour revenir à 100 €. C'est pour cela que limiter les grosses pertes compte autant."},
+ {t:"Le pouvoir du temps",
+  body:"Avec les intérêts composés, tes gains rapportent à leur tour des gains. Plus tu commences tôt, plus l'effet est fort. Essaie le simulateur ci-dessous (hypothèse de rendement fixe, uniquement pour comprendre le principe : la réalité fluctue).",
+  calc:true,
+  q:"Les intérêts composés, c'est quand…", o:["tes gains rapportent à leur tour des gains","la banque prend plus de frais","ton argent est bloqué"], g:0,
+  why:"C'est l'effet « boule de neige » : plus la période est longue, plus il est puissant."},
+ {t:"L'inflation, l'ennemie de l'argent qui dort",
+  body:"L'inflation, c'est la hausse générale des prix. Avec 3 % d'inflation, ce que tu achètes 100 € aujourd'hui coûte 103 € dans un an. Si ton argent dort sur un compte à 0 %, il reste à 100 € mais il achète moins : tu perds du pouvoir d'achat. C'est l'une des raisons pour lesquelles on place de l'argent sur le long terme, en acceptant un risque raisonnable.",
+  q:"Les prix montent de 3 % et ton argent rapporte 1 %. Ton pouvoir d'achat…", o:["augmente","baisse","reste identique"], g:1,
+  why:"Ton argent gagne 1 % mais les prix montent de 3 % : tu peux acheter un peu moins qu'avant."},
+ {t:"Ne pas mettre tous ses œufs dans le même panier",
+  body:"La diversification consiste à répartir son argent entre beaucoup d'entreprises, de secteurs et de pays. Si l'une s'effondre, elle pèse peu dans l'ensemble. Une seule action peut tomber à zéro ; un indice de 500 entreprises, beaucoup moins probablement.",
+  q:"Pourquoi un ETF sur 500 entreprises est-il moins risqué qu'une seule action ?", o:["Il ne baisse jamais","La chute d'une entreprise pèse peu dans l'ensemble","Il est garanti par l'État"], g:1,
+  why:"Il peut baisser (comme en 2008), mais le risque lié à une seule entreprise est dilué."},
+ {t:"Les frais : petits mais méchants",
+  body:"Chaque ordre, chaque année de gestion peut coûter des frais. Ils paraissent petits, mais ils s'accumulent et s'appliquent aussi aux gains futurs. Exemple : 10 000 € à 5 % par an pendant 30 ans donnent environ 43 200 €. Avec 1 % de frais par an (donc 4 % net), on obtient environ 32 400 € : le quart du résultat a disparu.",
+  q:"Deux placements rapportent 5 % par an. L'un prend 1 % de frais par an. Après 30 ans, l'écart est…", o:["négligeable","d'environ 25 % du capital final","d'exactement 1 %"], g:1,
+  why:"Les frais se cumulent année après année : 1 % par an sur 30 ans réduit le capital final d'environ un quart. Compare toujours les frais."},
+ {t:"Passer un ordre",
+  body:"Un ordre au marché s'exécute tout de suite au prix du moment. Un ordre à cours limité s'exécute seulement si ton prix est atteint. Le carnet d'ordres, c'est la liste des offres d'achat et de vente en attente, comme une file d'attente.",
+  q:"Tu veux acheter, mais au maximum à 50 €. Quel ordre ?", o:["Ordre au marché","Ordre à cours limité","Aucun des deux"], g:1,
+  why:"L'ordre à cours limité te garantit de ne pas payer plus que ton prix maximum."},
+ {t:"Tes émotions, ton pire ennemi",
+  body:"Peur de perdre, peur de rater une occasion (FOMO), euphorie : les émotions poussent à acheter haut et vendre bas. Les investisseurs expérimentés se fixent une stratégie à l'avance et un horizon de placement, pour ne pas décider sous le coup de la panique.",
+  q:"Un titre chute de 30 % et tout le monde panique. Premier réflexe ?", o:["Vendre vite","Me rappeler mon horizon et ma stratégie avant d'agir","Emprunter pour acheter encore plus"], g:1,
+  why:"Décider à froid vaut mieux que réagir sous la peur. Emprunter pour acheter amplifie les risques."}
+];
+
+const START = 1000;
+const eur = n => Math.round(n).toLocaleString("fr-FR") + " €";
+const pct = n => (n >= 0 ? "+" : "") + (n * 100).toFixed(1).replace(".", ",") + " %";
+
+let V = { tab:"parcours", sub:"lecons", rival:"equilibre", newsFor:null, fiche:null, ffilter:"Tous", art:null, cat:"Tous", q:"", open:0, ans:{}, calc:{ p:500, m:50, r:5, n:20 } };
+let S = null;
+
+/* ---------- jeu ---------- */
+function newGame(id){
+  const sc = SCENARIOS.find(s => s.id === id);
+  S = { sc, i:0, units: START / sc.steps[0].p, cash:0, log:[] };
+  render();
+}
+function value(i){ return S.units * S.sc.steps[i].p + S.cash; }
+function act(a){
+  const st = S.sc.steps[S.i];
+  const peak = Math.max(...S.sc.steps.slice(0, S.i + 1).map(x => x.p));
+  const dd = 1 - st.p / peak;
+  if (a === "sellhalf" && S.units > 0){
+    S.cash += S.units * 0.5 * st.p; S.units *= 0.5; S.log.push({ i:S.i, p:st.p, dd, type:"sell" });
+  } else if (a === "sellall" && S.units > 0){
+    S.cash += S.units * st.p; S.units = 0; S.log.push({ i:S.i, p:st.p, dd, type:"sell" });
+  } else if (a === "buy" && S.cash > 0){
+    S.units += S.cash / st.p; S.cash = 0; S.log.push({ i:S.i, p:st.p, dd, type:"buy" });
+  }
+  S.i++;
+  render();
+}
+function chart(upTo){
+  const steps = S.sc.steps, W = 520, H = 190, pad = 14;
+  const pts = steps.slice(0, upTo + 1).map(s => s.p);
+  const lo = Math.min(...pts) * 0.95, hi = Math.max(...pts) * 1.05;
+  const n = steps.length - 1;
+  const x = i => pad + (W - 2 * pad) * (i / n);
+  const y = p => H - pad - (H - 2 * pad) * ((p - lo) / (hi - lo));
+  const line = pts.map((p, i) => x(i).toFixed(1) + "," + y(p).toFixed(1)).join(" ");
+  const base = y(steps[0].p).toFixed(1);
+  const marks = S.log.filter(l => l.i <= upTo).map(l =>
+    `<circle cx="${x(l.i).toFixed(1)}" cy="${y(l.p).toFixed(1)}" r="6" fill="${l.type === "sell" ? "var(--down)" : "var(--up)"}"/>`).join("");
+  const last = pts.length - 1;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution du prix">
+    <line x1="${pad}" x2="${W - pad}" y1="${base}" y2="${base}" stroke="var(--line)" stroke-dasharray="4 4"/>
+    <polyline points="${line}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${marks}
+    <circle cx="${x(last).toFixed(1)}" cy="${y(pts[last]).toFixed(1)}" r="5" fill="var(--pri)"/>
+  </svg>
+  <div class="small">Ligne pointillée = ton prix de départ. Points rouges = ventes, verts = rachats. Dates non à l'échelle.</div>`;
+}
+function termList(ids){
+  return ids.map(id => LEXMAP[id]).filter(Boolean).map(x =>
+    `<div class="term"><b>${x.t}</b><br><span class="muted">${x.d}</span></div>`).join("");
+}
+
+function viewPlay(){
+  if (!S){
+    return `
+    ${heroHTML()}
+    <div class="stack cols">
+      ${SCENARIOS.map(s => `<button data-sc="${s.id}"><strong>${G.done["sc:" + s.id] ? "✓ " : ""}${s.title}<span class="badge">${s.theme}</span></strong><span>${s.intro}</span></button>`).join("")}
+    </div>
+    <div class="card small">Simulation pédagogique, sans argent réel et sans conseil en investissement. Les niveaux de prix sont arrondis et approximatifs (prototype, hors dividendes). Les performances passées ne préjugent pas des performances futures.</div>`;
+  }
+  if (S.i >= S.sc.steps.length - 1) return viewEnd();
+  const sc = S.sc, i = S.i, st = sc.steps[i], n = sc.steps.length - 1;
+  const v = value(i), ch = v / START - 1;
+  const invested = S.units > 0, hasCash = S.cash > 0;
+  let buttons = "";
+  if (invested){
+    buttons += `<button data-act="hold"><strong>Garder</strong><span>Je ne touche à rien et j'attends.</span></button>
+      <button data-act="sellhalf"><strong>Vendre la moitié</strong><span>Je sécurise une partie.</span></button>
+      <button data-act="sellall"><strong>Tout vendre</strong><span>Je passe en liquidités.</span></button>`;
+  }
+  if (hasCash){
+    buttons += `<button data-act="buy"><strong>Tout racheter</strong><span>Je réinvestis mes liquidités (${eur(S.cash)}).</span></button>`;
+    if (!invested) buttons += `<button data-act="hold"><strong>Rester en liquidités</strong><span>J'attends que ça se calme.</span></button>`;
+  }
+  return `
+    <div class="row"><span class="tag">${sc.title}</span><span class="small">Étape ${i + 1} / ${n + 1}</span></div>
+    <div class="bar"><i style="width:${(i / n) * 100}%"></i></div>
+    <div class="game">
+    <div class="card g-news">
+      <div class="date">${st.d}</div>
+      <div class="news">${st.news}${i === 0 ? ` <br><br><b>Tu viens d'investir 1 000 € virtuels dans ${sc.asset}.</b>` : ""}</div>
+    </div>
+    <div class="card g-val">
+      <div class="muted">Ton patrimoine virtuel</div>
+      <div class="row"><span class="big">${eur(v)}</span><span class="${ch >= 0 ? "up" : "down"}"><b>${pct(ch)}</b></span></div>
+      <div class="small">Investi : ${eur(S.units * st.p)} · Liquidités : ${eur(S.cash)}</div>
+      ${chart(i)}
+    </div>
+    <div class="g-act"><h2>Que fais-tu ?</h2>
+    <div class="stack">${buttons}</div></div>
+    </div>
+    <p class="small"><button data-quit="1" style="width:auto;padding:6px 10px;font-size:.8rem">Quitter la partie</button></p>`;
+}
+
+function viewEnd(){
+  const sc = S.sc, steps = sc.steps, last = steps.length - 1;
+  const p0 = steps[0].p, pL = steps[last].p;
+  const final = value(last), buyHold = START * pL / p0, diff = final - buyHold;
+  const sells = S.log.filter(l => l.type === "sell");
+  const panic = sells.some(s => s.dd >= 0.15);
+  const goodTiming = sells.some(s => s.dd < 0.15 && Math.min(...steps.slice(s.i + 1).map(x => x.p)) < s.p * 0.9);
+  let title, text;
+  if (sells.length === 0){
+    title = "Profil : l'investisseur patient";
+    text = "Tu n'as pas touché à ton placement malgré la tension. Sur un horizon long, c'est souvent ce qui paie, à condition de ne pas avoir besoin de l'argent et d'avoir un actif diversifié. Attention : cette règle ne protège pas d'un actif unique qui s'effondre.";
+  } else if (panic && final < buyHold){
+    title = "Profil : le vendeur de panique";
+    text = "Tu as vendu pendant la baisse, quand tout le monde avait peur. Tu as transformé une perte temporaire en perte réelle et raté le rebond éventuel. C'est le piège le plus courant, même chez les professionnels.";
+  } else if (panic){
+    title = "Profil : le rebondisseur";
+    text = "Tu as vendu dans la tempête, mais tu as su racheter plus bas : bien joué. C'est très difficile à répéter, car personne ne sait où est le point bas avant d'y être passé.";
+  } else if (goodTiming && final >= buyHold){
+    title = "Profil : le stratège (ou le chanceux ?)";
+    text = "Tu as vendu avant la chute et tu as fait mieux qu'un placement laissé tranquille. Réussir une fois ne prouve pas que tu saurais recommencer : il faut aussi trouver le bon moment pour racheter, et c'est là que la plupart échouent.";
+  } else {
+    title = "Profil : le prudent qui ajuste";
+    text = "Tu as modifié ton placement en cours de route. Compare ton résultat à celui d'un investisseur qui n'a rien fait : chaque décision a un coût ou un bénéfice.";
+  }
+  award("sc:" + sc.id, 20);
+  if (sells.length === 0) flag("patient");
+  return `
+    <span class="tag">${sc.title} · Résultat</span>
+    <h1>${eur(final)}</h1>
+    <div class="${final >= START ? "up" : "down"}"><b>${pct(final / START - 1)}</b> depuis ton départ</div>
+    <div class="cols2">
+    <div class="card">
+      ${chart(last)}
+      <table>
+        <tr><td>Ton résultat</td><td>${eur(final)}</td></tr>
+        <tr><td>Si tu n'avais rien touché</td><td>${eur(buyHold)}</td></tr>
+        <tr><td>Si tu étais resté en liquidités</td><td>${eur(START)}</td></tr>
+        <tr><td>Écart avec « ne rien faire »</td><td class="${diff >= 0 ? "up" : "down"}">${(diff >= 0 ? "+" : "−") + eur(Math.abs(diff))}</td></tr>
+      </table>
+      <div class="verdict"><b>${title}</b><br>${text}</div>
+    </div>
+    <div class="card">
+      <h2>Mots à connaître pour ce scénario</h2>
+      ${termList(sc.terms)}
+    </div>
+    </div>
+    <div class="stack">
+      <button class="primary" data-share="sc">Défie un copain<span>Copie ton score et envoie-le</span></button>
+      <button data-sc="${sc.id}"><strong>Rejouer ce scénario</strong><span>Essaie une autre stratégie</span></button>
+      <button data-quit="1"><strong>Choisir un autre scénario</strong></button>
+    </div>
+    <p class="small">Simulation pédagogique, sans argent réel ni conseil en investissement. Prix approximatifs, hors dividendes.</p>`;
+}
+
+/* ---------- apprendre ---------- */
+function calcResult(){
+  const {p, m, r, n} = V.calc;
+  const g = Math.pow(1 + r / 100, n);
+  const i = Math.pow(1 + r / 100, 1 / 12) - 1;
+  const fv = p * g + (i > 0 ? m * (g - 1) / i : m * 12 * n);
+  const paid = p + m * 12 * n;
+  return { fv, paid, gain: fv - paid };
+}
+function calcHTML(){
+  const c = V.calc, res = calcResult();
+  return `<div class="verdict">
+    <div class="row"><span>Mise de départ</span><b><span id="c_p">${c.p}</span> €</b></div>
+    <input type="range" min="0" max="2000" step="50" value="${c.p}" data-calc="p">
+    <div class="row"><span>Versement par mois</span><b><span id="c_m">${c.m}</span> €</b></div>
+    <input type="range" min="0" max="300" step="10" value="${c.m}" data-calc="m">
+    <div class="row"><span>Rendement annuel supposé</span><b><span id="c_r">${c.r}</span> %</b></div>
+    <input type="range" min="0" max="10" step="1" value="${c.r}" data-calc="r">
+    <div class="row"><span>Durée</span><b><span id="c_n">${c.n}</span> ans</b></div>
+    <input type="range" min="1" max="40" step="1" value="${c.n}" data-calc="n">
+    <table>
+      <tr><td>Total versé</td><td id="c_paid">${eur(res.paid)}</td></tr>
+      <tr><td>Gains cumulés</td><td id="c_gain" class="up">${eur(res.gain)}</td></tr>
+      <tr><td>Valeur finale</td><td id="c_fv">${eur(res.fv)}</td></tr>
+    </table>
+    <div class="small">Hypothèse théorique à rendement constant : la réalité fluctue et peut être négative, sans garantie.</div>
+  </div>`;
+}
+function viewLearn(){
+  const L = LESSONS;
+  return `
+    <h1>Apprendre la finance</h1>
+    <p class="muted">${L.length} mini-leçons, chacune avec une question pour vérifier que tu as compris.</p>
+    <div class="cards">${L.map((l, k) => {
+      const open = V.open === k, a = V.ans[k];
+      let body = "";
+      if (open){
+        body = `<p>${l.body}</p>${l.calc ? calcHTML() : ""}
+          <p><b>${l.q}</b></p>
+          ${l.o.map((o, j) => {
+            let cls = "";
+            if (a !== undefined){ if (j === l.g) cls = "ok"; else if (j === a) cls = "ko"; }
+            return `<div class="opt"><button class="${cls}" data-quiz="${k}:${j}">${o}</button></div>`;
+          }).join("")}
+          ${a !== undefined ? `<div class="verdict"><b>${a === l.g ? "Bravo !" : "Pas tout à fait."}</b> ${l.why}</div>` : ""}`;
+      }
+      return `<div class="card">
+        <button data-lesson="${k}" style="border:0;padding:0;background:none"><strong>${k + 1}. ${l.t}${a !== undefined ? `<span class="badge">${a === l.g ? "réussi" : "à revoir"}</span>` : ""}</strong></button>
+        ${body}</div>`;
+    }).join("")}</div>
+    <p class="small">Contenu pédagogique général, sans conseil en investissement.</p>`;
+}
+
+/* ---------- lexique ---------- */
+function lexList(){
+  const q = V.q.trim().toLowerCase();
+  const items = LEX.filter(x => (V.cat === "Tous" || x.c === V.cat) &&
+    (!q || x.t.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)))
+    .sort((a, b) => a.t.localeCompare(b.t, "fr"));
+  return items.length
+    ? items.map(x => `<div class="term"><div class="cat">${x.c}</div><b>${x.t}</b><br><span class="muted">${x.d}</span></div>`).join("")
+    : `<p class="muted">Aucun mot trouvé.</p>`;
+}
+function viewLex(){
+  return `
+    <h1>Lexique de la finance</h1>
+    <p class="muted">${LEX.length} mots expliqués simplement.</p>
+    <input type="search" id="q" placeholder="Rechercher un mot…" value="${V.q.replace(/"/g, "&quot;")}">
+    <div class="chips">${CATS.map(c => `<button data-cat="${c}" class="${V.cat === c ? "on" : ""}">${c}</button>`).join("")}</div>
+    <div class="card" id="lexlist">${lexList()}</div>`;
+}
+
+/* ============================================================
+   MODULES v0.3 : fiches, simulateur de portefeuille, journal
+   Les prix de départ et les paramètres ci-dessous sont des valeurs
+   d'ENTRAÎNEMENT fictives, pas de vraies cotations.
+   "sym" = symbole à adapter selon l'API de données choisie
+   (branchement d'une API : voir le guide de Kamil).
+   ============================================================ */
+const INSTR = [
+ {id:"monde",type:"etf",name:"ETF Monde",sub:"Grandes entreprises de pays développés",tags:["actions"],sym:"",p0:100,mu:.0012,vol:.022,
+  one:"Un seul achat pour posséder un petit morceau d'un très grand nombre d'entreprises (plus d'un millier) dans les pays développés.",
+  how:"Il copie un indice « monde ». Quand l'ensemble de ces entreprises progresse, sa valeur monte.",
+  risks:"Il baisse quand les marchés baissent (2008, 2020, 2022). Les entreprises américaines y pèsent souvent très lourd. Rien n'est garanti.",
+  q:"S'il perdait 30 % en quelques mois, saurais-je attendre plusieurs années sans vendre ?",
+  terms:["etf","indice","diversification","horizon"]},
+ {id:"cac",type:"etf",name:"ETF CAC 40",sub:"40 grandes entreprises cotées à Paris",tags:["actions"],sym:"",p0:100,mu:.0010,vol:.026,
+  one:"Un fonds qui copie le CAC 40, l'indice des 40 grandes entreprises cotées à Paris.",
+  how:"Sa valeur suit celle de ces 40 entreprises, pondérées selon leur taille en Bourse.",
+  risks:"Seulement 40 entreprises et une seule place : quelques grands groupes pèsent beaucoup, et la diversification est bien plus faible qu'avec un ETF monde.",
+  q:"Ai-je déjà beaucoup d'argent lié à l'économie française (épargne, immobilier, emploi) ?",
+  terms:["etf","indice","diversification","capitalisation"]},
+ {id:"sp500",type:"etf",name:"ETF S&P 500",sub:"500 grandes entreprises américaines",tags:["actions","tech"],sym:"",p0:100,mu:.0013,vol:.025,
+  one:"Un fonds qui copie le S&P 500, l'indice de 500 grandes entreprises américaines.",
+  how:"Sa valeur suit celle de ces 500 entreprises, où les très grandes sociétés de la tech pèsent lourd.",
+  risks:"Un seul pays et, pour un investisseur en euros, une exposition au dollar. Une baisse des grandes valeurs technologiques le fait fortement reculer.",
+  q:"Suis-je à l'aise avec l'idée de miser sur un seul pays ?",
+  terms:["etf","indice","volatilite","diversification"]},
+ {id:"oblig",type:"etf",name:"ETF Obligations d'État",sub:"Prêts à des États",tags:["oblig"],sym:"",p0:100,mu:.0006,vol:.007,
+  one:"Un fonds qui regroupe des obligations d'États : tu prêtes de l'argent à des pays, qui te versent des intérêts.",
+  how:"Il rapporte surtout des intérêts. Il bouge en général moins que les actions.",
+  risks:"Sa valeur baisse quand les taux d'intérêt montent (ce qui s'est produit en 2022), et l'inflation peut grignoter les gains. Il est moins risqué que les actions, pas sans risque.",
+  q:"Pourquoi voudrais-je un placement plus calme, et pour combien de temps ?",
+  terms:["obligation","taux","inflation","risque"]},
+ {id:"apple",type:"action",name:"Apple",sub:"Technologie, États-Unis",tags:["actions","tech"],sym:"AAPL",p0:100,mu:.0014,vol:.038,
+  one:"Entreprise américaine de technologie connue pour l'iPhone, les ordinateurs Mac et ses services (App Store, abonnements).",
+  how:"Elle gagne de l'argent en vendant des appareils et des services payants.",
+  risks:"Dépendance à quelques produits phares, concurrence, règles imposées par les États, et chaîne de fabrication complexe.",
+  q:"Est-ce que je comprends comment cette entreprise gagne de l'argent ?",
+  terms:["action","benefice","per","capitalisation"]},
+ {id:"lvmh",type:"action",name:"LVMH",sub:"Luxe, France",tags:["actions","luxe"],sym:"MC.PA",p0:100,mu:.0012,vol:.040,
+  one:"Groupe français du luxe : mode, maroquinerie, parfums, vins et spiritueux.",
+  how:"Elle vend des produits haut de gamme à une clientèle mondiale, avec de fortes marges quand les marques sont désirées.",
+  risks:"Dépend de la richesse des clients et de la mode, sensible à la conjoncture mondiale et aux monnaies.",
+  q:"Que se passe-t-il pour cette entreprise si les clients dépensent moins ?",
+  terms:["action","recession","volatilite","per"]},
+ {id:"total",type:"action",name:"TotalEnergies",sub:"Énergie, France",tags:["actions","energie"],sym:"TTE.PA",p0:100,mu:.0010,vol:.032,
+  one:"Groupe français d'énergie : pétrole, gaz, électricité et énergies renouvelables.",
+  how:"Elle gagne de l'argent en produisant et vendant de l'énergie ; ses résultats suivent beaucoup les prix du pétrole et du gaz.",
+  risks:"Prix de l'énergie très changeants, transition énergétique, réglementation, tensions politiques.",
+  q:"Cette entreprise me semble-t-elle durable pour les 10 prochaines années ?",
+  terms:["action","dividende","volatilite","risque"]},
+ {id:"airbus",type:"action",name:"Airbus",sub:"Aéronautique, Europe",tags:["actions","aero"],sym:"AIR.PA",p0:100,mu:.0012,vol:.040,
+  one:"Constructeur européen d'avions commerciaux, d'hélicoptères et de matériel de défense et d'espace.",
+  how:"Elle gagne de l'argent en livrant des avions aux compagnies aériennes, avec des commandes qui s'étalent sur des années.",
+  risks:"Retards de livraison, dépendance aux fournisseurs, trafic aérien qui varie avec les crises, sécurité.",
+  q:"Que se passe-t-il pour cette entreprise lors d'une crise comme celle de 2020 ?",
+  terms:["action","recession","capitalisation","risque"]}
+];
+const INMAP = Object.fromEntries(INSTR.map(x => [x.id, x]));
+
+const EVENTS = [
+ {t:"Les taux d'intérêt montent plus que prévu.", e:{actions:-.03, oblig:-.015}, why:"Quand les taux montent, emprunter coûte plus cher et les obligations existantes perdent de la valeur."},
+ {t:"Une grande entreprise de la tech annonce des résultats décevants.", e:{tech:-.06}, why:"Une mauvaise nouvelle sur un secteur touche toutes les entreprises qui lui ressemblent."},
+ {t:"Le prix du pétrole grimpe.", e:{energie:.05, aero:-.03}, why:"Le pétrole plus cher aide les producteurs d'énergie et pèse sur les compagnies aériennes, donc sur leurs fournisseurs."},
+ {t:"La demande de produits de luxe ralentit.", e:{luxe:-.06}, why:"Les ventes de luxe dépendent beaucoup de la confiance des clients."},
+ {t:"Les voyages en avion battent des records.", e:{aero:.06}, why:"Plus de trafic aérien signifie plus de commandes d'avions."},
+ {t:"La banque centrale rassure les marchés.", e:{actions:.025, oblig:.01}, why:"Les messages des banques centrales influencent les attentes sur les taux et sur l'économie."},
+ {t:"Une crise politique inquiète les investisseurs.", e:{actions:-.04, oblig:.015}, why:"En période d'inquiétude, certains investisseurs fuient les actions pour des placements jugés plus sûrs."},
+ {t:"Des résultats solides sont publiés dans la tech.", e:{tech:.05}, why:"De bons résultats rassurent sur les bénéfices futurs."}
+];
+
+/* ---------- simulateur de portefeuille (marché d'entraînement) ---------- */
+const SEASON = 26, FEE = 0.001, CASH0 = 10000;
+let P = null;
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r){ let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function newSeason(seed){
+  const px = {}, chg = {};
+  INSTR.forEach(x => { px[x.id] = x.p0; chg[x.id] = 0; });
+  P = { w:0, cash:CASH0, pos:{}, px, chg, hist:[CASH0], bench:[CASH0], rand:mulberry(seed || (Date.now() % 2147483647)), fees:0, evs:[], amt:1000, last:null, maxShare:0 };
+  P.news = {}; INSTR.forEach(x => { P.news[x.id] = []; });
+  P.bots = { equilibre:botNew("equilibre"), audacieux:botNew("audacieux") };
+}
+function pval(){ return P.cash + INSTR.reduce((s, x) => s + (P.pos[x.id] || 0) * P.px[x.id], 0); }
+function stepWeek(){
+  if (P.w >= SEASON) return;
+  const ev = P.rand() < 0.35 ? EVENTS[Math.floor(P.rand() * EVENTS.length)] : null;
+  INSTR.forEach(x => {
+    let r = x.mu + x.vol * gauss(P.rand);
+    if (ev) x.tags.forEach(t => { if (ev.e[t]) r += ev.e[t]; });
+    const np = Math.max(1, P.px[x.id] * (1 + r));
+    P.chg[x.id] = np / P.px[x.id] - 1; P.px[x.id] = np;
+  });
+  P.w++; P.last = ev; P.evs.push(ev ? { w:P.w, t:ev.t } : null);
+  INSTR.forEach(x => {
+    const hit = ev && x.tags.some(t => ev.e[t]), c = P.chg[x.id];
+    if (hit) P.news[x.id].push({ w:P.w, t:ev.t, why:ev.why, c });
+    else if (Math.abs(c) > 0.03) P.news[x.id].push({ w:P.w, t:"Mouvement sans nouvelle précise.", why:"Les prix bougent parfois sans raison claire : c'est du bruit de marché, pas forcément un signal.", c });
+  });
+  Object.values(P.bots).forEach(botStep);
+  P.hist.push(pval());
+  P.bench.push(CASH0 * P.px.monde / INMAP.monde.p0);
+  const inv = pval() - P.cash;
+  if (inv > 0){ const ms = Math.max(...INSTR.map(x => (P.pos[x.id] || 0) * P.px[x.id])) / pval(); P.maxShare = Math.max(P.maxShare, ms); }
+}
+function order(id, side){
+  const px = P.px[id];
+  if (side === "buy"){
+    const cap = P.cash / (1 + FEE);
+    const A = P.amt === "max" ? cap : Math.min(P.amt, cap);
+    if (A < 1) return;
+    P.pos[id] = (P.pos[id] || 0) + A / px; P.cash -= A * (1 + FEE); P.fees += A * FEE;
+  } else {
+    const u = P.pos[id] || 0; if (u <= 0) return;
+    const sellU = P.amt === "max" ? u : Math.min(u, P.amt / px);
+    const gross = sellU * px;
+    P.pos[id] = u - sellU; if (P.pos[id] < 1e-9) delete P.pos[id];
+    P.cash += gross * (1 - FEE); P.fees += gross * FEE;
+  }
+}
+function lineChart(series, W, H){
+  W = W || 520; H = H || 180; const pad = 14;
+  const all = series.flatMap(s => s.pts), lo = Math.min(...all) * 0.97, hi = Math.max(...all) * 1.03;
+  const n = Math.max(1, Math.max(...series.map(s => s.pts.length)) - 1);
+  const x = i => pad + (W - 2 * pad) * (i / n), y = p => H - pad - (H - 2 * pad) * ((p - lo) / (hi - lo || 1));
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la valeur du portefeuille">` +
+    series.map(s => `<polyline points="${s.pts.map((p, i) => x(i).toFixed(1) + "," + y(p).toFixed(1)).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.w || 3}" ${s.dash ? 'stroke-dasharray="6 5"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`).join("") + `</svg>`;
+}
+function mdd(a){ let pk = a[0], m = 0; a.forEach(v => { pk = Math.max(pk, v); m = Math.max(m, 1 - v / pk); }); return m; }
+
+/* ---------- rival IA, coach, actualités ---------- */
+const BOTS = {
+ equilibre:{ name:"Rival Équilibre", desc:"Diversifié : il répartit son argent, rééquilibre toutes les 4 semaines si besoin, et ne panique jamais.",
+   t:{ monde:.5, oblig:.25, sp500:.1, apple:.05, lvmh:.05, total:.05 }, rebal:true, start:"Semaine 0 : il répartit son argent sur plusieurs ETF et quelques actions." },
+ audacieux:{ name:"Rival Audacieux", desc:"Concentré : il parie sur quelques actions et ne rééquilibre jamais, même quand ça baisse.",
+   t:{ apple:.25, lvmh:.2, airbus:.2, total:.15, sp500:.2 }, rebal:false, start:"Semaine 0 : il parie sur quelques actions et un ETF S&P 500." }
+};
+function botVal(b){ return b.cash + INSTR.reduce((s, x) => s + (b.pos[x.id] || 0) * P.px[x.id], 0); }
+function botAlloc(b, targets, msg){
+  const v = botVal(b);
+  INSTR.forEach(x => {
+    const want = (targets[x.id] || 0) * v, cur = (b.pos[x.id] || 0) * P.px[x.id];
+    if (cur > want){ const sv = cur - want; b.pos[x.id] = want / P.px[x.id]; b.cash += sv * (1 - FEE); if (b.pos[x.id] < 1e-9) delete b.pos[x.id]; }
+  });
+  INSTR.forEach(x => {
+    const want = (targets[x.id] || 0) * v, cur = (b.pos[x.id] || 0) * P.px[x.id];
+    if (want > cur){ const bv = Math.min(want - cur, b.cash / (1 + FEE)); if (bv > 0.01){ b.pos[x.id] = (b.pos[x.id] || 0) + bv / P.px[x.id]; b.cash -= bv * (1 + FEE); } }
+  });
+  b.log.push({ w:P.w, t:msg });
+}
+function botNew(key){
+  const b = { key, cash:CASH0, pos:{}, hist:[CASH0], log:[] };
+  botAlloc(b, BOTS[key].t, BOTS[key].start);
+  return b;
+}
+function botStep(b){
+  const c = BOTS[b.key];
+  if (P.w % 4 === 0){
+    if (c.rebal){
+      const v = botVal(b); let dmax = 0;
+      INSTR.forEach(x => { const sh = (b.pos[x.id] || 0) * P.px[x.id] / v; dmax = Math.max(dmax, Math.abs(sh - (c.t[x.id] || 0))); });
+      if (dmax > 0.02) botAlloc(b, c.t, "Semaine " + P.w + " : il rééquilibre, car sa répartition s'est éloignée de plus de 2 points de sa cible.");
+      else b.log.push({ w:P.w, t:"Semaine " + P.w + " : il ne touche à rien, sa répartition reste proche de sa cible." });
+    } else b.log.push({ w:P.w, t:"Semaine " + P.w + " : il garde ses positions, même quand ça baisse." });
+  }
+  b.hist.push(botVal(b));
+}
+const COACH_Q = ["Si ce titre perdait 20 % demain, aurais-tu besoin de cet argent ?", "Est-ce la nouvelle ou ton émotion qui te donne envie d'agir ?", "Que ferait un investisseur patient à ta place ?", "Combien tes frais ont-ils coûté depuis le début ?", "Ton portefeuille tiendrait-il le coup lors d'une crise comme celle de 2008 ?"];
+function coachCard(){
+  if (P.w === 0) return `<div class="card">${say("happy", `<b class="who">Kashy, ton coach</b><p>Bienvenue ! Répartis ton argent, puis avance d'une semaine. Je t'explique ce qui se passe, sans jamais te dire quoi acheter.</p>`, 72)}</div>`;
+  const val = pval(), wk = P.hist[P.w] / P.hist[P.w - 1] - 1;
+  const rb = P.bots[V.rival], rwk = rb.hist[P.w] / rb.hist[P.w - 1] - 1;
+  const nPos = INSTR.filter(x => (P.pos[x.id] || 0) > 0).length;
+  const maxNow = Math.max(0, ...INSTR.map(x => (P.pos[x.id] || 0) * P.px[x.id])) / val, cashShare = P.cash / val;
+  let me;
+  if (nPos === 0) me = "tu n'as encore rien acheté : ton argent ne risque rien, mais il ne travaille pas non plus.";
+  else if (maxNow > 0.4) me = "plus de 40 % de ton portefeuille est dans un seul titre : une mauvaise nouvelle sur ce titre te toucherait fort.";
+  else if (nPos >= 3) me = "ta répartition est assez diversifiée : une mauvaise nouvelle ne touche qu'une partie de ton portefeuille.";
+  else me = "tu as peu de titres : demande-toi ce que changerait une répartition plus large.";
+  if (cashShare > 0.5 && nPos > 0) me += " Plus de la moitié reste en liquidités.";
+  const happened = P.last ? P.last.t + " " + P.last.why : "semaine calme, sans nouvelle marquante. Les prix bougent quand même un peu : c'est normal.";
+  const mood = nPos === 0 || maxNow > 0.4 ? "think" : wk < -0.02 ? "worried" : "happy";
+  return `<div class="card">${say(mood, `<b class="who">Kashy, ton coach</b>
+    <p><b>Ce qui s'est passé :</b> ${happened}</p>
+    <p><b>Ton portefeuille :</b> ${me}</p>
+    <p><b>Cette semaine :</b> toi ${pct(wk)}, ${BOTS[V.rival].name} ${pct(rwk)}.</p>
+    <p class="muted"><i>${COACH_Q[P.w % COACH_Q.length]}</i></p>`, 72)}
+    <div class="small">Kashy explique, il ne recommande aucun produit réel.</div></div>`;
+}
+function rivalCard(){
+  const b = P.bots[V.rival], c = BOTS[V.rival], val = pval(), bv = botVal(b), last = b.log[b.log.length - 1];
+  return `<div class="card"><span class="tag">Rival IA</span>
+    <div class="chips">${Object.keys(BOTS).map(k => `<button data-rival="${k}" class="${V.rival === k ? "on" : ""}">${BOTS[k].name.replace("Rival ", "")}</button>`).join("")}</div>
+    <p class="muted">${c.desc}</p>
+    <div class="row"><span>Sa valeur</span><b>${eur(bv)} (${pct(bv / CASH0 - 1)})</b></div>
+    <div class="row"><span>La tienne</span><b>${eur(val)} (${pct(val / CASH0 - 1)})</b></div>
+    <div class="small">${last ? last.t : ""}</div></div>`;
+}
+function newsPanel(id){
+  const a = P.news[id].slice(-4).reverse();
+  if (!a.length) return `<div class="verdict small">Aucune actualité pour l'instant. Avance d'une semaine.</div>`;
+  return `<div class="verdict">${a.map(n => `<div class="term"><b>Semaine ${n.w}</b> · <span class="${n.c >= 0 ? "up" : "down"}">${pct(n.c)}</span><br>${n.t}<br><span class="small">${n.why}</span></div>`).join("")}<div class="small">Actualités d'entraînement fictives, liées au marché fictif.</div></div>`;
+}
+
+function viewPort(){
+  if (!P){
+    return `
+    <h1>Simulateur de portefeuille</h1>
+    <p class="muted">Tu gères 10 000 € <b>virtuels</b> pendant 26 semaines. Tu choisis parmi des ETF et des actions, tu avances semaine après semaine, et tu vois comment réagissent tes choix face aux événements.</p>
+    <div class="card">
+      <b>Marché d'entraînement</b>
+      <p class="muted">Les prix de cette version sont <b>fictifs</b> : ils évoluent au hasard, avec des événements inventés pour apprendre. Ils ne représentent pas de vraies cotations. Une version hébergée par Kamil pourra utiliser des cours réels différés.</p>
+      <ul class="muted"><li>Frais de 0,1 % à chaque ordre, comme sur une vraie plateforme.</li><li>Ton résultat est comparé à un simple ETF Monde et à deux rivaux IA, avec des règles claires.</li><li>Un coach t'explique chaque semaine ce qui s'est passé, sans recommander de produit réel.</li><li>Pour chaque titre, un bouton « Actus » montre ses dernières nouvelles (fictives).</li></ul>
+    </div>
+    <button class="primary" data-newseason="1">Commencer une saison<span>10 000 € virtuels · 26 semaines</span></button>
+    <p class="small">Simulation pédagogique, sans argent réel ni conseil en investissement.</p>`;
+  }
+  if (P.w >= SEASON) return viewPortEnd();
+  const val = pval(), ret = val / CASH0 - 1, br = P.bench[P.bench.length - 1] / CASH0 - 1;
+  const amts = [[500, "500 €"], [1000, "1 000 €"], [2000, "2 000 €"], ["max", "Tout"]];
+  const rows = INSTR.map(x => {
+    const u = P.pos[x.id] || 0, v = u * P.px[x.id], share = val ? v / val : 0, c = P.chg[x.id];
+    return `<div class="term">
+      <div class="row"><b>${x.name}</b><span>${P.px[x.id].toFixed(2).replace(".", ",")} €</span></div>
+      <div class="row small"><span>${u > 0 ? `Tu en détiens pour ${eur(v)} (${(share * 100).toFixed(0)} %)` : x.sub}</span><span class="${c >= 0 ? "up" : "down"}">${P.w ? pct(c) : ""}</span></div>
+      <div class="chips"><button data-buy="${x.id}">Acheter</button><button data-sell="${x.id}"${u > 0 ? "" : " disabled"}>Vendre</button><button data-news="${x.id}" class="${V.newsFor === x.id ? "on" : ""}">Actus</button><button data-gofiche="${x.id}">Fiche</button></div>
+      ${V.newsFor === x.id ? newsPanel(x.id) : ""}
+    </div>`;
+  }).join("");
+  const warn = P.maxShare > 0.5 ? `<div class="verdict"><b>Attention :</b> plus de la moitié de ton portefeuille est dans un seul titre. Si ce titre chute, tout le portefeuille chute avec lui.</div>` : "";
+  return `
+    <div class="row"><span class="tag">Saison d'entraînement</span><span class="small">Semaine ${P.w} / ${SEASON}</span></div>
+    <div class="bar"><i style="width:${(P.w / SEASON) * 100}%"></i></div>
+    <div class="pgrid"><div class="pl">
+    ${coachCard()}
+    ${rivalCard()}
+    <div class="card">
+      <div class="muted">Valeur de ton portefeuille</div>
+      <div class="row"><span class="big">${eur(val)}</span><span class="${ret >= 0 ? "up" : "down"}"><b>${pct(ret)}</b></span></div>
+      <div class="small">Liquidités : ${eur(P.cash)} · ETF Monde seul : ${pct(br)}</div>
+      ${lineChart([{ pts:P.bench, color:"var(--muted)", dash:true, w:2 }, { pts:P.bots[V.rival].hist, color:"#d99a00", w:2.5 }, { pts:P.hist, color:"var(--pri)" }])}
+      <div class="small">Bleu = toi · Or = ${BOTS[V.rival].name} · Pointillé = ETF Monde. Prix fictifs.</div>
+    </div>
+    ${P.last ? `<div class="card"><span class="tag">Événement d'entraînement</span><div class="news">${P.last.t}</div><div class="small">${P.last.why}</div></div>` : ""}
+    ${warn}
+    <button class="primary only-wide" data-step="1">Avancer d'une semaine<span>Les prix évoluent, un événement peut arriver</span></button>
+    </div><div class="pr">
+    <h2>Montant par ordre</h2>
+    <div class="chips">${amts.map(a => `<button data-amt="${a[0]}" class="${P.amt === a[0] ? "on" : ""}">${a[1]}</button>`).join("")}</div>
+    <div class="card">${rows}</div>
+    </div></div>
+    <button class="primary only-narrow" data-step="1">Avancer d'une semaine<span>Les prix évoluent, un événement peut arriver</span></button>
+    <p class="small">Simulation pédagogique, sans argent réel. Les prix sont fictifs et aléatoires.</p>`;
+}
+function viewPortEnd(){
+  const val = pval(), ret = val / CASH0 - 1, bv = P.bench[P.bench.length - 1], br = bv / CASH0 - 1;
+  const dd = mdd(P.hist), ddb = mdd(P.bench);
+  const held = INSTR.filter(x => (P.pos[x.id] || 0) > 0), cashShare = P.cash / val;
+  const maxNow = Math.max(0, ...INSTR.map(x => (P.pos[x.id] || 0) * P.px[x.id])) / val;
+  let title, text;
+  if (cashShare > 0.5){ title = "Profil : le prudent"; text = "Tu es resté en grande partie en liquidités. Cela protège des baisses, mais ton argent ne travaille pas : sur le long terme, les liquidités perdent aussi du pouvoir d'achat avec l'inflation."; }
+  else if (held.length <= 1 && maxNow > 0.5){ title = "Profil : le concentré"; text = "Presque tout ton argent est dans un seul titre. Les gains peuvent être spectaculaires, mais les pertes aussi. C'est le risque que la diversification cherche à réduire."; }
+  else if (held.length >= 3 && maxNow < 0.5){ title = "Profil : le diversifié"; text = "Tu as réparti ton argent sur plusieurs titres. Ton résultat dépend moins d'une seule entreprise, ce qui rend le parcours plus régulier."; }
+  else { title = "Profil : l'équilibriste"; text = "Tu as mélangé quelques titres sans pousser la diversification ou la concentration à l'extrême."; }
+  const rE = botVal(P.bots.equilibre), rA = botVal(P.bots.audacieux);
+  award("season", 30);
+  if (val > rE) flag("rivalwin");
+  if (title === "Profil : le diversifié") flag("diversifie");
+  return `
+    <span class="tag">Saison terminée</span>
+    <h1>${eur(val)}</h1>
+    <div class="${ret >= 0 ? "up" : "down"}"><b>${pct(ret)}</b> en ${SEASON} semaines</div>
+    <div class="card">${val > rE ? say("celebrate", `<b class="who">Kashy</b><p>Bravo, tu as battu le Rival Équilibre ! Regarde bien pourquoi : le talent ou la chance ?</p>`, 88) : say("think", `<b class="who">Kashy</b><p>Le Rival Équilibre a fait mieux cette fois. Regarde ce qu'il a fait différemment, puis retente ta chance.</p>`, 88)}</div>
+    <div class="cols2">
+    <div class="card">
+      ${lineChart([{ pts:P.bench, color:"var(--muted)", dash:true, w:2 }, { pts:P.bots.equilibre.hist, color:"#d99a00", w:2.5 }, { pts:P.bots.audacieux.hist, color:"#16a34a", w:2.5 }, { pts:P.hist, color:"var(--pri)" }])}
+      <div class="small">Bleu = toi · Or = Rival Équilibre · Vert = Rival Audacieux · Pointillé = ETF Monde.</div>
+      <table>
+        <tr><td>Ton portefeuille</td><td>${eur(val)} (${pct(ret)})</td></tr>
+        <tr><td>ETF Monde seul</td><td>${eur(bv)} (${pct(br)})</td></tr>
+        <tr><td>Pire baisse (ton portefeuille)</td><td>−${(dd * 100).toFixed(1).replace(".", ",")} %</td></tr>
+        <tr><td>Pire baisse (ETF Monde)</td><td>−${(ddb * 100).toFixed(1).replace(".", ",")} %</td></tr>
+        <tr><td>Rival Équilibre</td><td>${eur(rE)} (${pct(rE / CASH0 - 1)})</td></tr>
+        <tr><td>Rival Audacieux</td><td>${eur(rA)} (${pct(rA / CASH0 - 1)})</td></tr>
+        <tr><td>Frais payés</td><td>${eur(P.fees)}</td></tr>
+      </table>
+      <div class="verdict"><b>${title}</b><br>${text}</div>
+      <p class="muted">Face au Rival Équilibre, ${val > rE ? "tu l'as battu" : "il t'a battu"} de ${eur(Math.abs(val - rE))}. Face au Rival Audacieux, ${val > rA ? "tu l'as battu" : "il t'a battu"} de ${eur(Math.abs(val - rA))}. Regarde aussi leurs pires baisses et ce qu'ils ont fait : un bon résultat peut venir du hasard.</p>
+    </div>
+    <div class="card">
+      <h2>À retenir</h2>
+      <ul>
+        <li><b>Le hasard pèse lourd</b> sur 26 semaines : un bon résultat ne prouve pas une bonne méthode.</li>
+        <li><b>Gain et risque vont ensemble</b> : regarde la pire baisse, pas seulement le résultat final.</li>
+        <li><b>Les frais s'accumulent</b> : chaque ordre a un coût.</li>
+        <li><b>Un ETF diversifié</b> sert de repère : battre ce repère demande de prendre des risques.</li>
+      </ul>
+    </div>
+    </div>
+    <div class="stack">
+      <button class="primary" data-share="port">Défie un copain<span>Copie ton score et envoie-le</span></button>
+      <button data-newseason="1"><strong>Nouvelle saison</strong><span>Essaie une autre stratégie</span></button>
+    </div>
+    <p class="small">Simulation pédagogique, prix fictifs, sans conseil en investissement.</p>`;
+}
+
+/* ---------- fiches ---------- */
+function viewFiches(){
+  const list = INSTR.filter(x => V.ffilter === "Tous" || (V.ffilter === "ETF" && x.type === "etf") || (V.ffilter === "Actions" && x.type === "action"));
+  return `
+    <h1>Fiches ETF et entreprises</h1>
+    <p class="muted">Des fiches pour comprendre ce qu'on achète avant de se lancer. Pas de prix en direct, pas de recommandation : l'objectif est d'apprendre à poser les bonnes questions.</p>
+    <div class="card">
+      <h2>Comment lire une fiche</h2>
+      <ul class="muted"><li><b>En une phrase</b> : à quoi ça sert ou ce que ça fait.</li><li><b>Comment ça rapporte</b> : d'où viennent les gains.</li><li><b>Les risques</b> : ce qui peut mal tourner.</li><li><b>Ta question</b> : ce que tu dois te demander.</li></ul>
+    </div>
+    <div class="chips">${["Tous", "ETF", "Actions"].map(c => `<button data-ffilter="${c}" class="${V.ffilter === c ? "on" : ""}">${c}</button>`).join("")}</div>
+    <div class="cards">${list.map(x => {
+      const open = V.fiche === x.id;
+      const body = open ? `
+        <p><b>En une phrase.</b> ${x.one}</p>
+        <p><b>${x.type === "etf" ? "Que contient-il ?" : "Comment elle gagne de l'argent."}</b> ${x.how}</p>
+        <p><b>Les risques.</b> ${x.risks}</p>
+        <p><b>Ta question.</b> <i>${x.q}</i></p>
+        <div class="verdict"><b>Mots à connaître</b>${termList(x.terms)}</div>
+        <p><button data-gosim="1" style="margin-top:8px"><strong>Essayer dans le simulateur</strong></button></p>` : "";
+      return `<div class="card">
+        <button data-fiche="${x.id}" style="border:0;padding:0;background:none"><strong>${x.name}<span class="badge">${x.type === "etf" ? "ETF" : "Action"}</span></strong><span>${x.sub}</span></button>${body}</div>`;
+    }).join("")}</div>
+    <p class="small">Contenu pédagogique général, sans conseil en investissement. Les descriptions sont volontairement simplifiées.</p>`;
+}
+
+/* ---------- journal ---------- */
+const ARTICLES = [
+ {t:"Pourquoi la Bourse bouge ?", tag:"Comprendre", terms:["cours","volatilite","biais"],
+  p:["Le prix d'une action est celui auquel un acheteur et un vendeur se mettent d'accord à un instant donné. S'il y a plus d'acheteurs que de vendeurs, le prix monte. Dans le cas contraire, il baisse.",
+     "Ce qui fait bouger acheteurs et vendeurs : les résultats des entreprises, les taux d'intérêt, l'actualité du monde, et aussi les émotions. Une bonne nouvelle peut déjà être « dans le prix » avant d'être annoncée.",
+     "À retenir : un cours qui bouge ne veut pas dire que l'entreprise a changé du jour au lendemain."]},
+ {t:"Le CAC 40, c'est quoi ?", tag:"Les repères", terms:["indice","capitalisation","etf"],
+  p:["Le CAC 40 est un indice : un chiffre qui résume l'évolution de 40 grandes entreprises cotées à Paris. Quand on dit « le CAC a monté », on parle de l'ensemble de ces entreprises, pas d'une seule.",
+     "Les plus grosses entreprises y pèsent plus que les petites. Il existe des ETF qui copient le CAC 40, mais d'autres indices couvrent le monde entier.",
+     "À retenir : un indice sert de thermomètre, pas de garantie."]},
+ {t:"Lire un graphique de cours", tag:"Les repères", terms:["cours","volatilite","horizon"],
+  p:["Un graphique de cours montre le prix d'un titre au fil du temps. Regarde toujours la période : une baisse de 10 % sur une semaine ne dit pas la même chose qu'une hausse de 100 % sur dix ans.",
+     "Observe aussi l'échelle : un graphique qui commence à zéro ou non change l'impression de la montée. Et souviens-toi que le passé ne prédit pas l'avenir.",
+     "À retenir : regarde plusieurs périodes avant de te faire une idée."]},
+ {t:"Pourquoi les taux font bouger la Bourse", tag:"Comprendre", terms:["taux","bc","obligation"],
+  p:["Les taux d'intérêt sont le prix de l'argent emprunté. Quand ils montent, les entreprises empruntent plus cher et leurs bénéfices futurs valent un peu moins. Les placements sans risque deviennent aussi plus attirants.",
+     "Les obligations déjà émises perdent de la valeur quand les taux montent, car les nouvelles obligations rapportent plus. C'est ce qui s'est produit en 2022.",
+     "À retenir : les décisions des banques centrales influencent toute la Bourse."]},
+ {t:"Inflation : 100 € d'hier ne valent plus 100 € de demain", tag:"Comprendre", terms:["inflation","liquidite","interets"],
+  p:["Imagine un paquet de bonbons à 2 € qui passe à 2,20 € un an plus tard. Avec les mêmes 100 €, tu en achètes moins : c'est l'inflation.",
+     "Si ton argent dort sans rien rapporter, il perd du pouvoir d'achat. C'est une raison pour laquelle on investit sur le long terme, en acceptant un risque.",
+     "À retenir : ne rien faire a aussi un coût."]},
+ {t:"Action ou ETF : par où commencer ?", tag:"Comparer", terms:["action","etf","diversification","risque"],
+  p:["Une action, c'est une entreprise : tu peux gagner beaucoup, mais ta réussite dépend d'une seule société. Un ETF regroupe de nombreuses entreprises : il est plus diversifié, donc ses mouvements sont en général plus réguliers.",
+     "Il n'y a pas de réponse unique : tout dépend de ton horizon, de ton envie d'apprendre et de ta capacité à supporter les baisses. Pose-toi d'abord ces questions.",
+     "À retenir : ne mets jamais d'argent dans quelque chose que tu ne comprends pas."]},
+ {t:"Gérer son argent de poche", tag:"Budget", terms:["epargne","patrimoine","interets"],
+  p:["Un point de départ souvent cité est la règle 50 / 30 / 20 : environ la moitié pour le nécessaire, 30 % pour les envies, 20 % pour l'épargne. C'est un exemple à adapter, pas une règle absolue.",
+     "Note pendant un mois ce que tu dépenses, regroupe en catégories, puis fixe-toi un petit objectif d'épargne (un achat, un projet). Voir son argent s'accumuler motive.",
+     "À retenir : un budget n'est pas une punition, c'est un plan pour tes envies."]}
+];
+function viewJournal(){
+  return `
+    <h1>Le journal de l'ado investisseur</h1>
+    <p class="muted">Des articles courts et expliqués simplement. Pas d'actualité en direct dans ce prototype : une future version pourra afficher des titres du jour, expliqués avec les mots du lexique.</p>
+    <div class="cards">${ARTICLES.map((a, k) => {
+      const open = V.art === k;
+      const body = open ? `${a.p.map(p => `<p>${p}</p>`).join("")}<div class="verdict"><b>Mots à connaître</b>${termList(a.terms)}</div>` : "";
+      return `<div class="card"><button data-art="${k}" style="border:0;padding:0;background:none"><strong>${a.t}<span class="badge">${a.tag}</span></strong></button>${body}</div>`;
+    }).join("")}</div>
+    <p class="small">Contenu pédagogique général, sans conseil en investissement.</p>`;
+}
+
+/* ---------- marque et progression (jeu) ---------- */
+// Nom provisoire : à changer ici et dans <title>.
+const APP_NAME = "Kash Quest", TAGLINE = "Apprends la Bourse en jouant";
+let G = { xp:0, done:{}, badges:{}, flags:{} }, T = [];
+try { const s = localStorage.getItem("kq_v1"); if (s) G = Object.assign(G, JSON.parse(s)); } catch (e) {}
+function save(){ try { localStorage.setItem("kq_v1", JSON.stringify(G)); } catch (e) {} }
+const cnt = p => Object.keys(G.done).filter(k => k.indexOf(p) === 0).length;
+const LEVELS = [[0, "Curieux"], [60, "Apprenti"], [150, "Investisseur junior"], [300, "Stratège"], [500, "Sage de la Bourse"]];
+function lvl(){
+  let i = 0; LEVELS.forEach((l, k) => { if (G.xp >= l[0]) i = k; });
+  const nx = LEVELS[i + 1];
+  return { n:i + 1, name:LEVELS[i][1], cur:LEVELS[i][0], next:nx ? nx[0] : null };
+}
+const BADGES = [
+ { id:"first", n:"Premier voyage", d:"Terminer une mission", t:() => cnt("sc:") >= 1 },
+ { id:"all", n:"Voyageur du temps", d:"Terminer les 7 missions", t:() => cnt("sc:") >= SCENARIOS.length },
+ { id:"patient", n:"Patient", d:"Traverser une crise sans vendre", t:() => !!G.flags.patient },
+ { id:"divers", n:"Diversifié", d:"Finir une saison bien diversifié", t:() => !!G.flags.diversifie },
+ { id:"quiz", n:"Cerveau en Bourse", d:"Réussir 5 questions de quiz", t:() => cnt("quiz:") >= 5 },
+ { id:"reader", n:"Lecteur", d:"Lire 4 articles du journal", t:() => cnt("art:") >= 4 },
+ { id:"rival", n:"Plus fort que l'IA", d:"Battre le Rival Équilibre sur une saison", t:() => !!G.flags.rivalwin },
+ { id:"reporter", n:"Reporter", d:"Lire les actus de 5 titres", t:() => cnt("news:") >= 5 },
+ { id:"explo", n:"Explorateur", d:"Ouvrir 5 fiches", t:() => cnt("fiche:") >= 5 }
+];
+function checkBadges(){
+  BADGES.forEach(b => { if (!G.badges[b.id] && b.t()){ G.badges[b.id] = 1; T.push("Nouveau badge : " + b.n); } });
+}
+function award(key, xp){
+  if (G.done[key]) return;
+  const before = lvl().n;
+  G.done[key] = 1; G.xp += xp; T.push("+" + xp + " XP");
+  if (lvl().n > before) T.push("Niveau " + lvl().n + " : " + lvl().name + " !");
+  checkBadges(); save();
+}
+function flag(k){ if (!G.flags[k]){ G.flags[k] = 1; checkBadges(); save(); } }
+
+/* ---------- mascotte : Kashy ---------- */
+function mascot(mood, px){
+  const m = mood || "happy", N = "#1b1f5e", V = "#6d4ae0", V2 = "#8f73f2";
+  let eyes, mouth, brows = "", extra = "", armL = [14, 74], armR = [106, 74];
+  const eye = (cx, cy, rx, ry, px_, py_) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/><circle cx="${cx + px_}" cy="${cy + py_}" r="${rx * .5}" fill="${N}"/><circle cx="${cx + px_ + 1.6}" cy="${cy + py_ - 1.8}" r="1.7" fill="#fff"/>`;
+  const grin = `<path d="M40 72 Q60 98 80 72 Z" fill="${N}"/><path d="M45 73 Q60 80 75 73 L73 77 Q60 83 47 77 Z" fill="#fff"/><ellipse cx="60" cy="87" rx="8" ry="4.6" fill="#ff6f91"/>`;
+  if (m === "think"){
+    eyes = eye(45, 57, 9, 11, 3, -3) + eye(76, 55, 7, 8.5, 2.5, -3);
+    brows = `<path d="M66 41 Q77 33 88 43" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+    mouth = `<path d="M48 79 Q55 72 62 78 Q69 84 76 75" stroke="${N}" stroke-width="3.8" fill="none" stroke-linecap="round"/>`;
+    extra = `<g><circle cx="98" cy="22" r="13" fill="#fff" stroke="${V}" stroke-width="3"/><text x="98" y="29" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="${V}">?</text><circle cx="88" cy="38" r="3" fill="#fff" stroke="${V}" stroke-width="2"/></g>`;
+    armR = [100, 48];
+  } else if (m === "worried"){
+    eyes = eye(45, 57, 10, 12, 0, 1) + eye(75, 57, 10, 12, 0, 1);
+    brows = `<path d="M33 47 L54 40" stroke="${N}" stroke-width="3.6" stroke-linecap="round"/><path d="M87 47 L66 40" stroke="${N}" stroke-width="3.6" stroke-linecap="round"/>`;
+    mouth = `<path d="M46 82 Q51 74 56 80 Q61 86 66 80 Q71 74 76 82" stroke="${N}" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    extra = `<path d="M98 34 Q105 46 98 52 Q91 46 98 34 Z" fill="#7cc7ff"/><path d="M22 36 Q27 44 22 48 Q17 44 22 36 Z" fill="#7cc7ff"/>`;
+  } else if (m === "celebrate"){
+    eyes = `<g><rect x="30" y="47" width="27" height="18" rx="8" fill="${N}"/><rect x="63" y="47" width="27" height="18" rx="8" fill="${N}"/><rect x="55" y="53" width="10" height="4" rx="2" fill="${N}"/><path d="M35 52 L43 52" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M68 52 L76 52" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g>`;
+    mouth = grin;
+    extra = `<g fill="#ff5c7a"><rect x="6" y="14" width="6" height="11" rx="2" transform="rotate(25 9 19)"/><rect x="108" y="8" width="6" height="11" rx="2" transform="rotate(-20 111 13)"/></g><g fill="#3b82f6"><circle cx="24" cy="8" r="3.5"/><circle cx="104" cy="30" r="3.5"/></g><path d="M60 -2 l2.6 6 6.4.6 -4.8 4.2 1.5 6.3 -5.7 -3.4 -5.7 3.4 1.5 -6.3 -4.8 -4.2 6.4 -.6z" fill="#fff" stroke="${V}" stroke-width="1.6" stroke-linejoin="round" transform="translate(0 -2)"/>`;
+    armL = [12, 40]; armR = [108, 40];
+  } else {
+    eyes = eye(45, 56, 10, 12, 1.5, 1.5) + eye(76, 57, 8, 10, 1.2, 1.2);
+    mouth = grin;
+    brows = `<path d="M70 41 Q77 37 84 40" stroke="${N}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  }
+  const arm = a => `<circle cx="${a[0]}" cy="${a[1]}" r="8.5" fill="#ffc233"/><circle cx="${a[0] - 2}" cy="${a[1] - 2}" r="3" fill="#ffe58a" opacity=".8"/>`;
+  return `<svg class="mascot" style="width:${px || 96}px" viewBox="0 0 120 120" role="img" aria-label="Kashy, la mascotte">
+  <defs><radialGradient id="mg" cx="32%" cy="25%" r="90%"><stop offset="0" stop-color="#ffe98f"/><stop offset=".55" stop-color="#ffc42e"/><stop offset="1" stop-color="#f29a00"/></radialGradient></defs>
+  <ellipse cx="60" cy="114" rx="32" ry="4.5" fill="${N}" opacity=".14"/>
+  <g><ellipse cx="44" cy="106" rx="13" ry="7.5" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M33 107 Q44 112 55 107" stroke="${V}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="76" cy="106" rx="13" ry="7.5" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M65 107 Q76 112 87 107" stroke="${V}" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  ${arm(armL)}${arm(armR)}
+  <circle cx="60" cy="63" r="45" fill="url(#mg)"/>
+  <path d="M98 78 A45 45 0 0 1 40 106" stroke="#e08a00" stroke-opacity=".35" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M24 46 A40 40 0 0 1 46 26" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M19 60 A41 41 0 0 1 101 60" stroke="${V}" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+  <rect x="10" y="50" width="14" height="27" rx="7" fill="${V}"/><rect x="96" y="50" width="14" height="27" rx="7" fill="${V}"/>
+  <rect x="13" y="55" width="5" height="17" rx="2.5" fill="${V2}"/><rect x="102" y="55" width="5" height="17" rx="2.5" fill="${V2}"/>
+  ${eyes}${brows}
+  <circle cx="33" cy="73" r="5.5" fill="#ff7f66" opacity=".5"/><circle cx="87" cy="73" r="5.5" fill="#ff7f66" opacity=".5"/>
+  ${mouth}${extra}
+  </svg>`;
+}
+function say(mood, html, px){
+  return `<div class="say"><div class="mwrap">${mascot(mood, px)}</div><div class="bubble">${html}</div></div>`;
+}
+function logo(){
+  return `<svg width="46" height="46" viewBox="20 40 472 420" aria-hidden="true">
+  <defs>
+    <radialGradient id="kgold" cx="35%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#fff0a8"/><stop offset=".35" stop-color="#ffcf3a"/>
+      <stop offset=".75" stop-color="#f0a800"/><stop offset="1" stop-color="#c47f00"/>
+    </radialGradient>
+    <linearGradient id="krim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#e09a00"/><stop offset="1" stop-color="#9a5f00"/>
+    </linearGradient>
+    <linearGradient id="kink" gradientUnits="userSpaceOnUse" x1="170" y1="140" x2="370" y2="340">
+      <stop offset="0" stop-color="#3a2bb8"/><stop offset="1" stop-color="#1b1470"/>
+    </linearGradient>
+    <filter id="ksh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <ellipse cx="256" cy="448" rx="150" ry="16" fill="#000" opacity=".28" filter="url(#ksh)"/>
+  <circle cx="256" cy="244" r="188" fill="url(#krim)"/>
+  <circle cx="256" cy="244" r="170" fill="url(#kgold)"/>
+  <circle cx="256" cy="244" r="146" fill="none" stroke="#b97800" stroke-opacity=".55" stroke-width="5"/>
+  <circle cx="256" cy="244" r="153" fill="none" stroke="#fff3b8" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M120 190 A150 150 0 0 1 250 96" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/>
+  <g fill="none" stroke="url(#kink)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M204 160 V328" stroke-width="40"/>
+    <path d="M214 250 L304 170" stroke-width="40"/>
+    <path d="M226 246 L318 330" stroke-width="40"/>
+  </g>
+  <polygon points="352,128 360,214 274,150" fill="url(#kink)" stroke="url(#kink)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M398 104 L406 128 L430 136 L406 144 L398 168 L390 144 L366 136 L390 128 Z" fill="#ffe27a" stroke="#c98a00" stroke-width="5" stroke-linejoin="round"/>
+</svg>`;
+}
+const THEMES = [["sticker", "Sticker"], ["arcade", "Arcade"], ["ocean", "Océan"], ["studio", "Studio"]];
+function theme(){ return G.theme || "sticker"; }
+function applyTheme(){ document.documentElement.setAttribute("data-theme", theme()); }
+function stripHTML(){
+  const l = lvl(), span = l.next ? l.next - l.cur : 1, pc = l.next ? Math.min(100, (G.xp - l.cur) / span * 100) : 100;
+  return `<div class="top"><div class="brand">${logo()}<div><b>${APP_NAME}</b><small>${TAGLINE}</small></div></div>
+    <div class="xp"><span>Niv. ${l.n} · ${l.name}</span><div class="bar"><i style="width:${pc}%"></i></div><span>${G.xp}${l.next ? " / " + l.next : ""} XP</span></div></div>
+    <div class="themes"><small>Style</small>${THEMES.map(t => `<button data-theme="${t[0]}" title="${t[1]}" aria-label="Style ${t[1]}" class="${theme() === t[0] ? "on" : ""}"></button>`).join("")}</div>`;
+}
+function badgesCard(){
+  return `<div class="card"><h2>Tes badges (${Object.keys(G.badges).length} / ${BADGES.length})</h2>
+    <div class="bgrid">${BADGES.map(b => `<div class="bd ${G.badges[b.id] ? "" : "lock"}"><b>${G.badges[b.id] ? "★ " : "☆ "}${b.n}</b>${b.d}</div>`).join("")}</div></div>`;
+}
+function heroHTML(){
+  return `<div class="hero"><div class="say"><div class="mwrap">${mascot("think", 84)}</div><div><b>Voyage dans le temps</b><p>Choisis une vraie crise de la Bourse et vis-la avec 1 000 € virtuels. À chaque étape, tu décides : garder, vendre ou racheter. À la fin, tu découvres quel investisseur tu es.</p></div></div></div>`;
+}
+function shareText(kind){
+  if (kind === "sc" && S) return "J'ai fini « " + S.sc.title + " » avec " + eur(value(S.sc.steps.length - 1)) + " sur " + APP_NAME + ". Tu peux faire mieux ?";
+  if (kind === "port" && P) return "J'ai fini ma saison de portefeuille avec " + eur(pval()) + " sur " + APP_NAME + (pval() > botVal(P.bots.equilibre) ? ", et j'ai battu le Rival IA." : ", face au Rival IA.") + " Tu peux faire mieux ?";
+  return "";
+}
+
+/* ---------- rendu ---------- */
+
+/* ---------- parcours ---------- */
+const nS = p => Object.keys(G.done).filter(k => k.indexOf(p) === 0).length;
+function steps(){
+  return [
+    { id:"bases", t:"Les bases", why:"Comprendre ce qu'est une action, un ETF, le risque et le temps.", n:Math.min(3, nS("quiz:")), of:3, unit:"leçons réussies", go:{tab:"apprendre"}, cta:"Apprendre" },
+    { id:"mission", t:"Ta première mission", why:"Vivre une vraie crise boursière avec 1 000 € virtuels et prendre tes premières décisions.", n:Math.min(1, nS("sc:")), of:1, unit:"mission terminée", go:{tab:"jouer"}, cta:"Jouer une mission" },
+    { id:"portefeuille", t:"Ton premier portefeuille", why:"Répartir 10 000 € virtuels sur plusieurs titres pendant 26 semaines.", n:G.done.season ? 1 : 0, of:1, unit:"saison terminée", go:{tab:"portefeuille"}, cta:"Lancer une saison" },
+    { id:"entreprises", t:"Comprendre les entreprises", why:"Lire les fiches des titres : que fait l'entreprise, que contient l'ETF, quels risques.", n:Math.min(3, nS("fiche:")), of:3, unit:"fiches ouvertes", go:{tab:"fiches"}, cta:"Ouvrir les fiches" },
+    { id:"actus", t:"Suivre l'actualité", why:"Lire le journal et les actus des titres pour comprendre pourquoi les prix bougent.", n:Math.min(2, nS("art:")) + Math.min(2, nS("news:")), of:4, unit:"lectures", go:{tab:"journal"}, cta:"Lire le journal" },
+    { id:"rival", t:"Défier le rival IA", why:"Battre le Rival Équilibre sur une saison, en sachant pourquoi.", n:G.flags.rivalwin ? 1 : 0, of:1, unit:"victoire", go:{tab:"portefeuille"}, cta:"Défier le rival" }
+  ];
+}
+function viewParcours(){
+  const st = steps(), done = st.filter(x => x.n >= x.of).length, cur = st.findIndex(x => x.n < x.of);
+  const next = cur >= 0 ? st[cur] : null;
+  const mood = !next ? "celebrate" : done === 0 ? "happy" : "think";
+  const msg = !next ? "Tu as fini tout le parcours, bravo ! Tu peux rejouer pour améliorer tes scores et tenter les autres missions."
+    : done === 0 ? "Salut, moi c'est Kashy ! Je vais t'apprendre la Bourse en 6 étapes, de zéro. Pas besoin d'argent réel, tout est virtuel. On commence par les bases ?"
+    : "Bien joué ! Ta prochaine étape : <b>" + next.t + "</b>. " + next.why;
+  const pc = Math.round(done / st.length * 100);
+  return `
+    <div class="hero"><div class="say"><div class="mwrap">${mascot(mood, 84)}</div><div><b>${done === 0 ? "Bienvenue dans Kash Quest" : "Ton parcours : " + done + " / " + st.length}</b><p>${msg}</p></div></div></div>
+    ${next ? `<button class="primary" data-gotab="${next.go.tab}">${next.cta}<span>Étape ${cur + 1} : ${next.t}</span></button>` : ""}
+    <div class="bar" style="margin:14px 0 4px"><i style="width:${pc}%"></i></div>
+    <div class="cards">${st.map((x, k) => {
+      const ok = x.n >= x.of, now = k === cur;
+      return `<div class="card step ${ok ? "ok-step" : ""} ${now ? "now" : ""}">
+        <div class="row"><b>${ok ? "✓" : k + 1}. ${x.t}</b><span class="badge">${ok ? "Terminé" : x.n + " / " + x.of + " " + x.unit}</span></div>
+        <p class="muted">${x.why}</p>
+        ${ok ? "" : `<button data-gotab="${x.go.tab}" class="${now ? "primary" : ""}">${x.cta}</button>`}</div>`;
+    }).join("")}</div>
+    ${badgesCard()}
+    <div class="card"><h2>Prochainement</h2><ul class="muted"><li>Défis et classement entre copains</li><li>Cours et actualités réels différés (après hébergement)</li></ul></div>
+    <div class="card small">Simulation pédagogique, sans argent réel et sans conseil en investissement. Les niveaux de prix sont arrondis et approximatifs (prototype, hors dividendes). Les performances passées ne préjugent pas des performances futures.</div>`;
+}
+function render(keep){
+  applyTheme();
+  const y = window.scrollY;
+  const GROUPS = [["parcours", "Parcours", ["parcours"]], ["apprendre", "Apprendre", ["apprendre"]], ["jouer", "S'entraîner", ["jouer", "portefeuille"]], ["fiches", "Explorer", ["fiches", "journal"]]];
+  const nav = `<div class="nav">${GROUPS.map(([k, l, m]) => `<button data-tab="${m.indexOf(V.tab) >= 0 ? V.tab : k}" class="${m.indexOf(V.tab) >= 0 ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  const subnav = (V.tab === "jouer" || V.tab === "portefeuille") ? `<div class="chips">${[["jouer", "Missions dans le temps"], ["portefeuille", "Simulateur de portefeuille"]].map(([k, l]) => `<button data-tab="${k}" class="${V.tab === k ? "on" : ""}">${l}</button>`).join("")}</div>`
+    : (V.tab === "fiches" || V.tab === "journal") ? `<div class="chips">${[["fiches", "Fiches titres"], ["journal", "Journal boursier"]].map(([k, l]) => `<button data-tab="${k}" class="${V.tab === k ? "on" : ""}">${l}</button>`).join("")}</div>` : "";
+  let view;
+  if (V.tab === "parcours") view = viewParcours();
+  else if (V.tab === "jouer") view = viewPlay();
+  else if (V.tab === "portefeuille") view = viewPort();
+  else if (V.tab === "fiches") view = viewFiches();
+  else if (V.tab === "journal") view = viewJournal();
+  else {
+    const sub = `<div class="chips">${[["lecons", "Leçons"], ["lexique", "Lexique"]].map(([k, l]) => `<button data-sub="${k}" class="${V.sub === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    view = sub + (V.sub === "lecons" ? viewLearn() : viewLex());
+  }
+  const toasts = T.map(m => `<div class="toast">${m}</div>`).join("");
+  T = [];
+  document.getElementById("app").innerHTML = stripHTML() + nav + toasts + subnav + view;
+  window.scrollTo(0, keep ? y : 0);
+}
+
+const app = document.getElementById("app");
+app.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.theme){ G.theme = d.theme; save(); applyTheme(); return render(true); }
+  if (d.tab){ V.tab = d.tab; return render(); }
+  if (d.gotab){ V.tab = d.gotab; return render(); }
+  if (d.sub){ V.sub = d.sub; return render(); }
+  if (d.sc) return newGame(d.sc);
+  if (d.quit){ S = null; return render(); }
+  if (d.act) return act(d.act);
+  if (d.lesson !== undefined){ V.open = V.open === +d.lesson ? -1 : +d.lesson; return render(true); }
+  if (d.quiz){
+    const [k, j] = d.quiz.split(":").map(Number);
+    if (V.ans[k] === undefined){ V.ans[k] = j; if (j === LESSONS[k].g) award("quiz:" + k, 10); render(true); }
+    return;
+  }
+  if (d.cat){ V.cat = d.cat; return render(); }
+  if (d.ffilter){ V.ffilter = d.ffilter; return render(true); }
+  if (d.fiche){ V.fiche = V.fiche === d.fiche ? null : d.fiche; if (V.fiche) award("fiche:" + d.fiche, 5); return render(true); }
+  if (d.gosim){ V.tab = "portefeuille"; return render(); }
+  if (d.gofiche){ V.tab = "fiches"; V.fiche = d.gofiche; award("fiche:" + d.gofiche, 5); return render(); }
+  if (d.art !== undefined){ V.art = V.art === +d.art ? null : +d.art; if (V.art !== null) award("art:" + d.art, 5); return render(true); }
+  if (d.amt){ if (P){ P.amt = d.amt === "max" ? "max" : +d.amt; } return render(true); }
+  if (d.buy){ order(d.buy, "buy"); return render(true); }
+  if (d.sell){ order(d.sell, "sell"); return render(true); }
+  if (d.step){ stepWeek(); return render(true); }
+  if (d.rival){ V.rival = d.rival; return render(true); }
+  if (d.news){ V.newsFor = V.newsFor === d.news ? null : d.news; if (V.newsFor) award("news:" + d.news, 3); return render(true); }
+  if (d.newseason){ newSeason(); return render(); }
+  if (d.share){
+    const t = shareText(d.share);
+    try { navigator.clipboard.writeText(t).then(() => { T.push("Défi copié : colle-le à un copain"); render(true); }).catch(() => { T.push(t); render(true); }); }
+    catch (err) { T.push(t); render(true); }
+    return;
+  }
+});
+app.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "q"){ V.q = t.value; document.getElementById("lexlist").innerHTML = lexList(); return; }
+  if (t.dataset.calc){
+    V.calc[t.dataset.calc] = +t.value;
+    document.getElementById("c_" + t.dataset.calc).textContent = t.value;
+    const r = calcResult();
+    document.getElementById("c_paid").textContent = eur(r.paid);
+    document.getElementById("c_gain").textContent = eur(r.gain);
+    document.getElementById("c_fv").textContent = eur(r.fv);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
