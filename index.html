@@ -2263,6 +2263,7 @@ function touchDay(){
   const s = G.streak || { last:"", n:0, best:0 };
   s.n = s.last === dstr(-1) ? s.n + 1 : 1; s.last = d; s.best = Math.max(s.best || 0, s.n); G.streak = s;
   if (s.n > 1) T.push("Série : " + s.n + " jours");
+  V.fpop = Date.now();
   if (FL_MILE.includes(s.n)){ if (!G.fm) G.fm = {}; if (!G.fm[s.n]){ G.fm[s.n] = 1; V.flameUp = s.n; try { sfx("level"); vib([30, 40, 70]); } catch (e) {} } }
   checkBadges(); save();
 }
@@ -2287,7 +2288,7 @@ function flameSVG(on, w, n, face, forceTier){
   const fc = !face ? "" : t === "off"
     ? `<g fill="none" stroke="${k}" stroke-width="4.5" stroke-linecap="round"><path d="M44 92Q50 97 56 92"/><path d="M68 92Q74 97 80 92"/><path d="M54 106Q62 111 70 106"/></g><text x="92" y="64" font-family="KQ,system-ui,sans-serif" font-weight="800" font-size="15" fill="#9a9bab">z</text>`
     : `<ellipse cx="50" cy="92" rx="6.5" ry="9" fill="${k}"/><ellipse cx="74" cy="92" rx="6.5" ry="9" fill="${k}"/><circle cx="52" cy="88.5" r="2.6" fill="#fff"/><circle cx="76" cy="88.5" r="2.6" fill="#fff"/><path d="M50 106Q62 120 74 106Q62 110 50 106Z" fill="${k}" stroke="${k}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="40" cy="104" rx="6" ry="3.6" fill="#fff" opacity=".35"/><ellipse cx="84" cy="104" rx="6" ry="3.6" fill="#fff" opacity=".35"/>`;
-  const spark = !on || !face ? "" : `<path class="fsp" d="M104 34l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="${P.i1}"/><path class="fsp fsp2" d="M16 52l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="${P.i1}"/>`;
+  const spark = !on || !face ? "" : `<circle class="fem" cx="48" cy="30" r="3.2" fill="${P.i1}"/><circle class="fem fem2" cx="78" cy="38" r="2.4" fill="${P.i1}"/><circle class="fem fem3" cx="62" cy="20" r="2" fill="${P.i2}"/><path class="fsp" d="M104 34l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="${P.i1}"/><path class="fsp fsp2" d="M16 52l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="${P.i1}"/>`;
   return `<svg class="flsvg ${t}" viewBox="0 0 120 140" width="${w}" height="${Math.round(w * 140 / 120)}" aria-hidden="true"><defs>
 <linearGradient id="${u}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.o1}"/><stop offset="1" stop-color="${P.o2}"/></linearGradient>
 <linearGradient id="${u}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.m1}"/><stop offset="1" stop-color="${P.m2}"/></linearGradient>
@@ -2296,12 +2297,13 @@ function flameSVG(on, w, n, face, forceTier){
 <path d="M62 40C67 58 88 66 88 90C88 110 76 124 60 124C44 124 32 110 32 92C32 78 40 72 45 62C50 70 54 72 58 70C56 60 58 50 62 40Z" fill="url(#${u}m)"/>
 <path d="M60 74C64 86 76 92 76 104C76 114 69 121 60 121C51 121 44 114 44 104C44 94 54 88 60 74Z" fill="url(#${u}i)"/>
 <ellipse cx="60" cy="112" rx="10" ry="8" fill="${P.c}" opacity=".95"/>
-<path d="M36 82C34 72 40 64 46 58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+<path d="M36 82C34 72 40 64 46 58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="M82 76C88 84 90 94 87 103" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".28"/><path d="M60 22C62 30 68 36 74 42" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>
 ${fc}</g>${spark}</svg>`;
 }
 function flameChip(){
   const n = streakNow(), on = activeToday() && n > 0, hot = on && n >= 10;
-  return `<button class="flame ${on ? "on" : ""} ${hot ? "hot" : ""}" data-dsheet="1" title="Série de ${n} jour${n > 1 ? "s" : ""}" aria-label="Série de ${n} jour${n > 1 ? "s" : ""}">${flameSVG(on, 24, n)}<span>${n}</span></button>`;
+  const pop = on && V.fpop && Date.now() - V.fpop < 1500;
+  return `<button class="flame ${on ? "on" : ""} ${hot ? "hot" : ""} ${pop ? "pop" : ""}" data-dsheet="1" title="Série de ${n} jour${n > 1 ? "s" : ""}" aria-label="Série de ${n} jour${n > 1 ? "s" : ""}">${flameSVG(on, 28, n)}<span>${n}</span></button>`;
 }
 function weekCard(){
   const n = streakNow(), idx = (new Date().getDay() + 6) % 7, L = ["L", "M", "M", "J", "V", "S", "D"], done = activeToday();
@@ -2334,7 +2336,7 @@ function dailyCard(){
 
 /* ---------- ligues : vrais joueurs, cycles de 4 jours ---------- */
 /* Pour activer le classement en ligne : renseigner url + key (Supabase), voir LIGUES-EN-LIGNE.md */
-const KQ_ONLINE = { url:"", key:"" };
+const KQ_ONLINE = { url:"https://wugdaruexzcinmfvcsxw.supabase.co", key:"sb_publishable_P3Wd21uWlYZefAdp-rBWuA_CEvqGXOI" };
 const LG = [
   { id:"bronze", n:"Bronze", col:["#f2b27a", "#cd7f32", "#8a4f1c"] },
   { id:"argent", n:"Argent", col:["#f4f7fc", "#b9c2d3", "#7d879c"] },
@@ -2374,7 +2376,7 @@ function profId(){ if (!G.prof) G.prof = { id:"", name:"", a:"", j:"", col:AV_CO
     G.prof.id = Array.from(r).map(x => x.toString(16).padStart(2, "0")).join(""); }
   return G.prof; }
 function profName(P){ const n = parseInt(P.id.slice(0, 4), 16) % 90 + 10; return P.a + " " + P.j + " " + n; }
-const kqH = () => ({ apikey:KQ_ONLINE.key, Authorization:"Bearer " + KQ_ONLINE.key, "Content-Type":"application/json" });
+const kqH = () => { const h = { apikey:KQ_ONLINE.key, "Content-Type":"application/json" }; if (/^eyJ/.test(KQ_ONLINE.key)) h.Authorization = "Bearer " + KQ_ONLINE.key; return h; };
 function lgPush(L){ const P = profId();
   return fetch(KQ_ONLINE.url + "/rest/v1/kq_players?on_conflict=id,cyc", { method:"POST", headers:Object.assign(kqH(), { Prefer:"resolution=merge-duplicates,return=minimal" }),
     body:JSON.stringify({ id:P.id, name:P.name, col:P.col, tier:L.tier, cyc:L.cyc, xp:L.cx }) }).then(r => { if (!r.ok) throw new Error("push"); }); }
@@ -3391,6 +3393,19 @@ html[data-theme] .path .pn .pnb:active:not(:disabled){transform:translateY(4px)!
 .bkm{margin:10px 0 0;font-weight:700}.bkm.ok{color:#2fb36a}.bkm.ko{color:#e5484d}
 .bkrem{display:flex!important;align-items:center;justify-content:space-between;gap:10px;text-align:left!important;margin:0 0 10px!important;padding:10px 14px!important;border-radius:16px!important;border:2px dashed var(--pri,#ff3df0)!important;font-size:.92rem}
 .bkrem span{flex:none;font-weight:800;color:var(--pri,#ff3df0)}
+</style>
+<style id="flame2">
+/* ====== FLAMMES v4.3 : plus grosses, lueur, rebond à l'allumage, braises ====== */
+.flame svg{width:28px}
+.flame.on svg{filter:drop-shadow(0 0 5px rgba(255,138,31,.75))}
+.flame.hot svg{filter:drop-shadow(0 0 6px rgba(255,61,120,.8))}
+.flame.pop svg{animation:flpop .9s cubic-bezier(.3,1.6,.5,1) 1;transform-origin:50% 100%}
+@keyframes flpop{0%{transform:scale(.5,.5) translateY(6px)}40%{transform:scale(1.35,1.45) translateY(-8px)}70%{transform:scale(.92,.9) translateY(1px)}100%{transform:scale(1,1) translateY(0)}}
+.fem{transform-box:fill-box;transform-origin:center;opacity:0;animation:fem 2.6s ease-in infinite}
+.fem2{animation-delay:.9s}.fem3{animation-delay:1.7s}
+@keyframes fem{0%{transform:translateY(8px) scale(.6);opacity:0}25%{opacity:.95}100%{transform:translateY(-34px) scale(.2);opacity:0}}
+.fbigw.on{width:96px;filter:drop-shadow(0 6px 16px rgba(255,120,30,.7))}
+@media (prefers-reduced-motion:reduce){.flame.pop svg,.fem{animation:none!important}.fem{opacity:0}}
 </style>
 <script id="polish">
 (function(){
