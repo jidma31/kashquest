@@ -2757,19 +2757,48 @@ function bkRemind(){
   if (streakNow() < 3 || (G.bk && Date.now() - G.bk < 14 * 864e5)) return "";
   return `<button class="bkrem" data-gotab="reglages"><b>Sauvegarde ta progression pour ne pas perdre ta série.</b><span>Sauvegarder</span></button>`;
 }
+function tapeHTML(){
+  const NM = ["KSH-100", "NEO-TECH", "ÉNERGIE+", "OR-SIM", "SANTÉ-X", "LUXE-50", "ROBO-AI", "VERT-ETF"];
+  let sd = 0; const ds = dstr(0); for (let i = 0; i < ds.length; i++) sd = (sd * 31 + ds.charCodeAt(i)) >>> 0;
+  const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const it = NM.map(n => { const v = (rnd() * 5.4 - 2.2), up = v >= 0; return `<span class="tk ${up ? "u" : "d"}"><b>${n}</b>${up ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</span>`; }).join("");
+  return `<div class="tape" aria-hidden="true" translate="no"><span class="tsim">SIMULATION</span><div class="trk"><div>${it}${it}</div></div></div>`;
+}
+function cockpitFx(){
+  if (V.tab !== "parcours" || V.pfull || V.cuDone) return;
+  V.cuDone = 1;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  document.querySelectorAll(".cu").forEach(el => {
+    const raw = el.dataset.cu, m = /^(\d+)(.*)$/.exec(raw); if (!m) return;
+    const to = +m[1], tail = m[2], t0 = performance.now(), dur = 900;
+    (function f(t){ const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e) + tail; if (k < 1) requestAnimationFrame(f); })(t0);
+  });
+}
+function bootSplash(){
+  if (sessionStorage.getItem("kq_boot")) return;
+  try { sessionStorage.setItem("kq_boot", "1"); } catch (e) {}
+  if (!G.skin) return;
+  const red = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const d = document.createElement("div"); d.id = "kqboot"; d.setAttribute("aria-hidden", "true"); d.translate = false;
+  d.innerHTML = `<div class="kbm">${logo()}</div><div class="kbn">KASH QUEST</div><svg class="kbc" viewBox="0 0 240 60"><polyline pathLength="1" points="0,48 24,40 44,44 70,26 94,32 120,14 148,22 176,8 204,16 240,2"/></svg><div class="kbb"><i></i></div>`;
+  document.body.appendChild(d);
+  const out = () => { d.classList.add("off"); setTimeout(() => d.remove(), 600); };
+  d.addEventListener("click", out); setTimeout(out, red ? 500 : 2100);
+}
 function viewCockpit(){
   const M = pathModel(), l = lvl(), span = l.next ? l.next - l.cur : 1, pc = l.next ? Math.round(Math.min(100, (G.xp - l.cur) / span * 100)) : 100;
   let cur = null; M.U.forEach(g => g.items.forEach(x => { if (x.id === M.cur) cur = x; }));
-  const hero = `<div class="ckh"><div class="ckorb" style="--p:${pc}"><span class="ckr"></span><div class="mwrap">${mascot("happy", 92)}</div></div>
-    <div class="ckt"><small>Centre de commande</small><b>Niv. ${l.n} · ${l.name}</b><span class="ckxp">${G.xp}${l.next ? " / " + l.next : ""} XP</span><div class="ckbar"><i style="width:${pc}%"></i></div></div></div>`;
+  const hero = `<div class="ckh"><div class="ckorb" style="--p:${pc}"><span class="ckr"></span><span class="cksw"></span><div class="mwrap">${mascot("happy", 92)}</div></div>
+    <div class="ckt"><small>Centre de commande</small><b>Niv. ${l.n} · ${l.name}</b><span class="ckxp"><span class="cu" data-cu="${G.xp}">${G.xp}</span>${l.next ? " / " + l.next : ""} XP</span><div class="ckbar"><i style="width:${pc}%"></i></div></div></div>`;
   const mis = cur
     ? `<div class="ckm"><div class="ckmt"><small>Prochaine mission</small><b>${cur.t}</b><span class="ckms"><div>${cur.sub}</div>${cur.xp ? `<div>+${cur.xp} XP</div>` : ""}</span></div><button class="primary" data-pgo="${cur.go}">${cur.chest ? "Ouvrir" : "Commencer"}</button></div>`
     : `<div class="hero"><div class="say"><div class="mwrap">${mascot("celebrate", 84)}</div><div><b>Parcours terminé !</b><p>Tu as fini tout le parcours, bravo ! Tu peux rejouer pour améliorer tes scores et tenter les autres missions.</p></div></div></div>`;
   const n = streakNow(), nl = LESSONS.filter((x, i) => G.done["quiz:" + i]).length, st = G.streak || {};
   const S = [[n, "Série"], [st.best || n, "Record"], [G.xp, "XP total"], [nl + "/" + LESSONS.length, "Leçons"]];
-  const tiles = S.map(t => `<div class="ckq"><b>${t[0]}</b><small>${t[1]}</small></div>`).join("");
+  const tiles = S.map(t => `<div class="ckq"><b class="cu" data-cu="${t[0]}">${t[0]}</b><small>${t[1]}</small></div>`).join("");
   const gauges = M.U.map(g => { const q = g.nt ? Math.round(g.nd / g.nt * 100) : 0; return `<button class="cku" data-pfull="1" style="--p:${q};--c:${g.u.c}"><span class="ckg"><i>${g.nd}/${g.nt}</i></span><small>${g.u.t}</small></button>`; }).join("");
   return `
+    ${tapeHTML()}
     ${evTeaser()}
     ${bkRemind()}
     ${hero}
@@ -2895,10 +2924,12 @@ function render(keep){
   const shN = document.querySelector(".sheet .sbody"); if (shN && keep) shN.scrollTop = shY;
   window.scrollTo(0, keep ? y : 0);
   if (!keep && V.tab === "parcours" && !sheet){ setTimeout(scrollCur, 90); }
-  kFlush(); evFxSync(); vidBind();
+  kFlush(); evFxSync(); vidBind(); cockpitFx();
 }
 
 const app = document.getElementById("app");
+window.addEventListener("DOMContentLoaded", bootSplash);
+if (document.readyState !== "loading") bootSplash();
 app.addEventListener("input", e => { const i = e.target && e.target.id; if (i === "lgname") V.lgdraft = e.target.value; else if (i === "chatin") V.chatdraft = e.target.value; else if (i === "chatcode") V.codedraft = e.target.value; });
 app.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "chatin"){ e.preventDefault(); const b = document.querySelector("[data-chatsend]"); if (b) b.click(); } });
 const typing = () => !!(document.activeElement && (document.activeElement.id === "lgname" || document.activeElement.id === "chatin" || document.activeElement.id === "chatcode" || document.activeElement.id === "bkin"));
@@ -3514,6 +3545,39 @@ html[data-fx="gaming"][data-theme="prestige"] .sh-opts button.ok{box-shadow:0 0 
 html[data-fx="gaming"] .ckt small,html[data-fx="gaming"] .ckmt small{color:#7af7ff}
 html[data-fx="gaming"] .ckh,html[data-fx="gaming"] .ckm{border-radius:10px}
 @media (prefers-reduced-motion:reduce){.ckr{animation:none}}
+</style>
+<style id="wow">
+/* ====== WOW v5.2 ====== */
+.tape{display:flex;align-items:center;gap:0;margin:0 0 12px;border-radius:10px;border:var(--bw) solid var(--line);background:var(--card);overflow:hidden;height:34px}
+.tsim{flex:none;z-index:1;padding:0 10px;height:100%;display:grid;place-items:center;font-size:.62rem;font-weight:800;letter-spacing:.14em;color:#04121a;background:linear-gradient(135deg,#7af7ff,#9d7bff)}
+.trk{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.trk>div{display:inline-flex;white-space:nowrap;animation:tapemv 38s linear infinite;will-change:transform}
+.tk{display:inline-flex;gap:6px;align-items:center;padding:0 14px;font-size:.78rem;font-variant-numeric:tabular-nums}
+.tk b{font-weight:800;letter-spacing:.04em}
+.tk.u{color:#35e08a}.tk.d{color:#ff5d7a}
+@keyframes tapemv{to{transform:translateX(-50%)}}
+.cksw{position:absolute;inset:-2px;border-radius:50%;z-index:2;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 78%,color-mix(in srgb,var(--pri) 55%,transparent) 96%,var(--pri) 100%);
+ -webkit-mask:radial-gradient(circle,transparent 57%,#000 58%);mask:radial-gradient(circle,transparent 57%,#000 58%);animation:ckspin 4.5s linear infinite}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.ckm{border:2px solid transparent!important;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--ang),var(--pri),#9d7bff,#ff4fd8,var(--pri)) border-box!important;animation:ckang 6s linear infinite}
+@keyframes ckang{to{--ang:360deg}}
+.ckxp,.ckq b{font-variant-numeric:tabular-nums}
+#kqboot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+ background:radial-gradient(circle at 50% 40%,#10234a 0,#050816 62%);transition:opacity .55s ease,transform .55s ease}
+#kqboot.off{opacity:0;transform:scale(1.06);pointer-events:none}
+.kbm{width:92px;height:92px;display:grid;place-items:center;filter:drop-shadow(0 0 26px #7af7ff);animation:kbp 1.6s ease-in-out infinite}
+.kbm>*{width:100%;height:100%}
+.kbn{font-weight:900;letter-spacing:.42em;font-size:1.05rem;color:#e8f6ff;text-indent:.42em;animation:kbf .9s .2s both}
+.kbc{width:240px;height:60px;overflow:visible}
+.kbc polyline{fill:none;stroke:#7af7ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px #7af7ff);animation:kbd 1.5s .3s ease-out forwards}
+.kbb{width:200px;height:4px;border-radius:9px;background:#ffffff1f;overflow:hidden}
+.kbb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7af7ff,#9d7bff,#ff4fd8);animation:kbw 1.8s .1s ease-out forwards}
+@keyframes kbd{to{stroke-dashoffset:0}}
+@keyframes kbw{to{width:100%}}
+@keyframes kbf{from{opacity:0;letter-spacing:.9em}to{opacity:1}}
+@keyframes kbp{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.trk>div,.cksw,.ckm,.kbm{animation:none}.kbc polyline{animation:none;stroke-dashoffset:0}.kbb i{animation:none;width:100%}}
 </style>
 <script id="polish">
 (function(){
