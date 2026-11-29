@@ -2334,7 +2334,7 @@ function dailyCard(){
 
 /* ---------- ligues : vrais joueurs, cycles de 4 jours ---------- */
 /* Pour activer le classement en ligne : renseigner url + key (Supabase), voir LIGUES-EN-LIGNE.md */
-const KQ_ONLINE = { url:"", key:"" };
+const KQ_ONLINE = { url:"https://wugdaruexzcinmfvcsxw.supabase.co", key:"sb_publishable_P3Wd21uWlYZefAdp-rBWuA_CEvqGXOI" };
 const LG = [
   { id:"bronze", n:"Bronze", col:["#f2b27a", "#cd7f32", "#8a4f1c"] },
   { id:"argent", n:"Argent", col:["#f4f7fc", "#b9c2d3", "#7d879c"] },
@@ -2374,7 +2374,7 @@ function profId(){ if (!G.prof) G.prof = { id:"", name:"", a:"", j:"", col:AV_CO
     G.prof.id = Array.from(r).map(x => x.toString(16).padStart(2, "0")).join(""); }
   return G.prof; }
 function profName(P){ const n = parseInt(P.id.slice(0, 4), 16) % 90 + 10; return P.a + " " + P.j + " " + n; }
-const kqH = () => ({ apikey:KQ_ONLINE.key, Authorization:"Bearer " + KQ_ONLINE.key, "Content-Type":"application/json" });
+const kqH = () => { const h = { apikey:KQ_ONLINE.key, "Content-Type":"application/json" }; if (/^eyJ/.test(KQ_ONLINE.key)) h.Authorization = "Bearer " + KQ_ONLINE.key; return h; };
 function lgPush(L){ const P = profId();
   return fetch(KQ_ONLINE.url + "/rest/v1/kq_players?on_conflict=id,cyc", { method:"POST", headers:Object.assign(kqH(), { Prefer:"resolution=merge-duplicates,return=minimal" }),
     body:JSON.stringify({ id:P.id, name:P.name, col:P.col, tier:L.tier, cyc:L.cyc, xp:L.cx }) }).then(r => { if (!r.ok) throw new Error("push"); }); }
