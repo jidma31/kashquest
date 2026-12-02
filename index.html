@@ -3493,7 +3493,7 @@ function focusAfter(sig, hadDlg){
 function render(keep){
   const fsig = focusSig(), hadDlg = !!document.querySelector("#app .modal, #app .sheet");
   V.sp = null; decayCheck(); applyTheme(); lgSync(); lngDoc();
-  if (!G.skin){ G.skin = "or"; save(); if (!G.tour){ V.sheet = 0; V.sph = 0; V.onb = 1; } }
+  if (!G.skin){ G.skin = "or"; save(); if (!G.tour) V.tour = 0; }
   const y = window.scrollY;
   const GROUPS = [["parcours", "Parcours", ["parcours", "evenements"]], ["apprendre", "Explorer", ["apprendre", "reperes", "fiches", "journal"]], ["jouer", "Jouer", ["jouer", "portefeuille"]], ["ligue", "Ligue", ["ligue", "amis"]], ["recompenses", "Moi", ["recompenses", "reglages"]]];
   const TL = { parcours:"Mon parcours", evenements:"Événements", apprendre:"Cours", reperes:"Guide", fiches:"Actions & ETF", journal:"Actus", jouer:"Missions", portefeuille:"Simulateur", ligue:"Ligue", amis:"Chat", recompenses:"Récompenses", reglages:"Réglages" };
