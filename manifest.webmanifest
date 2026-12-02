@@ -3,7 +3,7 @@
   "short_name": "Kash Quest",
   "description": "Apprends la Bourse en jouant : missions dans le temps, portefeuille virtuel, rival IA et coach Kashy. Sans argent réel.",
   "lang": "fr",
-  "start_url": "./v5.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -27,5 +27,5 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./v5.html"
+  "id": "./"
 }
