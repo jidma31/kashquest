@@ -2,7 +2,7 @@
 
 Apprendre la finance de marché en jouant, sans argent réel. Une web app pour les collégiens et les lycéens, créée par Kamil.
 
-Site en ligne : https://jidma31.github.io/kashquest/
+Site en ligne : https://www.kashquest.fr/
 
 > Simulation pédagogique. Aucun argent réel, aucun conseil en investissement.
 
