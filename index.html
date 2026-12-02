@@ -3147,6 +3147,47 @@ function lvWatch(){
   if (o > G.lvSeen){ G.lvSeen = o; save(); T.push("Niveau " + (o + 1) + " débloqué : " + PLEVELS[o].n + " !"); }
   else if (o < G.lvSeen){ G.lvSeen = o; save(); }
 }
+const LDESC = [
+ "Découvre à quoi sert la Bourse et comment s'achètent et se vendent de petites parts d'entreprises.",
+ "Action, obligation, ETF : trois mots à connaître, et ce qui les distingue.",
+ "Pourquoi un placement qui peut rapporter plus peut aussi te faire perdre plus.",
+ "Qui fait monter ou baisser un prix ? Découvre la loi de l'offre et de la demande.",
+ "Apprends à lire une courbe de cours et à repérer ce qu'elle te dit vraiment.",
+ "Comment des gains qui rapportent à leur tour des gains font grandir un petit montant avec le temps.",
+ "Pourquoi 100 € d'aujourd'hui achèteront moins demain, et comment s'en protéger.",
+ "Pourquoi répartir son argent protège mieux que tout miser sur une seule entreprise.",
+ "Des frais qui paraissent minuscules peuvent grignoter une grande partie de tes gains.",
+ "Ordre au marché ou à cours limité : choisis comment acheter, et à quel prix.",
+ "Peur, euphorie, FOMO : comment tes émotions te poussent à acheter haut et vendre bas.",
+ "Pourquoi garder une réserve pour les imprévus avant de penser à investir.",
+ "Euro, dollar, yen : comment le taux de change change la valeur de ton argent à l'étranger.",
+ "Chiffre d'affaires, bénéfice : lis les chiffres clés d'une entreprise sans te perdre.",
+ "Apprends à faire la différence entre ce dont tu as besoin et ce dont tu as juste envie.",
+ "Un plan simple pour ton argent : ce qui rentre, ce qui sort, et ce qu'il te reste.",
+ "Compte, carte, paiement en ligne : comment ça marche et comment rester en sécurité.",
+ "Trading sans risque, cryptos miracles : repère les promesses trop belles pour être vraies.",
+ "Un compte garanti par l'État où ton argent ne peut pas baisser. À quoi il sert, et ses limites.",
+ "Quelle enveloppe choisir pour investir : PEA, assurance-vie ou compte-titres ?",
+ "Ce qui se passe côté impôts quand tu vends avec un gain.",
+ "Le vrai coût d'un crédit : intérêts, taux et durée.",
+ "Qui fixe les taux, et pourquoi leur hausse ou leur baisse fait bouger la Bourse.",
+ "Pourquoi le prix d'une obligation baisse quand les taux montent.",
+ "Croissance, récession, reprise : comment l'économie respire, et où se placent les krachs.",
+ "Le PER : un outil pour juger si une action est chère ou bon marché.",
+ "Actions, obligations, épargne : comment répartir son argent selon le temps devant soi.",
+ "Investir un peu chaque mois pour lisser les hauts et les bas.",
+ "FOMO, excès de confiance : les pièges du cerveau, et comment les déjouer.",
+ "Les critères ESG : investir en tenant compte de l'environnement et de la société.",
+ "Bitcoin, blockchain : ce qu'il faut savoir, et pourquoi c'est très risqué."
+];
+function epDesc(x){
+  if (x.chest) return "Finis tous les épisodes du monde, puis ouvre le coffre pour gagner +" + x.xp + " XP.";
+  if (/^l\d+$/.test(x.id)) return LDESC[+x.id.slice(1)] || "";
+  if (x.id === "s") return "Gère des euros virtuels pendant une saison : choisis des ETF et des actions, et vois ce qui se passe.";
+  if (x.id === "r") return "Affronte le rival IA sur deux saisons et compare vos résultats.";
+  if (x.id[0] === "m"){ const m = SCENARIOS.find(y => y.id === x.id.slice(1)); return m ? m.intro : ""; }
+  return "";
+}
 const V5_ART = { budget:[0, "#ffedc6"], bases:[1, "#eadfff"], prix:[4, "#f7ddea"], protege:[5, "#ffe3cf"], action:[3, "#dfe9ff"], reflexes:[1, "#e3e0ff"], marches:[4, "#d9f3f7"], pro:[2, "#d3f1e3"] };
 const V5_SUB = { budget:"Besoins, budget, carte et arnaques.", bases:"Action, obligation, ETF : les mots de la Bourse.", prix:"Pourquoi les prix bougent, et ce que le temps change.", protege:"Livret, inflation, diversification et frais.",
   action:"Ta première crise, ton premier portefeuille.", reflexes:"Enveloppes, impôts, devises et crédit.", marches:"Banques centrales, obligations, krachs et PER.", pro:"Allocation, biais, ESG et cryptos." };
@@ -3169,18 +3210,23 @@ function seriesHTML(){
   const out = M.U.map(g => {
     const u = g.u, A = (typeof V5_ART !== "undefined" && V5_ART[u.id]) || [0, "#eee"];
     const cur = g.items.find(x => x.id === M.cur), ci = cur ? g.items.indexOf(cur) + 1 : 0;
-    const thumb = (x, big, k) => `<span class="ept" style="--c:${u.c};--c2:${u.c2};--ga:${115 + (k * 37) % 90}deg"><span class="eps" aria-hidden="true">${v5Scene((A[0] + k) % 6)}</span><span class="epi" aria-hidden="true">${g.lk || (x.chest && !x.ready && !x.done) ? "🔒" : BIC[x.ic] || "📘"}</span>${big ? "" : `<i class="epd">${x.chest ? "Bonus" : (V5_MIN[x.ic] || 2) + " min"}</i>`}${x.done ? `<i class="epv">✓ Vu</i><i class="epbar"></i>` : ""}${x.id === M.cur ? `<i class="epplay" aria-hidden="true">▶</i>` : ""}</span>`;
-    const cont = cur ? `<button class="epc" data-pgo="${cur.go}">${thumb(cur, true, ci - 1)}<span class="epct"><small>${cur.chest ? "Bonus" : "Épisode " + ci} · ${cur.chest ? "Coffre" : cur.sub}${cur.xp ? " · +" + cur.xp + " XP" : ""}</small><b>${cur.t}</b><span class="v5btn sun epgo">${cur.chest ? "Ouvrir" : ci > 1 ? "Continuer" : "Commencer"}</span></span></button>` : "";
+    const okSel = x => x && !(x.chest && !x.ready && !x.done);
+    const picked = g.lk ? null : g.items.find(x => V.sel && x.id === V.sel[u.id] && okSel(x));
+    const shown = g.lk ? null : picked || cur || g.items.find(x => !x.done && okSel(x)) || null, si = shown ? g.items.indexOf(shown) + 1 : 0;
+    const thumb = (x, big, k) => `<span class="ept" style="--c:${u.c};--c2:${u.c2};--ga:${115 + (k * 37) % 90}deg"><span class="eps" aria-hidden="true">${v5Scene((A[0] + k) % 6)}</span><span class="epi" aria-hidden="true">${g.lk || (x.chest && !x.ready && !x.done) ? "🔒" : BIC[x.ic] || "📘"}</span>${big ? "" : `<i class="epd">${x.chest ? "Bonus" : (V5_MIN[x.ic] || 2) + " min"}</i>`}${x.done ? `<i class="epv">✓ Vu</i><i class="epbar"></i>` : ""}${shown && x.id === shown.id ? `<i class="epplay" aria-hidden="true">▶</i>` : ""}</span>`;
+    const lab = x => x.chest ? "Ouvrir" : x.done ? "Revoir" : x.id === M.cur && ci > 1 ? "Continuer" : "Commencer";
+    const cont = shown ? `<div class="epc"><button class="epcm" data-pgo="${shown.go}" aria-label="${escH(lab(shown) + " : " + shown.t)}">${thumb(shown, true, si - 1)}</button><span class="epct"><small>${shown.chest ? "Bonus" : "Épisode " + si} · ${shown.chest ? "Coffre" : shown.sub}${shown.xp ? " · +" + shown.xp + " XP" : ""}</small><b>${shown.t}</b><span class="epdesc">${epDesc(shown)}</span><span class="epmeta">⏱ ${V5_MIN[shown.ic] || 2} min</span><button class="v5btn sun epgo" data-pgo="${shown.go}">${shown.chest ? "" : "▶ "}${lab(shown)}</button></span></div>` : "";
     const eps = g.items.map((x, i) => {
       const lock = x.chest && !x.ready && !x.done, st = x.done ? "done" : x.id === M.cur ? "cur" : "fut";
-      const act = g.lk ? `data-lvlock="${u.lv}"` : lock ? `data-pn="${x.id}"` : `data-pgo="${x.go}"`;
-      return `<button class="ep ${st} ${lock ? "lock" : ""}" ${act} aria-label="${escH(x.t)}">${thumb(x, false, i)}<span class="epn">${x.chest ? "Bonus" : "Ép. " + (i + 1)}</span><b class="eptt">${x.chest ? "Coffre du monde" : x.t}</b><small class="epsub">${x.chest ? (lock ? "Finis les épisodes" : "+" + x.xp + " XP") : x.sub + (x.xp ? " · +" + x.xp + " XP" : "")}</small></button>`;
+      const isSel = shown && x.id === shown.id;
+      const act = g.lk ? `data-lvlock="${u.lv}"` : lock ? `data-pn="${x.id}"` : isSel ? `data-pgo="${x.go}"` : `data-psel="${u.id}|${x.id}"`;
+      return `<button class="ep ${st} ${isSel ? "sel" : ""} ${lock ? "lock" : ""}" ${isSel ? 'aria-current="true"' : ""} ${act} aria-label="${escH(x.t)}">${thumb(x, false, i)}<span class="epn">${x.chest ? "Bonus" : "Ép. " + (i + 1)}</span><b class="eptt">${x.chest ? "Coffre du monde" : x.t}</b><small class="epsub">${x.chest ? (lock ? "Finis les épisodes" : "+" + x.xp + " XP") : x.sub + (x.xp ? " · +" + x.xp + " XP" : "")}</small></button>`;
     }).join("");
     const sel = g.items.find(x => x.id === V.pn && x.chest && !x.ready && !x.done);
     const note = sel ? `<p class="epnote">🔒 Termine l'unité pour ouvrir le coffre.</p>` : "";
     const lh = (g.ui === 0 || PUNITS[g.ui - 1].lv !== u.lv) && typeof PLEVELS !== "undefined" && PLEVELS[u.lv] ? `<div class="plv ${g.lk ? 'lk' : ''}"><div><small>Niveau ${u.lv + 1} · ${PLEVELS[u.lv].who}</small><b>${PLEVELS[u.lv].n}</b><span>${g.lk ? "Verrouillé : termine le niveau " + u.lv + " pour l'ouvrir." : PLEVELS[u.lv].d}</span></div>${v5Dots(u.lv)}</div>` : "";
     return lh + `<section class="punit series ${g.lk ? "lockedlv" : ""}" data-u="${u.id}" style="--c:${u.c};--c2:${u.c2}"><div class="sehead"><div><small>Monde ${g.ui + 1}</small><b>${u.t}</b></div><span class="secnt">${g.nd}/${g.nt} épisodes</span></div>
-      ${cont}<div class="eprow">${eps}</div>${note}</section>`;
+      ${cont}<div class="erw atl"><button class="earr l" data-earr="-1" aria-label="Épisodes précédents">‹</button><div class="eprow">${eps}</div><button class="earr r" data-earr="1" aria-label="Épisodes suivants">›</button></div>${note}</section>`;
   }).join("");
   return `<div class="seriesw">${out}</div>`;
 }
@@ -3320,6 +3366,9 @@ function viewParcours(){
     ${seriesHTML()}
     <div class="card small">Simulation pédagogique, sans argent réel et sans conseil en investissement. Les niveaux de prix sont arrondis et approximatifs (prototype, hors dividendes). Les performances passées ne préjugent pas des performances futures.</div>`;
 }
+function updArr(r){ const w = r.parentNode; if (!w || !w.classList) return; w.classList.toggle("atl", r.scrollLeft < 4); w.classList.toggle("atr", r.scrollLeft + r.clientWidth >= r.scrollWidth - 4); }
+document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("eprow")) updArr(t); }, true);
+window.addEventListener("resize", () => document.querySelectorAll(".eprow").forEach(updArr));
 function scrollCur(){ if (V.tab !== "parcours" || V.sheet != null) return; document.querySelectorAll(".eprow").forEach(r => { const c = r.querySelector(".ep.cur") || r.querySelector(".ep.fut"); if (c) r.scrollLeft = Math.max(0, r.scrollLeft + c.getBoundingClientRect().left - r.getBoundingClientRect().left - 16); }); if (!V.punit && V.pfull){ const ec = document.querySelector(".epc"); if (ec){ window.scrollTo(0, Math.max(0, ec.getBoundingClientRect().top + window.scrollY - 150)); return; } } if (V.punit){ const se = document.querySelector('.punit[data-u="' + V.punit + '"]'); V.punit = null; if (se){ window.scrollTo(0, Math.max(0, se.getBoundingClientRect().top + window.scrollY - 150)); return; } } const cn = document.querySelector(".pn.cur"); if (cn) window.scrollTo(0, Math.max(0, cn.getBoundingClientRect().top + window.scrollY - 360)); }
 window.addEventListener("load", () => { if (window.scrollY < 50) scrollCur(); });
 function pchips(){
@@ -3482,6 +3531,7 @@ function render(keep){
   const shN = document.querySelector(".sheet .sbody"); if (shN && keep) shN.scrollTop = shY;
   window.scrollTo(0, keep ? y : 0);
   if (!keep && V.tab === "parcours" && !sheet){ setTimeout(scrollCur, 90); }
+  document.querySelectorAll(".eprow").forEach(updArr);
   kFlush(); evFxSync(); vidBind(); cockpitFx(); focusAfter(fsig, hadDlg);
 }
 
@@ -3504,10 +3554,12 @@ app.addEventListener("click", e => {
   const d = b.dataset; GEST = true;
   if (d.lvlock !== undefined){ T.push("Niveau verrouillé : finis le niveau d'avant pour l'ouvrir."); return; }
   if (d.openall !== undefined){ G.openAll = !G.openAll; if (!G.openAll) G.lvSeen = lvOpen(); save(); return render(true); }
+  if (d.earr !== undefined){ const r = b.closest(".erw").querySelector(".eprow"); r.scrollBy({ left:+d.earr * Math.max(160, r.clientWidth * 0.8), behavior:"smooth" }); return; }
+  if (d.psel !== undefined){ const k = d.psel.indexOf("|"); V.sel = V.sel || {}; V.sel[d.psel.slice(0, k)] = d.psel.slice(k + 1); V.pn = null; return render(true); }
   if (d.pn !== undefined){ V.pn = V.pn === d.pn ? null : d.pn; return render(true); }
   if (d.pfull !== undefined){ V.pfull = d.pfull === "1"; V.pn = null; V.punit = d.punit || null; window.scrollTo(0, 0); return render(); }
   if (d.pgo){
-    const q = d.pgo.indexOf(":"), kk = d.pgo.slice(0, q), vv = d.pgo.slice(q + 1); V.pn = null;
+    const q = d.pgo.indexOf(":"), kk = d.pgo.slice(0, q), vv = d.pgo.slice(q + 1); V.pn = null; V.sel = null;
     { const hit = pathModel().U.filter(g => g.items.some(x => x.go === d.pgo)); if (hit.length && hit.every(g => g.lk)){ T.push("Niveau verrouillé : finis le niveau d'avant pour l'ouvrir."); return; } }
     if (kk === "sheet"){ V.sheet = +vv; V.sph = V.ans[+vv] !== undefined ? 1 : 2; if (V.sph === 2) VW = { t:0, last:null, i:0 }; return render(true); }
     if (kk === "vid"){ V.video = vv; VW = { t:0, last:null, i:0 }; return render(true); }
@@ -4447,9 +4499,25 @@ html[data-theme="v5d"] .v5warn{background:#3a2f12;border-color:#6b5821;color:#ff
 .epgo{min-height:38px!important;padding:6px 14px!important;font-size:.85rem!important}
 .eprow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:2px 2px 10px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .eprow::-webkit-scrollbar{display:none}
+.erw{position:relative}
+.earr{display:none!important;position:absolute;top:34px;z-index:5;width:42px!important;height:42px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#221b43!important;border:2px solid var(--deep,#221b43)!important;box-shadow:0 3px 10px #0003!important;font-size:1.6rem!important;line-height:1!important;cursor:pointer;place-items:center}
+.earr.l{left:-6px}.earr.r{right:-6px}
+.erw.atl .earr.l,.erw.atr .earr.r{visibility:hidden}
+.epc .epcm{display:block;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:12px!important;position:relative;width:100%;cursor:pointer}
+.epdesc{display:block;font-size:.88rem;line-height:1.35;color:var(--ink);margin:0 0 6px;opacity:.85}
+.epmeta{display:block;font-size:.72rem;font-weight:800;color:var(--muted);margin-bottom:8px}
+.ep.sel .ept{border-color:#ffdf70;box-shadow:0 0 0 3px #ffdf70aa}
+@media (hover:hover) and (min-width:700px){
+  .earr{display:grid!important}
+  .eprow{scrollbar-width:thin;scrollbar-color:#9a8fc4 transparent;padding-bottom:14px}
+  .eprow::-webkit-scrollbar{display:block;height:8px}
+  .eprow::-webkit-scrollbar-thumb{background:#9a8fc4;border-radius:8px}
+  .eprow::-webkit-scrollbar-track{background:transparent}
+  .ep{flex-basis:200px}
+  .epc{grid-template-columns:38% 1fr}
+}
 .ep{flex:0 0 46%;max-width:190px;scroll-snap-align:start;display:flex!important;flex-direction:column;gap:2px;text-align:left;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;width:auto;min-height:0}
 .ep .ept{border:2px solid var(--deep,#221b43);box-shadow:0 3px 0 var(--wsh,#d9d1e8)}
-.ep.cur .ept{border-color:#ffdf70;box-shadow:0 0 0 3px #ffdf70aa}
 .ep.fut .ept{filter:saturate(.55)}
 .ep.lock .ept{filter:grayscale(.6)}
 .epn{font-size:.68rem;font-weight:800;color:var(--c);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
