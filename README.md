@@ -8,9 +8,9 @@ Site en ligne : https://www.kashquest.fr/
 
 ## Ce que contient l'app
 
-- 4 niveaux, 8 mondes, 31 leçons avec quiz. 13 leçons ont une courte vidéo sous-titrée.
+- 4 niveaux, 16 mondes, 56 leçons avec quiz, traduites en français, anglais et espagnol. 13 leçons ont une courte vidéo sous-titrée.
 - Au départ, l'élève choisit sa classe. Les niveaux au-dessus du sien sont verrouillés et s'ouvrent quand il termine le niveau d'avant. Les niveaux en dessous restent ouverts. Le Mode démo (Moi, puis Réglages) ouvre tout.
-- 9 missions dans de vraies crises boursières (2 sont réservées au Pass démo), un simulateur de portefeuille fictif avec deux rivaux IA et un coach, des fiches actions et ETF, des actus fictives, un lexique de plus de 40 mots.
+- 9 missions dans de vraies crises boursières (2 sont réservées au Pass démo), un simulateur de portefeuille fictif avec deux rivaux IA et un coach, des fiches actions et ETF, des actus fictives, un lexique de plus de 70 mots.
 - Séries, points d'expérience, 12 badges, ligue, classement et chat entre amis (facultatif, en ligne).
 - Rappel quotidien, sauvegarde de la progression par code ou par fichier, mode hors ligne, 3 thèmes, français, anglais et espagnol.
 
@@ -75,6 +75,6 @@ Le classement et le chat passent par Supabase. L'app marche sans.
 
 ## Limites connues
 
-- 18 leçons n'ont pas encore de vidéo.
+- 43 leçons n'ont pas encore de vidéo (dont les 25 dernières, prévues).
 - Il n'y a pas de comptes : la progression reste sur l'appareil. Pour la retrouver ailleurs, il faut le code ou le fichier de sauvegarde.
-- Les leçons sur la fiscalité et le crédit doivent être relues par un professionnel avant un usage large.
+- Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise doivent être relues par un professionnel avant un usage large.
