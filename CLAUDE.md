@@ -1,6 +1,6 @@
 # Kash Quest : guide pour Claude Code
 
-App web de finance pour ados (collège et lycée), créée par Kamil. Tout est virtuel. Site : https://jidma31.github.io/kashquest/ (GitHub Pages, branche `main`). Le README explique le projet aux humains. Ce fichier explique comment y travailler.
+App web de finance pour ados (collège et lycée), créée par Kamil. Tout est virtuel. Site : https://www.kashquest.fr/ (GitHub Pages, branche `main`). Le README explique le projet aux humains. Ce fichier explique comment y travailler.
 
 ## Façon de travailler
 
@@ -57,3 +57,7 @@ Attendre environ 2,5 s après le chargement : un écran de lancement masque l'ap
 ## Ajouter une vidéo
 
 Mettre le `.mp4` dans `videos/`, ajouter une ligne dans `VIDEOS` et une dans `LVID`, puis publier.
+
+## Adresse du site
+
+Le fichier `CNAME` contient `www.kashquest.fr`. Ne pas le supprimer. Le DNS est chez le vendeur du domaine : `www` pointe en CNAME vers `jidma31.github.io`, et le domaine nu a les 4 adresses A de GitHub Pages. La progression des joueurs est gardée par adresse dans le navigateur : changer d'adresse remet les joueurs à zéro, sauf avec leur code ou leur fichier de sauvegarde.
