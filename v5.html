@@ -3293,7 +3293,7 @@ function lessonSheet(k){
     body = `<small class="sh-tag">Question</small><h1>${l.q}</h1><div class="sh-opts">${l.o.map((o, j) => { let c = ""; if (a !== undefined){ if (j === l.g) c = "ok"; else if (j === a) c = "ko"; } return `<button class="${c}" data-quiz="${k}:${j}" ${a !== undefined ? "disabled" : ""}>${o}</button>`; }).join("")}</div>`;
     if (a !== undefined) foot = `<div class="sh-foot ${ok ? "good" : "bad"}"><p><b>${ok ? "Bonne réponse." : "À retenir."}</b> ${l.why}</p><div class="sh-btns">${ok ? "" : `<button data-shretry="1">Réessayer</button>`}<button class="primary" data-shdone="1">${ok ? "Continuer" : "Compris"}</button></div></div>`;
   }
-  return `<div class="sheet" role="dialog" aria-modal="true">${top}<div class="sbody">${body}</div>${foot}</div>`;
+  return `<div class="sheet pop" role="dialog" aria-modal="true"><div class="pcard">${top}<div class="sbody">${body}</div>${foot}</div></div>`;
 }
 function daySheet(){
   return `<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><button class="sh-x" data-dsclose="1" aria-label="Fermer">✕</button><b class="sh-title">Ta série et ton défi</b></div><div class="sbody">${weekCard()}${dailyCard()}</div></div>`;
@@ -3780,6 +3780,14 @@ button.primary:active:not(:disabled){transform:translateY(3px)!important}
 .sh-foot.good button.primary{background:#2fb36a!important;color:#fff!important;box-shadow:0 5px 0 #1f8a50!important}
 .sh-foot.bad button.primary{background:#e5484d!important;color:#fff!important;box-shadow:0 5px 0 #b02a30!important}
 .sh-foot.good button,.sh-foot.bad button{color:inherit}
+.sheet.pop{align-items:center;justify-content:center;padding:16px;background:rgba(24,16,58,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pcard{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:min(88vh,760px);background:var(--bg);border:var(--bw,3px) solid var(--shadow,#352255);border-radius:28px;box-shadow:0 24px 60px #0008;overflow:hidden;animation:mpop .45s cubic-bezier(.3,1.4,.5,1)}
+.pop .sh-top{max-width:none;margin:0;padding:14px 16px 8px}
+.pop .sbody{max-width:none;margin:0;padding:6px 20px 18px}
+.pop .sh-foot{position:static;z-index:auto;padding:14px 18px 16px}
+.pop .kqv.shv{max-height:38vh}
+@media (max-width:420px){.sheet.pop{padding:10px}.pcard{max-height:92vh;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){.pcard{animation:none}}
 html[data-theme="arcade"] .sh-opts button.ok,html[data-theme="prestige"] .sh-opts button.ok{background:rgba(47,179,106,.2)!important;color:#7dfcb4!important}
 html[data-theme="arcade"] .sh-opts button.ko,html[data-theme="prestige"] .sh-opts button.ko{background:rgba(229,72,77,.22)!important;color:#ff9aa0!important}
 html[data-theme="arcade"] .sh-foot.good,html[data-theme="prestige"] .sh-foot.good{background:#0f3a28;color:#9dfcc6}
