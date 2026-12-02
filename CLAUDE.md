@@ -16,7 +16,7 @@ App web de finance pour ados (collège et lycée), créée par Kamil. Tout est v
 Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). Pas de build, pas de dépendance.
 
 - État du joueur : `G` (sauvegardé par `save()`). État d'affichage : `V` (jamais sauvegardé). `render()` redessine tout.
-- Contenu : `LESSONS`, `PUNITS` (mondes), `PLEVELS` (niveaux), `SCENARIOS` (missions), `VIDEOS` et `LVID` (quelle leçon a quelle vidéo), `LDESC` (une phrase par leçon).
+- Contenu : `LESSONS` (56, les 25 dernières ajoutées en fin de tableau pour ne pas casser la progression sauvegardée), `PUNITS` (mondes), `PLEVELS` (niveaux), `SCENARIOS` (missions), `VIDEOS` et `LVID` (quelle leçon a quelle vidéo), `LDESC` (une phrase par leçon).
 - Parcours : `pnode`, `pathModel`, `seriesHTML` (galerie style Netflix), `v5Home` (accueil et carte violette), `epDesc` (description d'un épisode).
 - Niveaux verrouillés : `lvOpen`, `lvDone`, `lessonLocked`.
 - Classement et chat en ligne : Supabase, facultatif (`KQ_ONLINE`). L'app marche sans.
@@ -30,7 +30,7 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Les niveaux au-dessus de la classe choisie sont verrouillés. Le Mode démo (Moi, puis Réglages) ouvre tout.
 - La liste complète des épisodes (`.series`) ne s'affiche que si `V.pfull` est vrai.
 - Le chat filtre les liens et les numéros côté navigateur seulement. Un vrai filtrage demanderait une règle côté Supabase.
-- Les leçons sur la fiscalité et le crédit n'ont pas été relues par un professionnel.
+- Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif. Elles n'ont pas encore de vidéo (`LVID`).
 
 ## Tester en local
 
