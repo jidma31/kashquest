@@ -3251,9 +3251,17 @@ function v5Home(){
     <p class="v5sub"><span>Niveau ${l.n} · ${l.name}.</span> <span>${l.next ? `Encore ${l.next - G.xp} XP pour le niveau ${l.n + 1}.` : "Niveau maximum atteint."}</span></p></div>`;
   const pick = !G.startSet ? `<div class="v5panel v5pick"><b>Tu es en quelle classe ?</b><small>Kashy adapte ton point de départ. Les niveaux suivants se débloquent quand tu finis le tien.</small>
     <div class="v5pk"><button data-start="0"><b>Début du collège</b><small>11-13 ans</small></button><button data-start="1"><b>Fin du collège</b><small>13-15 ans</small></button><button data-start="2"><b>Lycée</b><small>15-18 ans</small></button></div></div>` : "";
-  const hero = cur ? `<section class="v5hero"><div class="v5hc"><p class="v5k">Niveau ${PUNITS[cu.ui].lv + 1} · Monde ${cu.ui + 1}</p><h2>${cur.t}</h2><p>${cu.u.t} · ${cur.sub}</p>
-      <div class="v5meta"><span>⏱ ${V5_MIN[cur.ic] || 2} min</span>${cur.xp ? `<span>★ +${cur.xp} XP</span>` : ""}</div>
-      <button class="v5btn sun go" data-pgo="${cur.go}">${cur.chest ? "Ouvrir le coffre" : "C'est parti !"}</button></div><div class="v5ha">${mascot("happy", 150)}</div></section>`
+  let heroNext = "";
+  if (cur){
+    const ci = cu.items.findIndex(x => x.id === cur.id), nx = cu.items.slice(ci + 1).find(x => !x.done);
+    heroNext = nx ? nx.t : "";
+  }
+  const heroTags = !cur ? "" : (cur.ic === "v" ? ["Vidéo", "Quiz"] : cur.ic === "l" ? ["Leçon", "Quiz"] : cur.ic === "m" ? ["Mission"] : cur.ic === "s" ? ["Simulateur"] : cur.ic === "r" ? ["Rival IA"] : ["Coffre"]).map(t => `<span>${t}</span>`).join("");
+  const heroPos = !cur ? "" : cur.chest ? "Tous les épisodes sont faits" : "Épisode " + (cu.items.findIndex(x => x.id === cur.id) + 1) + " sur " + cu.nt;
+  const hero = cur ? `<section class="v5hero"><div class="v5hc"><p class="v5k">Niveau ${PUNITS[cu.ui].lv + 1} · Monde ${cu.ui + 1} · ${heroPos}</p><h2>${cur.t}</h2><p class="v5hd">${epDesc(cur)}</p>
+      <div class="v5meta">${heroTags}<span>⏱ ${V5_MIN[cur.ic] || 2} min</span>${cur.xp ? `<span>★ +${cur.xp} XP</span>` : ""}</div>
+      <div class="v5hbar" role="img" aria-label="${cu.nd} sur ${cu.nt} terminés"><i style="width:${cu.nt ? Math.round(cu.nd / cu.nt * 100) : 0}%"></i></div><p class="v5hp">${cu.u.t} · ${cu.nd} sur ${cu.nt} terminés</p>
+      <button class="v5btn sun go" data-pgo="${cur.go}">${cur.chest ? "Ouvrir le coffre" : cu.nd ? "Continuer" : "Commencer"}</button>${heroNext ? `<p class="v5hn">Ensuite : ${heroNext}</p>` : ""}</div><div class="v5ha">${mascot("happy", 150)}</div></section>`
     : `<section class="v5hero"><div class="v5hc"><h2>Parcours terminé !</h2><p>Rejoue les missions, tente le simulateur ou défie tes potes.</p><button class="v5btn sun go" data-gotab="jouer">Jouer une mission</button></div><div class="v5ha">${mascot("celebrate", 150)}</div></section>`;
   const a = G.daily && G.daily.d === dstr(0) ? G.daily : null, qs = questsSummary(), qp = qs.total ? Math.round(qs.done / qs.total * 100) : 0;
   const today = `<div class="v5sec"><h2>Aujourd'hui</h2></div><div class="v5today">
@@ -4415,6 +4423,21 @@ html[data-theme="v5d"] .v5warn{background:#3a2f12;border-color:#6b5821;color:#ff
 .v5hero h2{color:#fff;font-size:1.55rem;line-height:1.1;margin:0 0 6px}
 .v5hero p{color:#f0e9ff;font-size:.9rem;margin:0}
 .v5meta{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;font-weight:700;margin:12px 0 14px;color:#fff}
+.v5hero .v5hd{margin:0 0 10px;line-height:1.4}
+.v5hero .v5meta span{background:#ffffff2e;border-radius:8px;padding:3px 8px}
+.v5hbar{height:6px;border-radius:3px;background:#ffffff40;margin:0 0 5px}
+.v5hbar i{display:block;height:100%;border-radius:3px;background:#ffd84d}
+.v5hero .v5hp{font-size:.78rem;margin:0 0 12px;color:#e7dbff}
+.v5hero .v5hn{font-size:.78rem;margin:10px 0 0;color:#e7dbff}
+@media (max-width:480px){
+  .v5hero{padding:16px}
+  .v5hc{width:72%}
+  .v5ha{width:36%;right:-6px}
+  .v5hero h2{font-size:1.35rem}
+  .v5hero .v5meta{gap:5px;margin:10px 0 12px}
+  .v5hero .v5meta span{font-size:.72rem;padding:2px 7px}
+  .v5hero .v5hd{font-size:.85rem}
+}
 .v5ha{position:absolute;right:-8px;bottom:4px;width:44%;max-width:190px;z-index:1;filter:drop-shadow(0 8px 0 #221b4333)}
 .v5ha svg{width:100%;height:auto;display:block}
 /* boutons */
