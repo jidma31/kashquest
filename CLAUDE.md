@@ -58,6 +58,42 @@ Attendre environ 2,5 s après le chargement : un écran de lancement masque l'ap
 
 Mettre le `.mp4` dans `videos/`, ajouter une ligne dans `VIDEOS` et une dans `LVID`, puis publier.
 
+Langues : l'app cherche d'abord `videos/<id>_<lang>.mp4` (`en`, `es`), puis retombe sur `videos/<id>.mp4` (voir `vidCands`). Une vidéo traduite n'a donc besoin d'aucune ligne en plus dans `VIDEOS` ou `LVID`.
+
+Dans l'app, le quiz d'une leçon avec vidéo reste verrouillé tant que la vidéo n'est pas vue (`qLocked`), sauf avec « Passer la vidéo » (`G.vskip`) ou le Mode démo. Dans l'Explorer, le bouton vidéo ouvre la même fiche que le Parcours (`V.sheet`, `V.sph=2`).
+
+## Fabriquer les vidéos (style A)
+
+L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finance-Ado/Documents/voix/outil-video-kq-videos-src.tgz` (à décompresser, par exemple dans `/home/claude/kq-videos-src`). Le même dossier `voix` contient le script de voix, les textes et les mp3.
+
+- Moteur maison HTML/JS (`engine/engine.js`, `engine/kit.js`, `engine/style.css`), rendu image par image avec Playwright et ffmpeg, en 1920x1080 à 30 i/s. Sans réseau ni dépendance à installer.
+- Un scénario par vidéo dans `specs/<id>.js` : `KQ.define({ id, scenes:[...] })`. Une scène = un paragraphe de voix (`say`), son sous-titre (`cap`, mots en couleur entre `*`) et ses éléments à l'écran (`build`). Les éléments apparaissent sur un mot de la voix (`S.t('@mot')`). Les briques courantes sont dans `KQ.K` (`row`, `flow`, `eq`, `bars`, `split`, `steps`, `lines`, `people`, `ask`, `quiz`).
+- Version traduite : `specs/<id>_en.js` avec `id: '<id>_en'`, voix, sous-titres et textes à l'écran traduits (exemple : `besoins_en.js`). Les traductions des 13 premières sont dans `lang/en.json` et `lang/es.json`.
+- Chaîne pour une vidéo :
+  ```bash
+  python3 check.py <id>                  # planche de contrôle /tmp/chk/<id>_sheet.png (sans voix)
+  python3 render.py <id> --still 1       # crée out/<id>_info.json
+  python3 audio.py sync <id> <voix.mp3>  # cale les scènes sur les pauses de la voix
+  python3 render.py <id> --timing --jobs 3
+  python3 audio.py mux <id> <voix.mp3> lofi   # donne out/<id>_lofi.mp4 (environ 1 min 30)
+  ```
+- Si une coupe de scène tombe mal (ElevenLabs enchaîne deux paragraphes sans pause), on la force dans `cuts/<id>.json`, par exemple `{"0": 4.36}` (fin de la scène 0, en secondes dans la voix d'origine). Contrôle : environ 16 à 22 caractères par seconde dans chaque scène.
+
+## Voix ElevenLabs
+
+- Voix Kashy : ID `3Tp5mYhT9wrfnry9pzvV`, modèle `eleven_multilingual_v2` (parle aussi anglais et espagnol). Réglages : vitesse 1,0, stabilité 0,49, similarité 0,40, style 0,08, speaker boost. Une vitesse de 0,81 donne une voix trop lente.
+- Script `generer_voix.py` (dossier `voix` de Majid). Majid le lance lui-même sur son Mac : sa clé reste dans son Terminal (`export ELEVENLABS_API_KEY=...`), jamais dans le chat ni dans le dépôt. Claude ne peut pas le lancer : la machine liée ne joint pas l'API.
+  ```bash
+  python3 generer_voix.py textes_en_13_videos.txt --voix 3Tp5mYhT9wrfnry9pzvV --modele eleven_multilingual_v2 [--seulement besoins_en] [--refaire]
+  ```
+- Format des fichiers de textes : un bloc `=== n. id  (à enregistrer sous : <nom>.mp3) ===` par vidéo, un paragraphe par scène, chiffres écrits en toutes lettres. Les mp3 sortent dans `voix/mp3`, déjà présents = sautés.
+
+## État des vidéos (3 décembre 2026)
+
+- Français : 38 vidéos, une par leçon avec vidéo (13 premières + leçons 31 à 55).
+- Anglais : `besoins_en` seulement. Espagnol : aucune.
+- Reste à faire : voix EN et ES des 13 premières (textes prêts), textes à l'écran traduits et rendus ; puis textes de voix EN et ES des 25 nouvelles, et leurs rendus. Environ 1 min 30 de rendu par vidéo et par langue.
+
 ## Adresse du site
 
 Le fichier `CNAME` contient `www.kashquest.fr`. Ne pas le supprimer. Le DNS est chez le vendeur du domaine : `www` pointe en CNAME vers `jidma31.github.io`, et le domaine nu a les 4 adresses A de GitHub Pages. La progression des joueurs est gardée par adresse dans le navigateur : changer d'adresse remet les joueurs à zéro, sauf avec leur code ou leur fichier de sauvegarde.
