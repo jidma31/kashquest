@@ -94,6 +94,14 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 - Anglais : `besoins_en` seulement. Espagnol : aucune.
 - Reste à faire : voix EN et ES des 13 premières (textes prêts), textes à l'écran traduits et rendus ; puis textes de voix EN et ES des 25 nouvelles, et leurs rendus. Environ 1 min 30 de rendu par vidéo et par langue.
 
+## Arcade (mini-jeux)
+
+- `arcade/kashy-run.html` : jeu autonome (canvas, sons WebAudio, sans dépendance). Carte « Kashy Run » en tête de Jouer (`data-arcade`), qui ouvre la page. Le jeu a un lien retour vers l'app.
+- XP : à la fin d'une partie, le jeu ajoute ses XP dans `localStorage.kq_arcade_xp` (au plus 40 par partie) et son record dans `kq_arcade_best`. L'app les récupère au retour (`arcadeClaim`, sur `pageshow`) avec `award`, puis supprime la clé.
+- Le jeu garde ses propres clés : `kashyrun_best`, `kashyrun_bank` (cagnotte pour les skins), `kashyrun_owned`, `kashyrun_skin`, `kashyrun_mute`.
+- Contenu : 3 mondes (Ville, Bourse, Crypto-land), arnaques à sauter, envies à éviter, tirelires (intérêts composés), bonus Bouclier, Aimant, x2, 3 mini-objectifs par partie, boutique de 6 skins.
+- Le jeu n'est qu'en français pour l'instant. Prototypes non retenus (Boule de neige, Tri du budget) : dossier iCloud `Finance-Ado/Documents/jeux`.
+
 ## Adresse du site
 
 Le fichier `CNAME` contient `www.kashquest.fr`. Ne pas le supprimer. Le DNS est chez le vendeur du domaine : `www` pointe en CNAME vers `jidma31.github.io`, et le domaine nu a les 4 adresses A de GitHub Pages. La progression des joueurs est gardée par adresse dans le navigateur : changer d'adresse remet les joueurs à zéro, sauf avec leur code ou leur fichier de sauvegarde.
