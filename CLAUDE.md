@@ -100,7 +100,8 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 - XP : à la fin d'une partie, le jeu ajoute ses XP dans `localStorage.kq_arcade_xp` (au plus 40 par partie) et son record dans `kq_arcade_best`. L'app les récupère au retour (`arcadeClaim`, sur `pageshow`) avec `award`, puis supprime la clé.
 - Le jeu garde ses propres clés : `kashyrun_best`, `kashyrun_bank` (cagnotte pour les skins), `kashyrun_owned`, `kashyrun_skin`, `kashyrun_mute`.
 - Contenu : 3 mondes (Ville, Bourse, Crypto-land), arnaques à sauter, envies à éviter, tirelires (intérêts composés), bonus Bouclier, Aimant, x2, 3 mini-objectifs par partie, boutique de 6 skins.
-- Le jeu n'est qu'en français pour l'instant. Prototypes non retenus (Boule de neige, Tri du budget) : dossier iCloud `Finance-Ado/Documents/jeux`.
+- Langues : le jeu lit `?lang=` (passé par l'app) ou `G.lang` dans `kq_v1`. Ses textes sont dans le dictionnaire `D` (français → anglais, espagnol) et `WL` (mondes). Onglet « Arcade » dans Jouer (`viewArcade`) et carte sur l'accueil (`.v5arc`).
+- Clés I18N de l'app : les chiffres y sont remplacés par `§1` (exemple : « §1 mondes · bonus · skins »). Prototypes non retenus (Boule de neige, Tri du budget) : dossier iCloud `Finance-Ado/Documents/jeux`.
 
 ## Adresse du site
 
