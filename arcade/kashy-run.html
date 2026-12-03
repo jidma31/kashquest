@@ -115,6 +115,55 @@ canvas{display:block;width:100%;height:400px}
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const H=400,GY=H-64,PX=90,R=22,WORLD_T=35;
+const LANG=(()=>{let l=null;try{l=new URLSearchParams(location.search).get('lang');}catch(e){}if(!l){try{l=JSON.parse(localStorage.getItem('kq_v1')||'{}').lang}catch(e){}}return l==='en'||l==='es'?l:'fr';})();
+const D={
+"← Retour à Kash Quest":["← Back to Kash Quest","← Volver a Kash Quest"],
+"Cours, ramasse, épargne. Saute par-dessus les arnaques et ne craque pas pour les envies.":["Run, collect, save. Jump over scams and don't give in to impulse buys.","Corre, recoge, ahorra. Salta las estafas y no caigas en los caprichos."],
+"Argent":["Money","Dinero"],"Intérêts":["Interest","Intereses"],"Vies":["Lives","Vidas"],"Record":["Best","Récord"],
+"Prêt à courir ?":["Ready to run?","¿Listo para correr?"],
+"Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Traverse la Ville, la Bourse et Crypto-land.":["Tap the screen, click or press Space to jump. Double jump works too. Cross the City, the Stock Market and Crypto-land.","Toca la pantalla, haz clic o pulsa Espacio para saltar. Puedes hacer doble salto. Cruza la Ciudad, la Bolsa y Cripto-land."],
+"Jouer":["Play","Jugar"],"Boutique":["Shop","Tienda"],"Boutique de skins":["Skin shop","Tienda de skins"],
+"Ta cagnotte :":["Your savings:","Tu hucha:"],
+". Elle se remplit avec l'argent de chaque course. Économise sur plusieurs parties pour t'offrir le skin que tu veux.":[". It fills up with the money from each run. Save over several runs to get the skin you want.",". Se llena con el dinero de cada carrera. Ahorra durante varias partidas para conseguir el skin que quieres."],
+"Retour":["Back","Volver"],"Fin de la course":["Run over","Fin de la carrera"],"Nouveau record !":["New best!","¡Nuevo récord!"],
+"Argent final":["Final money","Dinero final"],"Dont intérêts":["Of which interest","De ello, intereses"],"Arnaques évitées":["Scams dodged","Estafas esquivadas"],"Envies résistées":["Impulse buys resisted","Caprichos resistidos"],
+"Rejouer":["Play again","Jugar otra vez"],
+"Pièce : +1 €":["Coin: +€1","Moneda: +1 €"],"Tirelire : tes économies rapportent plus":["Piggy bank: your savings earn more","Hucha: tus ahorros rinden más"],
+"Envie : elle te coûte cher":["Impulse buy: it costs you","Capricho: te sale caro"],"Arnaque : tu perds une vie":["Scam: you lose a life","Estafa: pierdes una vida"],
+"Bouclier esprit critique : bloque une arnaque":["Critical-thinking shield: blocks a scam","Escudo de espíritu crítico: bloquea una estafa"],
+"Aimant épargne auto : attire les pièces":["Auto-saving magnet: pulls in coins","Imán de ahorro automático: atrae las monedas"],
+"Double : chaque pièce vaut 2 €":["Double: every coin is worth €2","Doble: cada moneda vale 2 €"],
+"Kash Quest. Argent virtuel. Les intérêts sont exagérés pour le jeu. Les XP gagnés sont ajoutés quand tu reviens dans l'app.":["Kash Quest. Virtual money. Interest is exaggerated for the game. The XP you earn is added when you go back to the app.","Kash Quest. Dinero virtual. Los intereses están exagerados para el juego. Los XP ganados se suman al volver a la app."],
+"Zone de jeu Kashy Run":["Kashy Run game area","Zona de juego de Kashy Run"],
+"Son : activé":["Sound: on","Sonido: activado"],"Son : coupé":["Sound: off","Sonido: desactivado"],
+"Tirelire ! Tes économies rapportent §1 % par seconde":["Piggy bank! Your savings now earn §1% per second","¡Hucha! Tus ahorros rinden §1 % por segundo"],
+"Bouclier esprit critique : la prochaine arnaque ne te touchera pas":["Critical-thinking shield: the next scam won't get you","Escudo de espíritu crítico: la próxima estafa no te tocará"],
+"Aimant épargne auto : les pièces viennent à toi":["Auto-saving magnet: coins come to you","Imán de ahorro automático: las monedas vienen a ti"],
+"Double : chaque pièce vaut 2 € pendant 8 secondes":["Double: every coin is worth €2 for 8 seconds","Doble: cada moneda vale 2 € durante 8 segundos"],
+"§1 : −§2 €. Ça pouvait attendre !":["§1: −€§2. That could have waited!","§1: −§2 €. ¡Podía esperar!"],
+"Bloqué ! Ton esprit critique a repéré l'arnaque.":["Blocked! Your critical thinking spotted the scam.","¡Bloqueada! Tu espíritu crítico detectó la estafa."],
+"Arnaque ! §1 ? Ça n'existe pas.":["Scam! §1? No such thing.","¡Estafa! ¿§1? Eso no existe."],
+"Objectif réussi : §1 ! +20 €":["Goal reached: §1! +€20","¡Objetivo cumplido: §1! +20 €"],
+"+§1 € intérêts":["+€§1 interest","+§1 € intereses"],"Arnaque évitée !":["Scam dodged!","¡Estafa esquivada!"],"Envie résistée !":["Impulse resisted!","¡Capricho resistido!"],
+"Monde §1 : §2":["World §1: §2","Mundo §1: §2"],"Aimant":["Magnet","Imán"],"Bouclier":["Shield","Escudo"],
+"+§1 XP pour Kash Quest. +§2 dans ta cagnotte (total §3).":["+§1 XP for Kash Quest. +§2 in your savings (total §3).","+§1 XP para Kash Quest. +§2 en tu hucha (total §3)."],
+"Encore §1 pour le skin §2.":["§1 more for the §2 skin.","Faltan §1 para el skin §2."],
+"Tes tirelires ont fait le gros du travail : c'est la magie des intérêts composés.":["Your piggy banks did most of the work: that's the magic of compound interest.","Tus huchas hicieron casi todo el trabajo: es la magia del interés compuesto."],
+"Astuce : attrape les tirelires tôt. Plus tu épargnes tôt, plus tes intérêts grossissent.":["Tip: grab piggy banks early. The earlier you save, the more your interest grows.","Consejo: atrapa las huchas pronto. Cuanto antes ahorras, más crecen tus intereses."],
+"Astuce : chaque envie évitée, c'est de l'argent qui continue de rapporter.":["Tip: every impulse buy you skip is money that keeps earning.","Consejo: cada capricho evitado es dinero que sigue rindiendo."],
+"Équipé":["Equipped","Equipado"],"Équiper":["Equip","Equipar"],"Gratuit":["Free","Gratis"],
+"Skin §1 débloqué ! Tu as économisé pour l'avoir.":["§1 skin unlocked! You saved up for it.","¡Skin §1 desbloqueado! Ahorraste para conseguirlo."],
+"Classique":["Classic","Clásico"],"Néon":["Neon","Neón"],"Lave":["Lava","Lava"],"Menthe":["Mint","Menta"],"Or":["Gold","Oro"],"Galaxie":["Galaxy","Galaxia"],
+"Évite §1 arnaques":["Dodge §1 scams","Esquiva §1 estafas"],"Résiste à §1 envies":["Resist §1 impulse buys","Resiste a §1 caprichos"],"Attrape §1 tirelires":["Grab §1 piggy banks","Atrapa §1 huchas"],
+"Ramasse §1 pièces":["Collect §1 coins","Recoge §1 monedas"],"Atteins §1 € en poche":["Reach €§1 in your pocket","Llega a §1 € en el bolsillo"],"Prends §1 bonus":["Grab §1 power-ups","Coge §1 bonus"]
+};
+const tt=(s,...a)=>{let r=LANG!=='fr'&&D[s]?D[s][LANG==='en'?0:1]:s;a.forEach((v,i)=>{r=r.split('§'+(i+1)).join(String(v))});return r;};
+const WL={en:[{n:'The City',scams:['GUARANTEED GAIN','x10 IN 1 MONTH','CLAIM YOUR PRIZE','30% A MONTH'],wants:['Skin','Sneakers','Hoodie sale','Gems']},{n:'The Stock Market',scams:['SECRET TIP','PUMP & DUMP','x5 TOMORROW','ZERO RISK'],wants:['Watch','Fancy dinner','Scooter','Earbuds']},{n:'Crypto-land',scams:['MEMECOIN x1000','MIRACLE NFT','FREE AIRDROP','GIVE YOUR KEY'],wants:['Ape NFT','Meme token','Rare skin','Loot box']}],
+ es:[{n:'La Ciudad',scams:['GANANCIA SEGURA','x10 EN 1 MES','RECLAMA TU PREMIO','30 % AL MES'],wants:['Skin','Zapatillas','Sudadera oferta','Gemas']},{n:'La Bolsa',scams:['CHIVATAZO','PUMP & DUMP','x5 MAÑANA','RIESGO CERO'],wants:['Reloj','Cena cara','Patinete','Auriculares']},{n:'Cripto-land',scams:['MEMECOIN x1000','NFT MILAGRO','AIRDROP GRATIS','DAME TU CLAVE'],wants:['NFT mono','Token meme','Skin rara','Caja botín']}]};
+function trStatic(){if(LANG==='fr')return;document.documentElement.lang=LANG;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){const t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,D[t][LANG==='en'?0:1]);}
+  for(const el of document.querySelectorAll('[aria-label]')){const t=el.getAttribute('aria-label');if(D[t])el.setAttribute('aria-label',D[t][LANG==='en'?0:1]);}}
+
 let W=600,dpr=1,G=null,last=0,raf=0,msgT=0,best=0,shake=0,slow=1,muted=false,AC=null,T=0,bank=0,owned=['classic'],skin='classic',banner=null,musicT=0,musicI=0;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 best=+LS.get('kashyrun_best')||0;muted=LS.get('kashyrun_mute')==='1';bank=+LS.get('kashyrun_bank')||0;
@@ -128,7 +177,8 @@ const WORLDS=[
   scams:['TUYAU SECRET','PUMP & DUMP','x5 DEMAIN','RISQUE ZÉRO'],wants:[['Montre',40],['Resto chic',25],['Trottinette',35],['Écouteurs',30]]},
  {n:'Crypto-land',sky:['#020f0c','#0b3d33','#19b38a'],lay:['#0c4a3e','#093a31','#062a24'],win:['rgba(0,255,200,.45)','rgba(255,59,212,.4)'],grid:'#00ffc8',sun:'0,255,200',
   scams:['MEMECOIN x1000','NFT MIRACLE','AIRDROP GRATUIT','DONNE TA CLÉ'],wants:[['NFT singe',30],['Jeton mème',15],['Skin rare',25],['Lootbox',20]]}];
-const OBJPOOL=[{k:'scam',n:'Évite',t:5,u:'arnaques'},{k:'tempt',n:'Résiste à',t:3,u:'envies'},{k:'pigs',n:'Attrape',t:2,u:'tirelires'},{k:'coins',n:'Ramasse',t:40,u:'pièces'},{k:'money',n:'Atteins',t:80,u:'€ en poche'},{k:'pups',n:'Prends',t:2,u:'bonus'}];
+if(LANG!=='fr')WORLDS.forEach((w,i)=>{const o=WL[LANG][i];w.n=o.n;w.scams=o.scams;w.wants=w.wants.map((x,j)=>[o.wants[j],x[1]]);});
+const OBJPOOL=[{k:'scam',l:'Évite §1 arnaques',t:5},{k:'tempt',l:'Résiste à §1 envies',t:3},{k:'pigs',l:'Attrape §1 tirelires',t:2},{k:'coins',l:'Ramasse §1 pièces',t:40},{k:'money',l:'Atteins §1 € en poche',t:80},{k:'pups',l:'Prends §1 bonus',t:2}];
 const parts=[],pops=[],trail=[];
 const STARS=Array.from({length:60},(_,i)=>({x:(i*137)%1000/1000,y:((i*71)%600)/1000*0.55,r:(i%3)*.5+.6,p:i}));
 function city(seed,n,minH,maxH,minW,maxW){const a=[];let x=0;for(let i=0;i<n;i++){const w=minW+((seed*i*7919)%97)/97*(maxW-minW),h=minH+((seed*i*104729)%89)/89*(maxH-minH);a.push({x,w,h,win:(seed+i)%3});x+=w+6;}return {b:a,len:x};}
@@ -143,9 +193,9 @@ function music(dt){if(muted||!AC||!G||G.over)return;musicT-=dt;if(musicT<=0){mus
 function burst(x,y,c,n,sp=180){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.5+Math.random()*.3,t:0,c,r:2+Math.random()*2.5});}}
 function pop(x,y,txt,c){pops.push({x,y,txt,c,t:0});}
 function pickObjs(){const p=[...OBJPOOL].sort(()=>Math.random()-.5).slice(0,3);return p.map(o=>({...o,v:0,done:false}));}
-function reset(){G={y:GY-R,vy:0,jumps:0,money:0,rate:0,lives:3,t:0,speed:260,ents:[],spawn:1,inv:0,interest:0,scam:0,tempt:0,pigs:0,coins:0,pups:0,acc:0,dist:0,over:false,sq:1,world:0,wt:0,lap:0,shield:0,magnet:0,dbl:0,objs:pickObjs()};parts.length=pops.length=trail.length=0;shake=0;slow=1;banner={t:0,txt:'Monde 1 : '+WORLDS[0].n};}
+function reset(){G={y:GY-R,vy:0,jumps:0,money:0,rate:0,lives:3,t:0,speed:260,ents:[],spawn:1,inv:0,interest:0,scam:0,tempt:0,pigs:0,coins:0,pups:0,acc:0,dist:0,over:false,sq:1,world:0,wt:0,lap:0,shield:0,magnet:0,dbl:0,objs:pickObjs()};parts.length=pops.length=trail.length=0;shake=0;slow=1;banner={t:0,txt:tt('Monde §1 : §2',1,WORLDS[0].n)};}
 function say(s){const m=$('msg');m.textContent=s;m.classList.add('on');msgT=2.2;}
-function eur(x){return Math.floor(x).toLocaleString('fr-FR')+' €';}
+function eur(x){return Math.floor(x).toLocaleString(LANG==='en'?'en-GB':LANG==='es'?'es-ES':'fr-FR')+' €';}
 function hud(){$('hMoney').textContent=eur(G?G.money:0);$('hRate').textContent=(G?G.rate:0)+' %/s';$('hLives').textContent=G?('♥'.repeat(Math.max(0,G.lives))+'♡'.repeat(3-Math.max(0,G.lives))):'♥♥♥';$('hBest').textContent=eur(best);}
 function jump(){if(!G||G.over)return;if(G.jumps<2){G.vy=G.jumps?-560:-640;G.jumps++;G.sq=.7;SFX.jump();burst(PX,G.y+R,'rgba(255,255,255,.7)',6,90);}}
 function W_(){return WORLDS[G?G.world:0];}
@@ -159,7 +209,7 @@ function spawn(){
   G.spawn=Math.max(.5,1.2-G.t/100)+Math.random()*.5;
 }
 function hit(e){const dx=e.x-PX,dy=e.y-G.y;if(e.k==='scam')return Math.abs(dx)<e.w/2+R-6&&G.y+R>e.y-e.h/2+6&&G.y-R<e.y+e.h/2;return dx*dx+dy*dy<(e.w+R-4)**2;}
-function obj(k,v){for(const o of G.objs){if(o.k!==k||o.done)continue;o.v=k==='money'?Math.max(o.v,Math.floor(v)):o.v+v;if(o.v>=o.t){o.done=true;G.money+=20;SFX.goal();burst(PX,G.y-30,'#2fd480',26,240);say('Objectif réussi : '+o.n+' '+o.t+' '+o.u+' ! +20 €');}}}
+function obj(k,v){for(const o of G.objs){if(o.k!==k||o.done)continue;o.v=k==='money'?Math.max(o.v,Math.floor(v)):o.v+v;if(o.v>=o.t){o.done=true;G.money+=20;SFX.goal();burst(PX,G.y-30,'#2fd480',26,240);say(tt('Objectif réussi : §1 ! +20 €',tt(o.l,o.t)));}}}
 function step(dt){
   T+=dt;for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;}for(let i=parts.length-1;i>=0;i--)if(parts[i].t>parts[i].l)parts.splice(i,1);
   for(const p of pops)p.t+=dt;for(let i=pops.length-1;i>=0;i--)if(pops[i].t>.8)pops.splice(i,1);
@@ -168,28 +218,28 @@ function step(dt){
   if(!G||G.over)return;
   music(dt);
   G.t+=dt;G.wt+=dt;G.speed=260+G.t*6;G.dist+=G.speed*dt;
-  if(G.wt>WORLD_T){G.wt=0;G.world=(G.world+1)%3;if(G.world===0)G.lap++;banner={t:0,txt:'Monde '+(G.lap*3+G.world+1)+' : '+W_().n};SFX.pup();}
+  if(G.wt>WORLD_T){G.wt=0;G.world=(G.world+1)%3;if(G.world===0)G.lap++;banner={t:0,txt:tt('Monde §1 : §2',G.lap*3+G.world+1,W_().n)};SFX.pup();}
   const wasAir=G.y<GY-R-1;G.vy+=1700*dt;G.y+=G.vy*dt;if(G.y>GY-R){G.y=GY-R;G.vy=0;G.jumps=0;if(wasAir){G.sq=1.3;burst(PX,GY,'rgba(185,179,255,.8)',5,70);}}
   G.sq+=(1-G.sq)*Math.min(1,dt*12);
   trail.push({x:PX,y:G.y,t:0});for(const t of trail)t.t+=dt;while(trail.length&&trail[0].t>.25)trail.shift();
-  G.acc+=dt;if(G.acc>=1){G.acc-=1;if(G.rate>0&&G.money>0){const g=G.money*G.rate/100;G.money+=g;G.interest+=g;if(g>=.5)pop(PX+40,G.y-40,'+'+g.toFixed(1)+' € intérêts','#ff8fb8');}}
+  G.acc+=dt;if(G.acc>=1){G.acc-=1;if(G.rate>0&&G.money>0){const g=G.money*G.rate/100;G.money+=g;G.interest+=g;if(g>=.5)pop(PX+40,G.y-40,tt('+§1 € intérêts',g.toFixed(1)),'#ff8fb8');}}
   if(G.inv>0)G.inv-=dt;if(G.magnet>0)G.magnet-=dt;if(G.dbl>0)G.dbl-=dt;
   G.spawn-=dt;if(G.spawn<=0)spawn();
   for(const e of G.ents){e.x-=G.speed*dt;if(e.done)continue;
     if(e.k==='coin'&&G.magnet>0){const dx=PX-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy);if(d<230){e.x+=dx/d*620*dt;e.y+=dy/d*620*dt;}}
     if(hit(e)){
       if(e.k==='coin'){const v=G.dbl>0?2:1;G.money+=v;G.coins++;obj('coins',1);e.done=1;SFX.coin();burst(e.x,e.y,'#ffc233',8,150);pop(e.x,e.y-14,'+'+v,'#ffc233');}
-      else if(e.k==='pig'){G.rate+=1;G.pigs++;obj('pigs',1);e.done=1;SFX.pig();burst(e.x,e.y,'#ff8fb8',22,220);say('Tirelire ! Tes économies rapportent '+G.rate+' % par seconde');}
+      else if(e.k==='pig'){G.rate+=1;G.pigs++;obj('pigs',1);e.done=1;SFX.pig();burst(e.x,e.y,'#ff8fb8',22,220);say(tt('Tirelire ! Tes économies rapportent §1 % par seconde',G.rate));}
       else if(e.k==='pup'){e.done=1;G.pups++;obj('pups',1);SFX.pup();
-        if(e.t==='shield'){G.shield=1;burst(e.x,e.y,'#5bc8ff',20,200);say('Bouclier esprit critique : la prochaine arnaque ne te touchera pas');}
-        if(e.t==='magnet'){G.magnet=8;burst(e.x,e.y,'#c38bff',20,200);say('Aimant épargne auto : les pièces viennent à toi');}
-        if(e.t==='dbl'){G.dbl=8;burst(e.x,e.y,'#2fd480',20,200);say('Double : chaque pièce vaut 2 € pendant 8 secondes');}}
-      else if(e.k==='want'){G.money=Math.max(0,G.money-e.price);e.done=1;e.hitIt=1;SFX.want();burst(e.x,e.y,'#ff9a3c',14,160);pop(e.x,e.y-20,'−'+e.price+' €','#ff9a3c');say(e.name+' : −'+e.price+' €. Ça pouvait attendre !');}
+        if(e.t==='shield'){G.shield=1;burst(e.x,e.y,'#5bc8ff',20,200);say(tt('Bouclier esprit critique : la prochaine arnaque ne te touchera pas'));}
+        if(e.t==='magnet'){G.magnet=8;burst(e.x,e.y,'#c38bff',20,200);say(tt('Aimant épargne auto : les pièces viennent à toi'));}
+        if(e.t==='dbl'){G.dbl=8;burst(e.x,e.y,'#2fd480',20,200);say(tt('Double : chaque pièce vaut 2 € pendant 8 secondes'));}}
+      else if(e.k==='want'){G.money=Math.max(0,G.money-e.price);e.done=1;e.hitIt=1;SFX.want();burst(e.x,e.y,'#ff9a3c',14,160);pop(e.x,e.y-20,'−'+e.price+' €','#ff9a3c');say(tt('§1 : −§2 €. Ça pouvait attendre !',e.name,e.price));}
       else if(e.k==='scam'&&G.inv<=0){e.done=1;e.hitIt=1;
-        if(G.shield){G.shield=0;G.inv=.8;SFX.block();burst(PX,G.y,'#5bc8ff',26,260);say('Bloqué ! Ton esprit critique a repéré l\'arnaque.');G.scam++;obj('scam',1);}
-        else{G.lives--;G.inv=1.2;shake=14;SFX.hit();burst(PX,G.y,'#ff5a5f',24,260);say('Arnaque ! '+e.label+' ? Ça n\'existe pas.');if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}}
+        if(G.shield){G.shield=0;G.inv=.8;SFX.block();burst(PX,G.y,'#5bc8ff',26,260);say(tt('Bloqué ! Ton esprit critique a repéré l\'arnaque.'));G.scam++;obj('scam',1);}
+        else{G.lives--;G.inv=1.2;shake=14;SFX.hit();burst(PX,G.y,'#ff5a5f',24,260);say(tt('Arnaque ! §1 ? Ça n\'existe pas.',e.label));if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}}
     }
-    if(!e.done&&!e.counted&&e.x<PX-40){e.counted=1;if(e.k==='scam'){G.scam++;obj('scam',1);pop(PX,G.y-46,'Arnaque évitée !','#2fd480');}if(e.k==='want'){G.tempt++;obj('tempt',1);pop(PX,G.y-46,'Envie résistée !','#2fd480');}}
+    if(!e.done&&!e.counted&&e.x<PX-40){e.counted=1;if(e.k==='scam'){G.scam++;obj('scam',1);pop(PX,G.y-46,tt('Arnaque évitée !'),'#2fd480');}if(e.k==='want'){G.tempt++;obj('tempt',1);pop(PX,G.y-46,tt('Envie résistée !'),'#2fd480');}}
   }
   obj('money',G.money);
   G.ents=G.ents.filter(e=>e.x>-80&&!(e.done&&(e.k==='coin'||e.k==='pig'||e.k==='pup')));
@@ -197,10 +247,10 @@ function step(dt){
 function end(){G.over=true;slow=1;cancelAnimationFrame(raf);SFX.over();$('msg').classList.remove('on');msgT=0;const m=Math.floor(G.money);const rec=m>best;if(rec){best=m;LS.set('kashyrun_best',String(best));}
   bank+=m;LS.set('kashyrun_bank',String(bank));
   const xp=Math.min(40,5+Math.floor(m/10)+5*G.objs.filter(x=>x.done).length);LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+xp));LS.set('kq_arcade_best',String(best));
-  $('eTitle').textContent=rec?'Nouveau record !':'Fin de la course';$('sMoney').textContent=eur(G.money);$('sInt').textContent=eur(G.interest);$('sScam').textContent=G.scam;$('sTempt').textContent=G.tempt;
-  $('eObj').innerHTML=G.objs.map(o=>`<li class="${o.done?'ok':''}">${o.done?'✓':'○'} ${o.n} ${o.t} ${o.u} (${Math.min(o.v,o.t)}/${o.t})</li>`).join('');
-  const nxt=SKINS.find(x=>!owned.includes(x.id)&&x.p>bank);$('eBank').textContent='+'+xp+' XP pour Kash Quest. +'+eur(m)+' dans ta cagnotte (total '+eur(bank)+').'+(nxt?' Encore '+eur(nxt.p-bank)+' pour le skin '+nxt.n+'.':'');
-  $('eTip').textContent=G.interest>G.money/3?'Tes tirelires ont fait le gros du travail : c\'est la magie des intérêts composés.':G.rate===0?'Astuce : attrape les tirelires tôt. Plus tu épargnes tôt, plus tes intérêts grossissent.':'Astuce : chaque envie évitée, c\'est de l\'argent qui continue de rapporter.';
+  $('eTitle').textContent=rec?tt('Nouveau record !'):tt('Fin de la course');$('sMoney').textContent=eur(G.money);$('sInt').textContent=eur(G.interest);$('sScam').textContent=G.scam;$('sTempt').textContent=G.tempt;
+  $('eObj').innerHTML=G.objs.map(o=>`<li class="${o.done?'ok':''}">${o.done?'✓':'○'} ${tt(o.l,o.t)} (${Math.min(o.v,o.t)}/${o.t})</li>`).join('');
+  const nxt=SKINS.find(x=>!owned.includes(x.id)&&x.p>bank);$('eBank').textContent=tt('+§1 XP pour Kash Quest. +§2 dans ta cagnotte (total §3).',xp,eur(m),eur(bank))+(nxt?' '+tt('Encore §1 pour le skin §2.',eur(nxt.p-bank),tt(nxt.n)):'');
+  $('eTip').textContent=tt(G.interest>G.money/3?'Tes tirelires ont fait le gros du travail : c\'est la magie des intérêts composés.':G.rate===0?'Astuce : attrape les tirelires tôt. Plus tu épargnes tôt, plus tes intérêts grossissent.':'Astuce : chaque envie évitée, c\'est de l\'argent qui continue de rapporter.');
   $('ovEnd').hidden=false;hud();draw(T);$('bAgain').focus();}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function layer(L,speed,base,col,winCol){const off=(G?G.dist:T*120)*speed;for(let k=-1;k<2;k++)for(const b of L.b){const x=b.x-(off%L.len)+k*L.len;if(x>W||x+b.w<0)continue;ctx.fillStyle=col;ctx.fillRect(x,base-b.h,b.w,b.h);
@@ -237,8 +287,8 @@ function drawEnt(e){
   else if(e.k==='want'){if(e.hitIt)return;const y=e.y+Math.sin(T*3+e.x*.02)*4;ctx.shadowColor='#ff9a3c';ctx.shadowBlur=16;ctx.fillStyle='#ff9a3c';rr(e.x-38,y-17,76,34,11);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#1b1f5e';ctx.font='700 11px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.name,e.x,y-6);ctx.font='800 12px Poppins';ctx.fillText('−'+e.price+' €',e.x,y+8);}
   else if(e.k==='scam'){if(e.hitIt)return;const fl=.75+Math.abs(Math.sin(T*9+e.x))*.25;ctx.font='800 10px Poppins';const tw=Math.max(e.w+40,ctx.measureText(e.label).width+20);ctx.fillStyle='#5a5e9a';ctx.fillRect(e.x-3,e.y,6,e.h/2+4);ctx.globalAlpha=fl;ctx.shadowColor='#ff5a5f';ctx.shadowBlur=20;ctx.fillStyle='#ff3b4a';rr(e.x-tw/2,e.y-e.h/2-2,tw,32,8);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.strokeStyle='#ffd0d2';ctx.lineWidth=1.5;rr(e.x-tw/2+3,e.y-e.h/2+1,tw-6,26,6);ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.label,e.x,e.y-e.h/2+14);}
 }
-function drawObjs(){if(!G||G.over)return;ctx.font='600 11px Poppins';ctx.textAlign='left';ctx.textBaseline='middle';G.objs.forEach((o,i)=>{const y=16+i*20,txt=(o.done?'✓ ':'')+o.n+' '+o.t+' '+o.u+'  '+Math.min(o.v,o.t)+'/'+o.t;const w=ctx.measureText(txt).width+16;ctx.fillStyle=o.done?'rgba(47,212,128,.85)':'rgba(13,11,46,.55)';rr(8,y-9,w,18,9);ctx.fill();ctx.fillStyle=o.done?'#0b2a1a':'#fff';ctx.fillText(txt,16,y+1);});
-  let bx=W-12;for(const [on,c,l] of [[G.dbl>0,'#2fd480','x2 '+Math.ceil(G.dbl)+'s'],[G.magnet>0,'#c38bff','Aimant '+Math.ceil(G.magnet)+'s'],[G.shield,'#5bc8ff','Bouclier']]){if(!on)continue;const w=ctx.measureText(l).width+16;bx-=w;ctx.fillStyle=c;rr(bx,7,w,18,9);ctx.fill();ctx.fillStyle='#14163f';ctx.fillText(l,bx+8,17);bx-=6;}}
+function drawObjs(){if(!G||G.over)return;ctx.font='600 11px Poppins';ctx.textAlign='left';ctx.textBaseline='middle';G.objs.forEach((o,i)=>{const y=16+i*20,txt=(o.done?'✓ ':'')+tt(o.l,o.t)+'  '+Math.min(o.v,o.t)+'/'+o.t;const w=ctx.measureText(txt).width+16;ctx.fillStyle=o.done?'rgba(47,212,128,.85)':'rgba(13,11,46,.55)';rr(8,y-9,w,18,9);ctx.fill();ctx.fillStyle=o.done?'#0b2a1a':'#fff';ctx.fillText(txt,16,y+1);});
+  let bx=W-12;for(const [on,c,l] of [[G.dbl>0,'#2fd480','x2 '+Math.ceil(G.dbl)+'s'],[G.magnet>0,'#c38bff',tt('Aimant')+' '+Math.ceil(G.magnet)+'s'],[G.shield,'#5bc8ff',tt('Bouclier')]]){if(!on)continue;const w=ctx.measureText(l).width+16;bx-=w;ctx.fillStyle=c;rr(bx,7,w,18,9);ctx.fill();ctx.fillStyle='#14163f';ctx.fillText(l,bx+8,17);bx-=6;}}
 function draw(t){
   const w=W_();ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,w.sky[0]);g.addColorStop(.55,w.sky[1]);g.addColorStop(1,w.sky[2]);ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
@@ -264,19 +314,19 @@ function start(){audio();reset();for(const id of ['ovStart','ovEnd','ovShop'])$(
 let shopFrom='ovStart';
 function shop(from){shopFrom=from;$(from).hidden=true;$('ovShop').hidden=false;renderShop();$('bShopBack').focus();}
 function renderShop(){$('shBank').textContent=eur(bank);const L=$('shList');L.innerHTML='';for(const x of SKINS){const b=document.createElement('button');b.className='sk'+(skin===x.id?' on':'');const has=owned.includes(x.id);
-  const i=document.createElement('i');i.style.background=x.body;i.style.color=x.body;i.style.border='4px solid '+x.ph;const n=document.createElement('b');n.textContent=x.n;const p=document.createElement('span');p.textContent=skin===x.id?'Équipé':has?'Équiper':x.p?eur(x.p):'Gratuit';
-  b.append(i,n,p);b.disabled=!has&&bank<x.p;b.addEventListener('click',()=>{if(!has){if(bank<x.p)return;bank-=x.p;owned.push(x.id);LS.set('kashyrun_bank',String(bank));LS.set('kashyrun_owned',JSON.stringify(owned));say('Skin '+x.n+' débloqué ! Tu as économisé pour l\'avoir.');}
+  const i=document.createElement('i');i.style.background=x.body;i.style.color=x.body;i.style.border='4px solid '+x.ph;const n=document.createElement('b');n.textContent=tt(x.n);const p=document.createElement('span');p.textContent=skin===x.id?tt('Équipé'):has?tt('Équiper'):x.p?eur(x.p):tt('Gratuit');
+  b.append(i,n,p);b.disabled=!has&&bank<x.p;b.addEventListener('click',()=>{if(!has){if(bank<x.p)return;bank-=x.p;owned.push(x.id);LS.set('kashyrun_bank',String(bank));LS.set('kashyrun_owned',JSON.stringify(owned));say(tt('Skin §1 débloqué ! Tu as économisé pour l\'avoir.',tt(x.n)));}
   skin=x.id;LS.set('kashyrun_skin',skin);renderShop();draw(T);});L.append(b);}}
 $('bStart').addEventListener('click',e=>{e.stopPropagation();start();});
 $('bAgain').addEventListener('click',e=>{e.stopPropagation();start();});
 $('bShop1').addEventListener('click',e=>{e.stopPropagation();shop('ovStart');});
 $('bShop2').addEventListener('click',e=>{e.stopPropagation();shop('ovEnd');});
 $('bShopBack').addEventListener('click',e=>{e.stopPropagation();$('ovShop').hidden=true;$(shopFrom).hidden=false;if(shopFrom==='ovStart')requestAnimationFrame(idle);});
-$('bMute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;$('bMute').textContent=muted?'Son : coupé':'Son : activé';$('bMute').setAttribute('aria-pressed',String(!muted));LS.set('kashyrun_mute',muted?'1':'0');if(!muted)audio();});
-$('bMute').textContent=muted?'Son : coupé':'Son : activé';
+$('bMute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;$('bMute').textContent=muted?tt('Son : coupé'):tt('Son : activé');$('bMute').setAttribute('aria-pressed',String(!muted));LS.set('kashyrun_mute',muted?'1':'0');if(!muted)audio();});
+$('bMute').textContent=muted?tt('Son : coupé'):tt('Son : activé');
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.ov,button'))return;e.preventDefault();jump();});
 window.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&G&&!G.over){e.preventDefault();jump();}});
-size();hud();requestAnimationFrame(idle);
+trStatic();size();hud();requestAnimationFrame(idle);
 }
 </script>
 </body>
