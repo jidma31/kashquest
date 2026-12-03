@@ -91,8 +91,10 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 ## État des vidéos (3 décembre 2026)
 
 - Français : 38 vidéos, une par leçon avec vidéo (13 premières + leçons 31 à 55).
-- Anglais : `besoins_en` seulement. Espagnol : aucune.
-- Reste à faire : voix EN et ES des 13 premières (textes prêts), textes à l'écran traduits et rendus ; puis textes de voix EN et ES des 25 nouvelles, et leurs rendus. Environ 1 min 30 de rendu par vidéo et par langue.
+- Anglais et espagnol : les 13 premières (`<id>_en.mp4`, `<id>_es.mp4`).
+- Textes à l'écran traduits : `lang/screen.py` (dictionnaire français → anglais, espagnol). `python3 lang/make.py` fabrique les `specs/<id>_<lang>.js` à partir du scénario français (repères `%fraction` au lieu de `@mot`). `besoins_en.js` est fait à la main et n'est pas régénéré.
+- Coupes forcées des voix traduites : `cuts/arnaques_en.json`.
+- Reste à faire : textes de voix EN et ES des 25 nouvelles (leçons 31 à 55), puis leurs rendus. Environ 1 min 40 de rendu par vidéo et par langue.
 
 ## Arcade (mini-jeux)
 
