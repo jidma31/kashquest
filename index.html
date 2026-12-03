@@ -3828,7 +3828,7 @@ app.addEventListener("click", e => {
   if (d.tour){ V.tour = 0; return render(true); }
   if (d.tournext){ V.tour++; if (V.tour >= TOUR.length){ V.tour = null; G.tour = 1; save(); } return render(true); }
   if (d.tourskip){ V.tour = null; G.tour = 1; save(); return render(true); }
-  if (d.vidopen){ if (VIDEOS.some(x => x.id === d.vidopen)){ V.video = d.vidopen; VW = { t:0, last:null, i:0 }; } return render(true); }
+  if (d.vidopen){ if (VIDEOS.some(x => x.id === d.vidopen)){ const lk = vidLesson(d.vidopen); VW = { t:0, last:null, i:0 }; if (lk !== undefined){ V.sheet = lk; V.sph = 2; } else V.video = d.vidopen; } return render(true); }
   if (d.vidclose){ V.video = null; return render(true); }
   if (d.langopen){ V.langpick = true; return render(true); }
   if (d.langclose){ V.langpick = false; return render(true); }
