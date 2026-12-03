@@ -1221,7 +1221,7 @@ function calcHTML(){
   </div>`;
 }
 const seg = (items, cur, attr) => `<div class="seg" role="tablist">${items.map(([k, l]) => `<button role="tab" aria-selected="${cur === k}" data-${attr}="${k}" class="${cur === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-const LVID = { 0:"bourse", 1:"action", 2:"risque", 3:"prix", 5:"interets", 6:"inflation", 7:"etf", 10:"panique", 11:"reserve", 14:"besoins", 15:"budget", 16:"carte", 17:"arnaques" };
+const LVID = { 0:"bourse", 1:"action", 2:"risque", 3:"prix", 5:"interets", 6:"inflation", 7:"etf", 10:"panique", 11:"reserve", 14:"besoins", 15:"budget", 16:"carte", 17:"arnaques", 31:"euros", 32:"brutnet", 33:"jobete", 34:"pub", 35:"abonnements", 36:"comparer", 37:"impots", 38:"tva", 39:"ir", 40:"assurer", 41:"assurancesjour", 42:"secu", 43:"benefice", 44:"microentreprise", 45:"financer", 46:"louer", 47:"credit", 48:"couts", 49:"retraite", 50:"etudes", 51:"epargne", 52:"pib", 53:"chomage", 54:"dette", 55:"change" };
 const VIDEOS = [
   { id:"action", t:"C'est quoi une action ?", xp:15 },
   { id:"etf", t:"C'est quoi un ETF ?", xp:15 },
@@ -1235,7 +1235,32 @@ const VIDEOS = [
   { id:"arnaques", t:"Les arnaques en ligne", xp:15 },
   { id:"bourse", t:"C'est quoi la Bourse ?", xp:15 },
   { id:"risque", t:"Risque et rendement", xp:15 },
-  { id:"prix", t:"Pourquoi les prix bougent ?", xp:15 }
+  { id:"prix", t:"Pourquoi les prix bougent ?", xp:15 },
+  { id:"euros", t:"Comment gagner ses premiers euros", xp:15 },
+  { id:"brutnet", t:"Salaire brut, salaire net", xp:15 },
+  { id:"jobete", t:"Ton premier job d'été", xp:15 },
+  { id:"pub", t:"La publicité et l'influence", xp:15 },
+  { id:"abonnements", t:"Abonnements et achats dans les jeux", xp:15 },
+  { id:"comparer", t:"Comparer avant d'acheter", xp:15 },
+  { id:"impots", t:"À quoi servent les impôts ?", xp:15 },
+  { id:"tva", t:"La TVA : l'impôt caché dans les prix", xp:15 },
+  { id:"ir", t:"L'impôt sur le revenu en bref", xp:15 },
+  { id:"assurer", t:"Pourquoi s'assurer ?", xp:15 },
+  { id:"assurancesjour", t:"Les assurances du quotidien", xp:15 },
+  { id:"secu", t:"La Sécurité sociale et la mutuelle", xp:15 },
+  { id:"benefice", t:"Chiffre d'affaires ou bénéfice ?", xp:15 },
+  { id:"microentreprise", t:"Créer son entreprise en France", xp:15 },
+  { id:"financer", t:"Financer un projet", xp:15 },
+  { id:"louer", t:"Louer ou acheter ?", xp:15 },
+  { id:"credit", t:"Le crédit immobilier", xp:15 },
+  { id:"couts", t:"Les coûts cachés du logement", xp:15 },
+  { id:"retraite", t:"La retraite : comment ça marche ?", xp:15 },
+  { id:"etudes", t:"Payer ses études", xp:15 },
+  { id:"epargne", t:"Épargner pour ses projets", xp:15 },
+  { id:"pib", t:"Le PIB et la croissance", xp:15 },
+  { id:"chomage", t:"Le chômage", xp:15 },
+  { id:"dette", t:"La dette publique", xp:15 },
+  { id:"change", t:"Commerce mondial et taux de change", xp:15 }
 ];
 let VW = { t:0, last:null, i:0 };
 const vidCands = id => (G.lang && G.lang !== "fr" ? ["videos/" + id + "_" + G.lang + ".mp4"] : []).concat(["videos/" + id + ".mp4", id + ".mp4"]);

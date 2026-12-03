@@ -30,7 +30,7 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Les niveaux au-dessus de la classe choisie sont verrouillés. Le Mode démo (Moi, puis Réglages) ouvre tout.
 - La liste complète des épisodes (`.series`) ne s'affiche que si `V.pfull` est vrai.
 - Le chat filtre les liens et les numéros côté navigateur seulement. Un vrai filtrage demanderait une règle côté Supabase.
-- Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif. Elles n'ont pas encore de vidéo (`LVID`).
+- Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif. Leurs vidéos (leçons 31 à 55) existent en français seulement.
 
 ## Tester en local
 
