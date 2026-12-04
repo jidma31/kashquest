@@ -98,6 +98,12 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 - Coupes forcées des voix traduites : `cuts/` (arnaques_en, benefice_en, etudes_en, microentreprise_en, tva_en, abonnements_es). Pour vérifier une coupe : compter les phrases de la scène contre les pauses (`ffmpeg -af silencedetect=n=-35dB:d=0.12`).
 - Relecture par des natifs anglais et espagnols : pas encore faite.
 
+## Voix du rival IA (simulateur)
+
+- Le rival parle avec des répliques enregistrées : `audio/rival/<id>_<fr|en|es>.mp3` (81 fichiers, mono 64 kbit/s). Voix ElevenLabs du rival : ID `4TfTGcPwoefWe878B0rm` (pas celle de Kashy), modèle `eleven_multilingual_v2`. Textes : `textes_rival_fr.txt`, `_en`, `_es` dans le dossier `voix`.
+- La voix dit une version sans chiffres ; la bulle garde les pourcentages. Choix des répliques : `rivalLine` remplit `RVC` (ex. `rv_e_win1`, `rv_a_lose0`, puis `rv_e_rebal` ou `_calm`), `rivalSay` ajoute `rv_faint<n>`, la fin de saison `rv_e_endwin` ou `rv_e_endlose`. `speak(texte, force, clips)` joue les fichiers ; s'il en manque un, retour à la voix du téléphone (`ttsSpeak`).
+- Nouvelle réplique : l'ajouter aux 3 fichiers de textes, faire générer les mp3 par Majid, les compresser (`ffmpeg -ac 1 -b:a 64k`) et les mettre dans `audio/rival/`.
+
 ## Arcade (mini-jeux)
 
 - `arcade/kashy-run.html` : jeu autonome (canvas, sons WebAudio, sans dépendance). Carte « Kashy Run » en tête de Jouer (`data-arcade`), qui ouvre la page. Le jeu a un lien retour vers l'app.
