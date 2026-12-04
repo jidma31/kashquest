@@ -55,6 +55,11 @@ canvas{display:block;width:100%;height:400px}
 .legend div{background:var(--panel);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px}
 .legend i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#1b1f5e}
 .note{color:var(--soft);font-size:13px;margin-top:14px}
+.pause{position:absolute;left:8px;bottom:8px;z-index:2;min-width:44px;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.3);border-radius:99px;background:rgba(13,11,46,.6);color:#fff;font:800 13px Poppins,sans-serif;cursor:pointer}
+.pause[hidden]{display:none}.pause:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.daily{background:rgba(255,194,51,.14);border:1px solid rgba(255,194,51,.4);border-radius:12px;padding:6px 12px;color:#ffc233!important;font-weight:600;font-size:14px!important}
+.worlds{font-size:13px!important;color:#b9b3ff!important}
+.objs.learn li{color:#e3e0ff}
 @media(prefers-reduced-motion:reduce){.msg{transition:none}}
 </style>
 </head>
@@ -74,9 +79,17 @@ canvas{display:block;width:100%;height:400px}
       <canvas id="cv" aria-label="Zone de jeu Kashy Run"></canvas>
       <div class="msg" id="msg"></div>
       <button class="mute" id="bMute" aria-pressed="true">Son : activé</button>
+      <button class="pause" id="bPause" aria-label="Pause" hidden>II</button>
+      <div class="ov" id="ovPause" hidden>
+        <h2>Pause</h2>
+        <p>Respire. Ton argent t'attend.</p>
+        <div class="row2"><button class="btn" id="bResume">Reprendre</button></div>
+      </div>
       <div class="ov" id="ovStart">
         <h2>Prêt à courir ?</h2>
         <p>Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Traverse la Ville, la Bourse et Crypto-land.</p>
+        <p class="daily" id="sDaily"></p>
+        <p class="worlds" id="sWorlds"></p>
         <div class="row2"><button class="btn" id="bStart">Jouer</button><button class="btn2" id="bShop1">Boutique</button></div>
       </div>
       <div class="ov" id="ovShop" hidden>
@@ -94,6 +107,8 @@ canvas{display:block;width:100%;height:400px}
           <div><span>Envies résistées</span><b id="sTempt">0</b></div>
         </div>
         <ul class="objs" id="eObj"></ul>
+        <ul class="objs learn" id="eLearn"></ul>
+        <p class="daily" id="eDaily"></p>
         <p id="eBank"></p>
         <p id="eTip"></p>
         <div class="row2"><button class="btn" id="bAgain">Rejouer</button><button class="btn2" id="bShop2">Boutique</button></div>
@@ -155,7 +170,24 @@ const D={
 "Skin §1 débloqué ! Tu as économisé pour l'avoir.":["§1 skin unlocked! You saved up for it.","¡Skin §1 desbloqueado! Ahorraste para conseguirlo."],
 "Classique":["Classic","Clásico"],"Néon":["Neon","Neón"],"Lave":["Lava","Lava"],"Menthe":["Mint","Menta"],"Or":["Gold","Oro"],"Galaxie":["Galaxy","Galaxia"],
 "Évite §1 arnaques":["Dodge §1 scams","Esquiva §1 estafas"],"Résiste à §1 envies":["Resist §1 impulse buys","Resiste a §1 caprichos"],"Attrape §1 tirelires":["Grab §1 piggy banks","Atrapa §1 huchas"],
-"Ramasse §1 pièces":["Collect §1 coins","Recoge §1 monedas"],"Atteins §1 € en poche":["Reach €§1 in your pocket","Llega a §1 € en el bolsillo"],"Prends §1 bonus":["Grab §1 power-ups","Coge §1 bonus"]
+"Ramasse §1 pièces":["Collect §1 coins","Recoge §1 monedas"],
+"Pause":["Pause","Pausa"],"Reprendre":["Resume","Seguir"],"Respire. Ton argent t'attend.":["Breathe. Your money is waiting.","Respira. Tu dinero te espera."],
+"Défi du jour":["Daily challenge","Reto del día"],"Défi du jour réussi ! +30 XP":["Daily challenge done! +30 XP","¡Reto del día cumplido! +30 XP"],
+"Défi du jour réussi ! +30 XP et +50 € dans ta cagnotte.":["Daily challenge done! +30 XP and +€50 in your savings.","¡Reto del día cumplido! +30 XP y +50 € en tu hucha."],
+"Défi du jour déjà réussi. Reviens demain !":["Daily challenge already done. Come back tomorrow!","Reto del día ya cumplido. ¡Vuelve mañana!"],
+"Évite §1 arnaques sans perdre de vie":["Dodge §1 scams without losing a life","Esquiva §1 estafas sin perder una vida"],"Termine une course avec §1 €":["Finish a run with €§1","Termina una carrera con §1 €"],
+"Attrape §1 tirelires en une course":["Grab §1 piggy banks in one run","Atrapa §1 huchas en una carrera"],"Résiste à §1 envies en une course":["Resist §1 impulse buys in one run","Resiste a §1 caprichos en una carrera"],
+"Atteins le monde §1":["Reach world §1","Llega al mundo §1"],"Ramasse §1 pièces en une course":["Collect §1 coins in one run","Recoge §1 monedas en una carrera"],
+"Mondes":["Worlds","Mundos"],"Débloque les mondes avec les leçons de Kash Quest.":["Unlock worlds with Kash Quest lessons.","Desbloquea los mundos con las lecciones de Kash Quest."],
+"Monde verrouillé : fais la leçon « §1 » dans Kash Quest pour l'ouvrir.":["World locked: do the “§1” lesson in Kash Quest to open it.","Mundo bloqueado: haz la lección «§1» en Kash Quest para abrirlo."],
+"C'est quoi la Bourse ?":["What is the stock market?","¿Qué es la Bolsa?"],"Risque et rendement":["Risk and return","Riesgo y rentabilidad"],
+"Tu as craqué pour « §1 » : −§2 €. Cet argent aurait pu rapporter des intérêts.":["You gave in to “§1”: −€§2. That money could have earned interest.","Caíste en «§1»: −§2 €. Ese dinero podría haber dado intereses."],
+"Touche l'écran (ou Espace) pour sauter. Deux fois = double saut.":["Tap the screen (or Space) to jump. Twice = double jump.","Toca la pantalla (o Espacio) para saltar. Dos veces = doble salto."],
+"Une arnaque ! Saute par-dessus, maintenant !":["A scam! Jump over it, now!","¡Una estafa! ¡Sáltala, ya!"],
+"Raté ! Saute un peu plus tôt la prochaine fois.":["Missed! Jump a little earlier next time.","¡Fallaste! Salta un poco antes la próxima vez."],
+"Les envies coûtent cher : reste au sol et laisse-les passer.":["Impulse buys are costly: stay on the ground and let them pass.","Los caprichos salen caros: quédate en el suelo y déjalos pasar."],
+"Une tirelire ! Saute pour l'attraper : tes économies rapporteront des intérêts.":["A piggy bank! Jump to grab it: your savings will earn interest.","¡Una hucha! Salta para atraparla: tus ahorros darán intereses."],
+"À toi de jouer !":["Your turn!","¡Te toca!"],"Atteins §1 € en poche":["Reach €§1 in your pocket","Llega a §1 € en el bolsillo"],"Prends §1 bonus":["Grab §1 power-ups","Coge §1 bonus"]
 };
 const tt=(s,...a)=>{let r=LANG!=='fr'&&D[s]?D[s][LANG==='en'?0:1]:s;a.forEach((v,i)=>{r=r.split('§'+(i+1)).join(String(v))});return r;};
 const WL={en:[{n:'The City',scams:['GUARANTEED GAIN','x10 IN 1 MONTH','CLAIM YOUR PRIZE','30% A MONTH'],wants:['Skin','Sneakers','Hoodie sale','Gems']},{n:'The Stock Market',scams:['SECRET TIP','PUMP & DUMP','x5 TOMORROW','ZERO RISK'],wants:['Watch','Fancy dinner','Scooter','Earbuds']},{n:'Crypto-land',scams:['MEMECOIN x1000','MIRACLE NFT','FREE AIRDROP','GIVE YOUR KEY'],wants:['Ape NFT','Meme token','Rare skin','Loot box']}],
@@ -170,6 +202,23 @@ best=+LS.get('kashyrun_best')||0;muted=LS.get('kashyrun_mute')==='1';bank=+LS.ge
 try{owned=JSON.parse(LS.get('kashyrun_owned'))||['classic']}catch(e){owned=['classic']}skin=LS.get('kashyrun_skin')||'classic';
 const SKINS=[{id:'classic',n:'Classique',p:0,body:'#ffc233',ph:'#7046d4',tr:'255,194,51'},{id:'neon',n:'Néon',p:150,body:'#3df5ff',ph:'#ff3bd4',tr:'61,245,255'},{id:'lave',n:'Lave',p:300,body:'#ff7a3c',ph:'#1b1f5e',tr:'255,122,60'},{id:'menthe',n:'Menthe',p:450,body:'#5dffb0',ph:'#0b3d33',tr:'93,255,176'},{id:'or',n:'Or',p:700,body:'#ffd700',ph:'#ffffff',tr:'255,215,0'},{id:'galaxie',n:'Galaxie',p:1000,body:'#9b6bff',ph:'#ffc233',tr:'155,107,255'}];
 const sk=()=>SKINS.find(x=>x.id===skin)||SKINS[0];
+const EX=[[["Un gain élevé ET garanti, ça n'existe pas.","A high AND guaranteed gain doesn't exist.","Una ganancia alta Y garantizada no existe."],["Personne ne multiplie ton argent par 10 en un mois.","Nobody turns your money into 10x in a month.","Nadie multiplica tu dinero por 10 en un mes."],["Un cadeau qu'il faut payer pour « réclamer », c'est une arnaque.","A prize you have to pay to “claim” is a scam.","Un premio que hay que pagar para «reclamar» es una estafa."],["30 % par mois, c'est impossible sans un risque énorme.","30% a month is impossible without huge risk.","Un 30 % al mes es imposible sin un riesgo enorme."]],
+[["Un « tuyau secret » sur les réseaux sert à te faire acheter au mauvais moment.","A “secret tip” online is there to make you buy at the wrong time.","Un «chivatazo» en redes sirve para que compres en el peor momento."],["Des escrocs font monter un prix, puis revendent tout sur ton dos.","Crooks pump up a price, then sell everything on your back.","Unos estafadores inflan un precio y luego lo venden todo a tu costa."],["Une promesse de x5 en un jour, c'est de la manipulation.","A promise of 5x in a day is manipulation.","Una promesa de x5 en un día es manipulación."],["Tout placement qui rapporte a un risque.","Every investment that pays has a risk.","Toda inversión que rinde tiene un riesgo."]],
+[["Les jetons « mème » peuvent tomber à zéro en quelques heures.","Meme tokens can drop to zero in a few hours.","Los tokens «meme» pueden caer a cero en pocas horas."],["Un NFT ne garantit aucune valeur.","An NFT guarantees no value.","Un NFT no garantiza ningún valor."],["Les faux « airdrops » vident ton portefeuille crypto.","Fake “airdrops” empty your crypto wallet.","Los falsos «airdrops» vacían tu monedero cripto."],["Ta clé privée, c'est ton argent : ne la donne jamais.","Your private key is your money: never give it away.","Tu clave privada es tu dinero: no la des nunca."]]];
+const CO=LANG==='fr'?' : ':': ',QO=LANG==='fr'?'« ':LANG==='es'?'«':'“',QC=LANG==='fr'?' »':LANG==='es'?'»':'”';
+const exT=(w,i)=>{const e=EX[w]&&EX[w][i];return e?e[LANG==='en'?1:LANG==='es'?2:0]:'';};
+const KQ=(()=>{try{return JSON.parse(LS.get('kq_v1')||'null')}catch(e){return null}})();
+const UNL=[true,!KQ||!!KQ.openAll||!!(KQ.done&&KQ.done['quiz:0']),!KQ||!!KQ.openAll||!!(KQ.done&&KQ.done['quiz:2'])];
+const ULES=["C'est quoi la Bourse ?","Risque et rendement"];
+const DPOOL=[{k:'clean',t:8,l:'Évite §1 arnaques sans perdre de vie'},{k:'endmoney',t:150,l:'Termine une course avec §1 €'},{k:'pigs',t:3,l:'Attrape §1 tirelires en une course'},{k:'tempt',t:6,l:'Résiste à §1 envies en une course'},{k:'world',t:2,l:'Atteins le monde §1'},{k:'coins',t:60,l:'Ramasse §1 pièces en une course'}];
+const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();})();
+let dseed=7;for(const c of TODAY)dseed=(dseed*31+c.charCodeAt(0))%9973;
+let DAILY=DPOOL[dseed%DPOOL.length];if(DAILY.k==='world'&&!UNL[1])DAILY=DPOOL[(dseed+1)%DPOOL.length];
+const dailyDone=()=>LS.get('kashyrun_daily')===TODAY;
+function dailyVal(){return {clean:G.clean,endmoney:Math.floor(G.money),pigs:G.pigs,tempt:G.tempt,world:G.lap*3+G.world+1,coins:G.coins}[DAILY.k]||0;}
+function dailyCheck(fin){if(!G||dailyDone()||G.tuto)return;if(DAILY.k==='endmoney'&&!fin)return;if(dailyVal()>=DAILY.t){LS.set('kashyrun_daily',TODAY);G.dailyWon=1;LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+30));bank+=50;LS.set('kashyrun_bank',String(bank));if(!fin){SFX.goal();banner={t:0,txt:tt('Défi du jour réussi ! +30 XP')};}}}
+function startInfo(){$('sDaily').textContent=tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+(dailyDone()?' ✓':' (+30 XP, +50 €)');
+  $('sWorlds').textContent=tt('Mondes')+CO+WORLDS.map((w,i)=>(UNL[i]?'✓ ':'🔒 ')+w.n).join(' · ')+(UNL.every(x=>x)?'':'. '+tt('Débloque les mondes avec les leçons de Kash Quest.'));}
 const WORLDS=[
  {n:'La Ville',sky:['#0d0b2e','#3a1f8f','#c2408f'],lay:['#2a1a6e','#21155c','#17104a'],win:['rgba(255,194,51,.35)','rgba(91,140,255,.55)'],grid:'#b45bff',sun:'255,194,51',
   scams:['GAIN GARANTI','x10 EN 1 MOIS','CADEAU À RÉCLAMER','30 % / MOIS'],wants:[['Skin',15],['Baskets',25],['Sweat promo',20],['Gemmes',10]]},
@@ -193,7 +242,7 @@ function music(dt){if(muted||!AC||!G||G.over)return;musicT-=dt;if(musicT<=0){mus
 function burst(x,y,c,n,sp=180){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.5+Math.random()*.3,t:0,c,r:2+Math.random()*2.5});}}
 function pop(x,y,txt,c){pops.push({x,y,txt,c,t:0});}
 function pickObjs(){const p=[...OBJPOOL].sort(()=>Math.random()-.5).slice(0,3);return p.map(o=>({...o,v:0,done:false}));}
-function reset(){G={y:GY-R,vy:0,jumps:0,money:0,rate:0,lives:3,t:0,speed:260,ents:[],spawn:1,inv:0,interest:0,scam:0,tempt:0,pigs:0,coins:0,pups:0,acc:0,dist:0,over:false,sq:1,world:0,wt:0,lap:0,shield:0,magnet:0,dbl:0,objs:pickObjs()};parts.length=pops.length=trail.length=0;shake=0;slow=1;banner={t:0,txt:tt('Monde §1 : §2',1,WORLDS[0].n)};}
+function reset(){G={y:GY-R,vy:0,jumps:0,money:0,rate:0,lives:3,t:0,speed:260,ents:[],spawn:1,inv:0,interest:0,scam:0,tempt:0,pigs:0,coins:0,pups:0,acc:0,dist:0,over:false,sq:1,world:0,wt:0,lap:0,shield:0,magnet:0,dbl:0,objs:pickObjs(),clean:0,lockSaid:0,dailyWon:0,hits:[],buys:[]};parts.length=pops.length=trail.length=0;shake=0;slow=1;banner={t:0,txt:tt('Monde §1 : §2',1,WORLDS[0].n)};}
 function say(s){const m=$('msg');m.textContent=s;m.classList.add('on');msgT=2.2;}
 function eur(x){return Math.floor(x).toLocaleString(LANG==='en'?'en-GB':LANG==='es'?'es-ES':'fr-FR')+' €';}
 function hud(){$('hMoney').textContent=eur(G?G.money:0);$('hRate').textContent=(G?G.rate:0)+' %/s';$('hLives').textContent=G?('♥'.repeat(Math.max(0,G.lives))+'♡'.repeat(3-Math.max(0,G.lives))):'♥♥♥';$('hBest').textContent=eur(best);}
@@ -202,7 +251,7 @@ function W_(){return WORLDS[G?G.world:0];}
 function spawn(){
   const x=W+40,r=Math.random(),w=W_();
   if(r<.38){const n=3+Math.floor(Math.random()*3),hi=Math.random()<.4;for(let i=0;i<n;i++)G.ents.push({k:'coin',x:x+i*38,y:hi?GY-150-Math.sin(i/(n-1)*Math.PI)*40:GY-26,w:22});}
-  else if(r<.64){G.ents.push({k:'scam',x,y:GY-46,w:44,h:46,label:w.scams[Math.floor(Math.random()*w.scams.length)]});}
+  else if(r<.64){const si=Math.floor(Math.random()*w.scams.length);G.ents.push({k:'scam',x,y:GY-46,w:44,h:46,label:w.scams[si],si,wi:G.world});}
   else if(r<.84){const it=w.wants[Math.floor(Math.random()*w.wants.length)];G.ents.push({k:'want',x,y:GY-120-Math.random()*40,w:30,name:it[0],price:it[1]});}
   else if(r<.93){const t=['shield','magnet','dbl'][Math.floor(Math.random()*3)];G.ents.push({k:'pup',t,x,y:GY-90-Math.random()*90,w:20});}
   else G.ents.push({k:'pig',x,y:GY-190,w:26});
@@ -210,6 +259,15 @@ function spawn(){
 }
 function hit(e){const dx=e.x-PX,dy=e.y-G.y;if(e.k==='scam')return Math.abs(dx)<e.w/2+R-6&&G.y+R>e.y-e.h/2+6&&G.y-R<e.y+e.h/2;return dx*dx+dy*dy<(e.w+R-4)**2;}
 function obj(k,v){for(const o of G.objs){if(o.k!==k||o.done)continue;o.v=k==='money'?Math.max(o.v,Math.floor(v)):o.v+v;if(o.v>=o.t){o.done=true;G.money+=20;SFX.goal();burst(PX,G.y-30,'#2fd480',26,240);say(tt('Objectif réussi : §1 ! +20 €',tt(o.l,o.t)));}}}
+const TSTEPS=[{t:.5,f:()=>say(tt('Touche l\'écran (ou Espace) pour sauter. Deux fois = double saut.'))},
+ {t:2,f:()=>{for(let i=0;i<4;i++)G.ents.push({k:'coin',x:W+40+i*38,y:GY-26,w:22});}},
+ {t:4.2,f:()=>{G.ents.push({k:'scam',x:W+40,y:GY-46,w:44,h:46,label:W_().scams[0],si:0,wi:0,tuto:1});}},
+ {t:8.2,f:()=>{const it=W_().wants[1];G.ents.push({k:'want',x:W+40,y:GY-130,w:30,name:it[0],price:it[1]});say(tt('Les envies coûtent cher : reste au sol et laisse-les passer.'));}},
+ {t:11.6,f:()=>{G.ents.push({k:'pig',x:W+40,y:GY-150,w:26});say(tt('Une tirelire ! Saute pour l\'attraper : tes économies rapporteront des intérêts.'));}},
+ {t:15,f:()=>{G.tuto=null;LS.set('kashyrun_tuto','1');banner={t:0,txt:tt('À toi de jouer !')};G.spawn=.8;}}];
+function tutoStep(){const s=TSTEPS[G.tuto.i];if(s&&G.t>=s.t){G.tuto.i++;s.f();}if(!G.tuto)return;
+  const sc=G.ents.find(e=>e.k==='scam'&&e.tuto&&!e.done&&e.x>PX&&e.x-PX<190);
+  if(sc&&G.y>=GY-R-1){slow=.3;if(!G.tuto.hint){G.tuto.hint=1;say(tt('Une arnaque ! Saute par-dessus, maintenant !'));}}else slow=1;}
 function step(dt){
   T+=dt;for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;}for(let i=parts.length-1;i>=0;i--)if(parts[i].t>parts[i].l)parts.splice(i,1);
   for(const p of pops)p.t+=dt;for(let i=pops.length-1;i>=0;i--)if(pops[i].t>.8)pops.splice(i,1);
@@ -218,13 +276,13 @@ function step(dt){
   if(!G||G.over)return;
   music(dt);
   G.t+=dt;G.wt+=dt;G.speed=260+G.t*6;G.dist+=G.speed*dt;
-  if(G.wt>WORLD_T){G.wt=0;G.world=(G.world+1)%3;if(G.world===0)G.lap++;banner={t:0,txt:tt('Monde §1 : §2',G.lap*3+G.world+1,W_().n)};SFX.pup();}
+  if(G.wt>WORLD_T){G.wt=0;let nw=(G.world+1)%3;if(!UNL[nw]){if(!G.lockSaid){G.lockSaid=1;const lw=tt(ULES[nw-1]);setTimeout(()=>{if(G&&!G.over)say(tt('Monde verrouillé : fais la leçon « §1 » dans Kash Quest pour l\'ouvrir.',lw))},2500);}nw=0;}G.world=nw;if(G.world===0)G.lap++;banner={t:0,txt:tt('Monde §1 : §2',G.lap*3+G.world+1,W_().n)};SFX.pup();}
   const wasAir=G.y<GY-R-1;G.vy+=1700*dt;G.y+=G.vy*dt;if(G.y>GY-R){G.y=GY-R;G.vy=0;G.jumps=0;if(wasAir){G.sq=1.3;burst(PX,GY,'rgba(185,179,255,.8)',5,70);}}
   G.sq+=(1-G.sq)*Math.min(1,dt*12);
   trail.push({x:PX,y:G.y,t:0});for(const t of trail)t.t+=dt;while(trail.length&&trail[0].t>.25)trail.shift();
   G.acc+=dt;if(G.acc>=1){G.acc-=1;if(G.rate>0&&G.money>0){const g=G.money*G.rate/100;G.money+=g;G.interest+=g;if(g>=.5)pop(PX+40,G.y-40,tt('+§1 € intérêts',g.toFixed(1)),'#ff8fb8');}}
   if(G.inv>0)G.inv-=dt;if(G.magnet>0)G.magnet-=dt;if(G.dbl>0)G.dbl-=dt;
-  G.spawn-=dt;if(G.spawn<=0)spawn();
+  if(G.tuto)tutoStep();else{G.spawn-=dt;if(G.spawn<=0)spawn();}
   for(const e of G.ents){e.x-=G.speed*dt;if(e.done)continue;
     if(e.k==='coin'&&G.magnet>0){const dx=PX-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy);if(d<230){e.x+=dx/d*620*dt;e.y+=dy/d*620*dt;}}
     if(hit(e)){
@@ -234,21 +292,25 @@ function step(dt){
         if(e.t==='shield'){G.shield=1;burst(e.x,e.y,'#5bc8ff',20,200);say(tt('Bouclier esprit critique : la prochaine arnaque ne te touchera pas'));}
         if(e.t==='magnet'){G.magnet=8;burst(e.x,e.y,'#c38bff',20,200);say(tt('Aimant épargne auto : les pièces viennent à toi'));}
         if(e.t==='dbl'){G.dbl=8;burst(e.x,e.y,'#2fd480',20,200);say(tt('Double : chaque pièce vaut 2 € pendant 8 secondes'));}}
-      else if(e.k==='want'){G.money=Math.max(0,G.money-e.price);e.done=1;e.hitIt=1;SFX.want();burst(e.x,e.y,'#ff9a3c',14,160);pop(e.x,e.y-20,'−'+e.price+' €','#ff9a3c');say(tt('§1 : −§2 €. Ça pouvait attendre !',e.name,e.price));}
+      else if(e.k==='want'){G.money=Math.max(0,G.money-e.price);G.buys.push([e.name,e.price]);e.done=1;e.hitIt=1;SFX.want();burst(e.x,e.y,'#ff9a3c',14,160);pop(e.x,e.y-20,'−'+e.price+' €','#ff9a3c');say(tt('§1 : −§2 €. Ça pouvait attendre !',e.name,e.price));}
       else if(e.k==='scam'&&G.inv<=0){e.done=1;e.hitIt=1;
-        if(G.shield){G.shield=0;G.inv=.8;SFX.block();burst(PX,G.y,'#5bc8ff',26,260);say(tt('Bloqué ! Ton esprit critique a repéré l\'arnaque.'));G.scam++;obj('scam',1);}
-        else{G.lives--;G.inv=1.2;shake=14;SFX.hit();burst(PX,G.y,'#ff5a5f',24,260);say(tt('Arnaque ! §1 ? Ça n\'existe pas.',e.label));if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}}
+        if(e.tuto){G.inv=.8;shake=6;SFX.hit();say(tt('Raté ! Saute un peu plus tôt la prochaine fois.'));}
+        else if(G.shield){G.shield=0;G.inv=.8;SFX.block();burst(PX,G.y,'#5bc8ff',26,260);say(tt('Bloqué ! Ton esprit critique a repéré l\'arnaque.'));G.scam++;if(G.lives===3)G.clean++;obj('scam',1);}
+        else{G.lives--;G.hits.push([e.wi,e.si,e.label]);G.inv=1.2;shake=14;SFX.hit();burst(PX,G.y,'#ff5a5f',24,260);say(tt('Arnaque ! §1 ? Ça n\'existe pas.',e.label));if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}}
     }
-    if(!e.done&&!e.counted&&e.x<PX-40){e.counted=1;if(e.k==='scam'){G.scam++;obj('scam',1);pop(PX,G.y-46,tt('Arnaque évitée !'),'#2fd480');}if(e.k==='want'){G.tempt++;obj('tempt',1);pop(PX,G.y-46,tt('Envie résistée !'),'#2fd480');}}
+    if(!e.done&&!e.counted&&e.x<PX-40){e.counted=1;if(e.k==='scam'){G.scam++;if(G.lives===3&&!e.tuto)G.clean++;obj('scam',1);pop(PX,G.y-46,tt('Arnaque évitée !'),'#2fd480');}if(e.k==='want'){G.tempt++;obj('tempt',1);pop(PX,G.y-46,tt('Envie résistée !'),'#2fd480');}}
   }
-  obj('money',G.money);
+  obj('money',G.money);dailyCheck(false);
   G.ents=G.ents.filter(e=>e.x>-80&&!(e.done&&(e.k==='coin'||e.k==='pig'||e.k==='pup')));
 }
-function end(){G.over=true;slow=1;cancelAnimationFrame(raf);SFX.over();$('msg').classList.remove('on');msgT=0;const m=Math.floor(G.money);const rec=m>best;if(rec){best=m;LS.set('kashyrun_best',String(best));}
+function end(){$('bPause').hidden=true;dailyCheck(true);G.over=true;slow=1;cancelAnimationFrame(raf);SFX.over();$('msg').classList.remove('on');msgT=0;const m=Math.floor(G.money);const rec=m>best;if(rec){best=m;LS.set('kashyrun_best',String(best));}
   bank+=m;LS.set('kashyrun_bank',String(bank));
   const xp=Math.min(40,5+Math.floor(m/10)+5*G.objs.filter(x=>x.done).length);LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+xp));LS.set('kq_arcade_best',String(best));
   $('eTitle').textContent=rec?tt('Nouveau record !'):tt('Fin de la course');$('sMoney').textContent=eur(G.money);$('sInt').textContent=eur(G.interest);$('sScam').textContent=G.scam;$('sTempt').textContent=G.tempt;
   $('eObj').innerHTML=G.objs.map(o=>`<li class="${o.done?'ok':''}">${o.done?'✓':'○'} ${tt(o.l,o.t)} (${Math.min(o.v,o.t)}/${o.t})</li>`).join('');
+  const L=$('eLearn');L.innerHTML='';const seen={};for(const h of G.hits){const k=h[0]+':'+h[1];if(seen[k])continue;seen[k]=1;if(Object.keys(seen).length>2)break;const li=document.createElement('li');li.textContent='⚠️ '+QO+h[2]+QC+CO+exT(h[0],h[1]);L.append(li);}
+  if(G.buys.length){const b=G.buys.reduce((a,x)=>x[1]>a[1]?x:a,G.buys[0]),li=document.createElement('li');li.textContent='🛍️ '+tt('Tu as craqué pour « §1 » : −§2 €. Cet argent aurait pu rapporter des intérêts.',b[0],b[1]);L.append(li);}
+  $('eDaily').textContent=G.dailyWon?tt('Défi du jour réussi ! +30 XP et +50 € dans ta cagnotte.'):dailyDone()?tt('Défi du jour déjà réussi. Reviens demain !'):tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+' ('+Math.min(dailyVal(),DAILY.t)+'/'+DAILY.t+')';
   const nxt=SKINS.find(x=>!owned.includes(x.id)&&x.p>bank);$('eBank').textContent=tt('+§1 XP pour Kash Quest. +§2 dans ta cagnotte (total §3).',xp,eur(m),eur(bank))+(nxt?' '+tt('Encore §1 pour le skin §2.',eur(nxt.p-bank),tt(nxt.n)):'');
   $('eTip').textContent=tt(G.interest>G.money/3?'Tes tirelires ont fait le gros du travail : c\'est la magie des intérêts composés.':G.rate===0?'Astuce : attrape les tirelires tôt. Plus tu épargnes tôt, plus tes intérêts grossissent.':'Astuce : chaque envie évitée, c\'est de l\'argent qui continue de rapporter.');
   $('ovEnd').hidden=false;hud();draw(T);$('bAgain').focus();}
@@ -310,7 +372,10 @@ function draw(t){
 }
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0)*slow;last=ts;step(dt);draw(T);hud();if(G.over!==true)raf=requestAnimationFrame(loop);}
 function idle(ts){if(G&&!G.over)return;T=ts/1000;draw(T);if(!$('ovStart').hidden)requestAnimationFrame(idle);}
-function start(){audio();reset();for(const id of ['ovStart','ovEnd','ovShop'])$(id).hidden=true;last=performance.now();hud();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function start(){audio();reset();paused=false;$('ovPause').hidden=true;$('bPause').hidden=false;if(LS.get('kashyrun_tuto')!=='1'){G.tuto={i:0};G.spawn=999;}for(const id of ['ovStart','ovEnd','ovShop'])$(id).hidden=true;last=performance.now();hud();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+let paused=false;
+function pause(){if(!G||G.over||paused)return;paused=true;cancelAnimationFrame(raf);$('ovPause').hidden=false;$('bResume').focus();}
+function resume(){if(!paused)return;paused=false;$('ovPause').hidden=true;last=performance.now();raf=requestAnimationFrame(loop);}
 let shopFrom='ovStart';
 function shop(from){shopFrom=from;$(from).hidden=true;$('ovShop').hidden=false;renderShop();$('bShopBack').focus();}
 function renderShop(){$('shBank').textContent=eur(bank);const L=$('shList');L.innerHTML='';for(const x of SKINS){const b=document.createElement('button');b.className='sk'+(skin===x.id?' on':'');const has=owned.includes(x.id);
@@ -324,9 +389,13 @@ $('bShop2').addEventListener('click',e=>{e.stopPropagation();shop('ovEnd');});
 $('bShopBack').addEventListener('click',e=>{e.stopPropagation();$('ovShop').hidden=true;$(shopFrom).hidden=false;if(shopFrom==='ovStart')requestAnimationFrame(idle);});
 $('bMute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;$('bMute').textContent=muted?tt('Son : coupé'):tt('Son : activé');$('bMute').setAttribute('aria-pressed',String(!muted));LS.set('kashyrun_mute',muted?'1':'0');if(!muted)audio();});
 $('bMute').textContent=muted?tt('Son : coupé'):tt('Son : activé');
+$('bPause').addEventListener('click',e=>{e.stopPropagation();pause();});
+$('bResume').addEventListener('click',e=>{e.stopPropagation();resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.ov,button'))return;e.preventDefault();jump();});
-window.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&G&&!G.over){e.preventDefault();jump();}});
-trStatic();size();hud();requestAnimationFrame(idle);
+window.addEventListener('keydown',e=>{if((e.code==='Escape'||e.code==='KeyP')&&G&&!G.over){e.preventDefault();paused?resume():pause();return;}if((e.code==='Space'||e.code==='ArrowUp')&&G&&!G.over&&!paused){e.preventDefault();jump();}});
+if(location.hash==='#debug')window.KR={get G(){return G}};
+trStatic();startInfo();size();hud();requestAnimationFrame(idle);
 }
 </script>
 </body>
