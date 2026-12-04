@@ -1685,12 +1685,8 @@ function viewReglages(){
     <div class="card"><h2>Style de l'app</h2><div class="thgrid">${THEMES.map(t => `<button class="thb ${th === t[0] ? "on" : ""}" data-theme="${t[0]}"><span class="thp" style="background:linear-gradient(135deg,${TH_COL[t[0]][0]} 50%,${TH_COL[t[0]][1]} 50%)"></span><b>${t[1]}</b></button>`).join("")}</div></div>
     <div class="card"><h2>Sons et voix</h2>
       <div class="row setrow"><span><b>Sons du jeu</b><br><small class="muted">Bip pour les bonnes réponses, les récompenses et les niveaux</small></span><button class="pk ${sOn ? "on" : ""}" data-sfx="1">${sOn ? "Activés" : "Coupés"}</button></div>
-      ${can ? `<div class="row setrow"><span><b>Voix du rival IA</b><br><small class="muted">Le rival te parle à voix haute, seulement dans le simulateur</small></span><button class="pk ${vOn ? "on" : ""}" data-voice="1">${vOn ? "Activée" : "Coupée"}</button></div>` : ""}</div>
-    ${can && vOn ? `<div class="card"><h2>Régler la voix du rival</h2>
-      <p class="small muted">La voix dépend de ton téléphone. Essaie les réglages jusqu'à trouver celui qui te fait rire.</p>
-      <div class="pkw">${RV_PRE.map((r, i) => `<button class="pk ${rvPi() === i ? "on" : ""}" data-rvpre="${i}">${r[0]}</button>`).join("")}</div>
-      ${frVoices().length ? `<p class="small"><b>Voix disponibles</b></p><div class="pkw">${frVoices().map(v => `<button class="pk ${(G.rvv ? G.rvv === v.name : pickVoice() && pickVoice().name === v.name) ? "on" : ""}" data-rvv="${escH(v.name)}">${escH(v.name.replace(/^(Google|Microsoft)\s*/i, ""))}</button>`).join("")}</div>` : `<p class="small muted">Aucune voix française trouvée sur cet appareil.</p>`}
-      <button data-rvtest="1">Écouter un exemple</button></div>` : ""}
+      <div class="row setrow"><span><b>Voix du rival IA</b><br><small class="muted">Le rival te parle à voix haute, seulement dans le simulateur</small></span><button class="pk ${vOn ? "on" : ""}" data-voice="1">${vOn ? "Activée" : "Coupée"}</button></div>
+      ${vOn ? `<button data-rvtest="1">Écouter un exemple</button>` : ""}</div>
     ${classCard()}${remCard()}
     <div class="card"><h2>Confidentialité</h2><p class="small muted">Ce que l'app garde, ce qu'elle envoie, et comment tout supprimer.</p><button data-tab="confidentialite">Lire les règles de confidentialité</button>${(G.blk || []).length ? `<button data-unblk="1" style="margin-top:8px">${G.blk.length > 1 ? "Débloquer les " + G.blk.length + " joueurs bloqués" : "Débloquer le joueur bloqué"}</button>` : ""}</div>
     <div class="card"><h2>Pass Saison</h2><p class="small muted">${G.pass ? "Actif sur cet appareil : missions bonus et skins exclusifs débloqués." : "2 missions bonus et 2 skins exclusifs pour 2,99 €, validé par un parent."} Démo : paiement simulé.</p>${G.pass ? `<button data-unpass="1">Retirer le Pass (démo)</button>` : `<button data-passopen="1">Découvrir le Pass</button><button data-passrestore="1" style="margin-top:8px">Restaurer mes achats</button>`}</div>
@@ -1714,11 +1710,30 @@ const rvPi = () => G.rvpre != null && RV_PRE[G.rvpre] ? G.rvpre : 0;
 const rvP = () => { const r = RV_PRE[rvPi()]; return { pitch:r[1], rate:r[2], punch:r[3], lastRate:r[4], gap:r[5] }; };
 const frVoices = () => { try { const c = lngI()[0]; return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().indexOf(c) === 0); } catch (e) { return []; } };
 function pickVoice(){ const vs = frVoices(); if (G.rvv){ const f = vs.find(v => v.name === G.rvv); if (f) return f; } RVV = RVV || rivalVoice(); return RVV; }
-function speak(t, force){
-  if (G.voice === false || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+let RVA = null, RVC = [];
+const rvSrc = id => "audio/rival/" + id + "_" + (G.lang === "en" || G.lang === "es" ? G.lang : "fr") + ".mp3";
+function rvStop(){ SPKQ++; try { speechSynthesis.cancel(); } catch (e) {} try { if (RVA) RVA.pause(); } catch (e) {} RVA = null; try { app.classList.remove("kspeak"); } catch (e) {} }
+function speak(t, force, clips){
+  if (G.voice === false) return;
   if (!force && V.tab !== "portefeuille") return;
+  if (clips && clips.length){ rvStop(); const id = SPKQ; let i = 0, ok = 0;
+    const next = () => {
+      if (id !== SPKQ) return;
+      if (i >= clips.length){ app.classList.remove("kspeak"); return; }
+      const a = new Audio(rvSrc(clips[i++])); RVA = a;
+      a.onplaying = () => { ok = 1; app.classList.add("kspeak"); };
+      a.onended = () => setTimeout(next, 200);
+      a.onerror = () => { if (id !== SPKQ) return; if (!ok) ttsSpeak(t, force); else next(); };
+      try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    };
+    next(); return;
+  }
+  ttsSpeak(t, force);
+}
+function ttsSpeak(t, force){
+  if (G.voice === false || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
   try {
-    speechSynthesis.cancel();
+    speechSynthesis.cancel(); try { if (RVA) RVA.pause(); } catch (e) {}
     const id = ++SPKQ, parts = forSpeech(t).match(/[^.!?…。！？]+[.!?…。！？]*/g) || [], P = rvP(), v = pickVoice();
     const run = i => {
       if (id !== SPKQ) return;
@@ -1734,14 +1749,14 @@ function speak(t, force){
     run(0);
   } catch (e) {}
 }
-function kSet(key, text, delay){ V.sp = { key:key, text:text, delay:delay || 0 }; }
+function kSet(key, text, delay, clips){ V.sp = { key:key, text:text, delay:delay || 0, clips:clips || [] }; }
 function kFlush(){
-  if (V.sp){ SPK.text = V.sp.text; if (V.sp.key !== SPK.key){ SPK.key = V.sp.key; if (GEST){ const sp = V.sp; SPKQ++; try { if (G.voice !== false) speechSynthesis.cancel(); app.classList.remove("kspeak"); } catch (e) {} if (sp.delay) setTimeout(() => { if (SPK.key === sp.key) speak(sp.text); }, sp.delay); else speak(sp.text); } } }
+  if (V.sp){ SPK.text = V.sp.text; SPK.clips = V.sp.clips; if (V.sp.key !== SPK.key){ SPK.key = V.sp.key; if (GEST){ const sp = V.sp; rvStop(); if (sp.delay) setTimeout(() => { if (SPK.key === sp.key) speak(sp.text, false, sp.clips); }, sp.delay); else speak(sp.text, false, sp.clips); } } }
   GEST = false; V.sp = null;
 }
 function kBar(){
-  const on = G.voice !== false, can = "speechSynthesis" in window;
-  return can && V.tab === "portefeuille" ? `<div class="kbar"><button class="pk" data-voice="1">${on ? "Voix du rival : activée" : "Voix du rival : coupée"}</button>${on ? `<button class="pk" data-again="1">Réécouter</button>` : ""}</div>` : "";
+  const on = G.voice !== false;
+  return V.tab === "portefeuille" ? `<div class="kbar"><button class="pk" data-voice="1">${on ? "Voix du rival : activée" : "Voix du rival : coupée"}</button>${on ? `<button class="pk" data-again="1">Réécouter</button>` : ""}</div>` : "";
 }
 if ("speechSynthesis" in window){ try { speechSynthesis.onvoiceschanged = () => { FRV = frVoice(); RVV = null; if (V.tab === "reglages") render(true); }; } catch (e) {} }
 const K_OK = ["Bravo !", "Excellent !", "Exactement !", "Bien joué !", "Super !"], K_KO = ["Pas tout à fait, mais c'est comme ça qu'on apprend.", "Presque ! Regarde l'explication.", "Pas grave, on y revient ensemble.", "Ce n'est pas ça, mais tu vas comprendre."];
@@ -2051,11 +2066,14 @@ const RV_LINES = {
 };
 function rivalLine(){
   const R = RV_LINES[V.rival], rb = P.bots[V.rival];
-  if (P.w === 0) return R.start[0];
+  const ck = "rv_" + V.rival[0] + "_";
+  if (P.w === 0){ RVC = [ck + "start"]; return R.start[0]; }
   const wk = P.hist[P.w] / P.hist[P.w - 1] - 1, rwk = rb.hist[P.w] / rb.hist[P.w - 1] - 1, d = rwk - wk;
-  const arr = d > .0005 ? R.win : d < -.0005 ? R.lose : R.even, base = arr[P.w % arr.length].replace("{r}", pct(rwk)).replace("{w}", pct(wk));
-  const lg = rb.log[rb.log.length - 1];
-  return base + (lg && /rééquilibre/.test(lg.t) && R.rebal ? R.rebal : P.w % 4 === 2 ? R.calm : "");
+  const cat = d > .0005 ? "win" : d < -.0005 ? "lose" : "even", arr = R[cat], ix = P.w % arr.length, base = arr[ix].replace("{r}", pct(rwk)).replace("{w}", pct(wk));
+  RVC = [ck + cat + (cat === "even" ? "" : ix)];
+  const lg = rb.log[rb.log.length - 1], rebal = lg && /rééquilibre/.test(lg.t) && R.rebal, calm = !rebal && P.w % 4 === 2;
+  if (rebal) RVC.push(ck + "rebal"); else if (calm) RVC.push(ck + "calm");
+  return base + (rebal ? R.rebal : calm ? R.calm : "");
 }
 function rvMood(){
   if (P.w === 0) return "neutral";
@@ -2064,8 +2082,9 @@ function rvMood(){
 }
 function rivalSay(kind, mood, text, fx, key){
   const on = fx && Date.now() - fx.t < 4800;
-  if (on) text += " " + RV_FAINT[(fx.t >> 3) % RV_FAINT.length];
-  kSet(key, text, on ? 3700 : 0);
+  const clips = RVC.slice(); RVC = [];
+  if (on){ const fi = (fx.t >> 3) % RV_FAINT.length; text += " " + RV_FAINT[fi]; clips.push("rv_faint" + fi); }
+  kSet(key, text, on ? 3700 : 0, clips);
   return `<div class="rvsay"><div class="rvw ${mood === "lose" ? "lose" : ""} ${on ? "fxon rvf" + fx.k : ""}">${rivalSVG(kind, mood, 84)}</div><div class="rvb"><b class="who">${BOTS[kind].name}</b><p>${escH(text)}</p>${kBar()}</div></div>`;
 }
 function zapSFX(){
@@ -2169,6 +2188,7 @@ function viewPortEnd(){
   const REND = RV_LINES.equilibre, rdiff = eur(Math.abs(val - rE)), rkey = "rvend:" + Math.round(val) + ":" + Math.round(rE);
   if (!V.rvend || V.rvend.key !== rkey) V.rvend = { key:rkey, t:Date.now(), k:4 };
   if (val > rE && !V.rvend.sfx){ V.rvend.sfx = 1; strikeFX(); }
+  RVC = ["rv_e_" + (val > rE ? "endwin" : "endlose")];
   const rivEnd = `<div class="card">${rivalSay("equilibre", val > rE ? "lose" : "smug", (val > rE ? REND.endwin : REND.endlose).replace("{d}", rdiff), val > rE ? V.rvend : null, rkey)}</div>`;
   if (val > rE) flag("rivalwin");
   if (title === "Profil : le diversifié") flag("diversifie");
@@ -3915,11 +3935,11 @@ app.addEventListener("click", e => {
   }
   if (d.sfx){ G.sfx = G.sfx === false; save(); if (G.sfx !== false) sfx("ok"); return render(true); }
   if (d.evfx){ G.fx = G.fx === false; save(); EVFX = "?"; return render(true); }
-  if (d.voice){ G.voice = G.voice === false; if (G.voice === false){ try { speechSynthesis.cancel(); app.classList.remove("kspeak"); } catch (e) {} } save(); GEST = true; if (G.voice !== false) speak("Voix du rival activée. Je ne dis rien. Mais je le dis bien.", true); return render(true); }
+  if (d.voice){ G.voice = G.voice === false; if (G.voice === false) rvStop(); save(); GEST = true; if (G.voice !== false) speak("Voix du rival activée. Je ne dis rien. Mais je le dis bien.", true, ["rv_on"]); return render(true); }
   if (d.rvpre !== undefined){ const r = RV_PRE[+d.rvpre]; if (r){ G.rvpre = +d.rvpre; save(); GEST = true; speak(RV_SAMPLE, true); } return render(true); }
   if (d.rvv){ G.rvv = d.rvv; save(); GEST = true; speak(RV_SAMPLE, true); return render(true); }
-  if (d.rvtest){ GEST = true; speak(RV_SAMPLE, true); return; }
-  if (d.again){ GEST = true; if (SPK.text) speak(SPK.text); return; }
+  if (d.rvtest){ GEST = true; speak(RV_SAMPLE, true, ["rv_sample"]); return; }
+  if (d.again){ GEST = true; if (SPK.text) speak(SPK.text, false, SPK.clips); return; }
   if (d.readlesson !== undefined){ const l = LESSONS[+d.readlesson]; GEST = true; if (l) speak(l.t + ". " + plain(l.body) + " La question : " + l.q); return; }
   if (d.ntask){ if ("Notification" in window) Notification.requestPermission().then(r => { G.ntok = r === "granted" ? 1 : 0; save(); render(true); }); return; }
   if (d.ntoff){ G.ntok = 0; save(); return render(true); }
