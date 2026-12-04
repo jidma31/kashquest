@@ -2614,6 +2614,9 @@ function kashyDraw(mood, px, A, K, N){
     <linearGradient id="${g("h")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V2}"/><stop offset="1" stop-color="${V}"/></linearGradient>
     <radialGradient id="${g("c")}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
     <linearGradient id="${g("m")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1030"/><stop offset="1" stop-color="#7a1f3d"/></linearGradient>
+    <radialGradient id="${g("t")}" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9db0"/><stop offset=".6" stop-color="#f2627f"/><stop offset="1" stop-color="#c93a5a"/></radialGradient>
+    <clipPath id="${g("mc")}"><path d="M40.5 72.5 Q60 102 79.5 72.5 Q60 79 40.5 72.5 Z"/></clipPath>
+    <clipPath id="${g("mc2")}"><path d="M39.5 70.5 Q60 106 80.5 70.5 Q60 78 39.5 70.5 Z"/></clipPath>
   </defs>`;
   // yeux
   const eye = (cx, cy, rx, ry, dx, dy, lid) => `<g><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g("e")})" stroke="${N}" stroke-width="1.6"/>
@@ -2621,8 +2624,8 @@ function kashyDraw(mood, px, A, K, N){
     <circle cx="${cx + dx + rx * .24}" cy="${cy + dy - rx * .26}" r="${rx * .2}" fill="#fff"/><circle cx="${cx + dx - rx * .22}" cy="${cy + dy + rx * .24}" r="${rx * .09}" fill="#fff" opacity=".85"/>
     ${lid ? `<path d="M${cx - rx - .5} ${cy - ry * .25} Q${cx} ${cy - ry * 1.15} ${cx + rx + .5} ${cy - ry * .25} L${cx + rx + .5} ${cy - ry - 2} L${cx - rx - .5} ${cy - ry - 2} Z" fill="${K.c[1]}" stroke="${N}" stroke-width="1.6"/>` : ""}</g>`;
   const brow = (x1, y1, x2, y2, bend) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - bend; return `<path d="M${x1} ${y1} Q${mx} ${my - 2.4} ${x2} ${y2} Q${mx} ${my + 1.6} ${x1} ${y1} Z" fill="${N}" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/>`; };
-  const smile = `<path d="M41 73 Q60 99 79 73 Q60 79 41 73 Z" fill="url(#${g("m")})" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M44.5 74.6 Q60 80 75.5 74.6 L74.6 78 Q60 83 45.4 78 Z" fill="#fff"/><path d="M52 88.5 Q60 83 68 88.5 Q60 93.5 52 88.5 Z" fill="#ff6f91"/>`;
+  const smile = `<path d="M40.5 72.5 Q60 102 79.5 72.5 Q60 79 40.5 72.5 Z" fill="url(#${g("m")})"/><g clip-path="url(#${g("mc")})"><ellipse cx="60" cy="89" rx="13.5" ry="9" fill="url(#${g("t")})"/><path d="M60 82.5 Q60.9 85.5 60 88.5" stroke="#b8304f" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="54.5" cy="83.2" rx="3.4" ry="1.5" fill="#fff" opacity=".5" transform="rotate(-14 54.5 83.2)"/></g>
+    <path d="M44.5 74.6 Q60 80 75.5 74.6 L74.6 78 Q60 83 45.4 78 Z" fill="#fff"/><path d="M40.5 72.5 Q60 102 79.5 72.5 Q60 79 40.5 72.5 Z" fill="none" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>`;
   let eyes, brows, mouth, extra = "", armL = [11, 82], armR = [109, 82];
   if (m === "think"){
     eyes = eye(45, 57, 9.5, 11, 2.6, -3.2) + eye(76, 56, 8, 9.5, 2.2, -3);
@@ -2638,7 +2641,7 @@ function kashyDraw(mood, px, A, K, N){
   } else if (m === "celebrate"){
     eyes = `<path d="M35 59 Q45 47 55 59" stroke="${N}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M65 59 Q75 47 85 59" stroke="${N}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
     brows = brow(35, 44, 54, 42, 4) + brow(66, 42, 85, 44, 4);
-    mouth = `<path d="M40 71 Q60 103 80 71 Q60 78 40 71 Z" fill="url(#${g("m")})" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/><path d="M43.5 72.6 Q60 79 76.5 72.6 L75.6 76.5 Q60 82.5 44.4 76.5 Z" fill="#fff"/><path d="M50 90 Q60 82.5 70 90 Q60 97 50 90 Z" fill="#ff6f91"/>`;
+    mouth = `<path d="M39.5 70.5 Q60 106 80.5 70.5 Q60 78 39.5 70.5 Z" fill="url(#${g("m")})"/><g clip-path="url(#${g("mc2")})"><ellipse cx="60" cy="91" rx="15.5" ry="10" fill="url(#${g("t")})"/><path d="M60 83.5 Q60.9 86.5 60 89.5" stroke="#b8304f" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="54.5" cy="84.2" rx="3.4" ry="1.5" fill="#fff" opacity=".5" transform="rotate(-14 54.5 84.2)"/></g><path d="M43.5 72.6 Q60 79 76.5 72.6 L75.6 76.5 Q60 82.5 44.4 76.5 Z" fill="#fff"/><path d="M39.5 70.5 Q60 106 80.5 70.5 Q60 78 39.5 70.5 Z" fill="none" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>`;
     extra = `<g stroke="${N}" stroke-width="1.6"><rect x="6" y="14" width="6" height="11" rx="2" fill="#ff5c7a" transform="rotate(25 9 19)"/><rect x="108" y="8" width="6" height="11" rx="2" fill="#4cc3ff" transform="rotate(-20 111 13)"/><circle cx="24" cy="8" r="3.4" fill="#ffd23d"/><circle cx="105" cy="31" r="3.4" fill="#2fd47a"/></g>`;
     armL = [12, 42]; armR = [108, 42];
   } else {
