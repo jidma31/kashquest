@@ -1094,7 +1094,7 @@ function termList(ids){
 function viewArcade(){
   return `<div class="arcwrap">
     <button class="arcard" data-arcade="kashy-run">
-      <span class="arcart" aria-hidden="true"><i class="arcsun"></i><i class="arccity"></i><i class="arcroad"></i><span class="arckashy">${mascot("happy", 92)}</span></span>
+      <span class="arcart" aria-hidden="true"><i class="arcsun"></i><i class="arccity"></i><i class="arcroad"></i><span class="arckashy">${mascot("happy", 92, "", undefined, "gamer")}</span></span>
       <span class="arctx"><span class="arcbadge">Nouveau</span><b>Kashy Run</b><small>Cours, ramasse, épargne. Évite les arnaques et les envies.</small><span class="arcmeta">3 mondes · bonus · skins</span>${G.arcBest ? `<span class="arcrec"><em>Ton record</em> ${G.arcBest} €</span>` : ""}</span>
       <span class="arcgo">Jouer</span>
     </button>
@@ -1562,7 +1562,7 @@ function lvlModal(){
   const cols = ["#ffc233", "#ff6f91", "#6d4ae0", "#3ec9a7", "#19c7ff", "#ffffff"];
   for (let i = 0; i < 44; i++) c += `<i style="--x:${(i * 23 + 7) % 100}%;--dl:${((i * 37) % 70) / 100}s;--r:${(i * 53) % 360}deg;--w:${6 + (i % 4) * 2}px;background:${cols[i % cols.length]}"></i>`;
   kSet("lvl:" + l.n, "Niveau " + l.n + " ! Bravo, tu es maintenant " + l.name + " !");
-  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Niveau supérieur"><div class="confetti" aria-hidden="true">${c}</div><div class="mbox"><div class="mwrap">${mascot("celebrate", 120)}</div>
+  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Niveau supérieur"><div class="confetti" aria-hidden="true">${c}</div><div class="mbox"><div class="mwrap">${mascot("happy", 120, "", undefined, "champion")}</div>
     <div class="mlv">Niveau ${l.n}</div><h2>${escH(l.name)}</h2><p>${l.n % 10 === 0 ? "Nouveau palier ! Tes exercices deviennent plus difficiles." : "Tes exercices se compliquent un peu. Continue comme ça !"}</p><button class="primary" data-closemodal="1">Continuer</button></div></div>`;
 }
 
@@ -1764,7 +1764,7 @@ function kLesson(k, l, a){
   if (a === undefined){
     const t = "Leçon " + (LORD[k] || k + 1) + " : " + l.t + ". Lis bien, puis réponds à la question !";
     kSet("l:" + k, t);
-    return `<div class="kk">${say("think", `<b class="who">Kashy</b><p>${plain(t)}</p>${kBar()}`, 64)}</div>`;
+    return `<div class="kk">${say("think", `<b class="who">Kashy</b><p>${plain(t)}</p>${kBar()}`, 64, "student")}</div>`;
   }
   const ok = a === l.g, t = (ok ? K_OK[k % K_OK.length] : K_KO[k % K_KO.length]) + " " + plain(l.why);
   kSet("l:" + k + ":" + a, t);
@@ -1993,7 +1993,7 @@ function coachCard(){
   return h;
 }
 function coachCard0(){
-  if (P.w === 0) return `<div class="card">${say("happy", `<b class="who">Kashy, ton coach</b><p>Bienvenue ! Répartis ton argent, puis avance d'une semaine. Je t'explique ce qui se passe, sans jamais te dire quoi acheter.</p>`, 72)}</div>`;
+  if (P.w === 0) return `<div class="card">${say("happy", `<b class="who">Kashy, ton coach</b><p>Bienvenue ! Répartis ton argent, puis avance d'une semaine. Je t'explique ce qui se passe, sans jamais te dire quoi acheter.</p>`, 72, "trader")}</div>`;
   const val = pval(), wk = P.hist[P.w] / P.hist[P.w - 1] - 1;
   const rb = P.bots[V.rival], rwk = rb.hist[P.w] / rb.hist[P.w - 1] - 1;
   const nPos = INSTR.filter(x => (P.pos[x.id] || 0) > 0).length;
@@ -2197,7 +2197,7 @@ function viewPortEnd(){
     <h1>${eur(val)}</h1>
     <div class="${ret >= 0 ? "up" : "down"}"><b>${pct(ret)}</b> en ${SEASON} semaines</div>
     ${rivEnd}
-    <div class="card">${val > rE ? say("celebrate", `<b class="who">Kashy</b><p>Bravo, tu as battu le Rival Équilibre ! Regarde bien pourquoi : le talent ou la chance ?</p>`, 88) : say("think", `<b class="who">Kashy</b><p>Le Rival Équilibre a fait mieux cette fois. Regarde ce qu'il a fait différemment, puis retente ta chance.</p>`, 88)}</div>
+    <div class="card">${val > rE ? say("celebrate", `<b class="who">Kashy</b><p>Bravo, tu as battu le Rival Équilibre ! Regarde bien pourquoi : le talent ou la chance ?</p>`, 88, "trader") : say("think", `<b class="who">Kashy</b><p>Le Rival Équilibre a fait mieux cette fois. Regarde ce qu'il a fait différemment, puis retente ta chance.</p>`, 88, "trader")}</div>
     <div class="cols2">
     <div class="card">
       ${lineChart([{ pts:P.bench, color:"var(--muted)", dash:true, w:2 }, { pts:P.bots.equilibre.hist, color:"#d99a00", w:2.5 }, { pts:P.bots.audacieux.hist, color:"#16a34a", w:2.5 }, { pts:P.hist, color:"var(--pri)" }])}
@@ -2298,7 +2298,7 @@ function gdPlacements(){
   const cmp = `<div class="gcm">${cmpD.map(r => `<div><b>${r[0]}</b><dl class="gfacts"><dt>Tu es</dt><dd>${r[1]}</dd><dt>Tu gagnes</dt><dd>${r[2]}</dd><dt>Le piège</dt><dd>${r[3]}</dd></dl></div>`).join("")}</div>`;
   const lad = [["Livret d'épargne", 8, "Prix stable, gain faible"], ["Obligation d'un État solide", 28, "Varie peu"], ["ETF actions monde", 60, "Monte et descend"], ["Action d'une seule entreprise", 92, "Peut beaucoup varier"]];
   return `
-    <div class="card">${say("happy", `<b class="who">Kashy</b><p>Trois mots à connaître avant d'investir, même pour de faux : <b>action</b>, <b>obligation</b> et <b>ETF</b>. Touche une carte pour lire.</p>`, 60)}</div>
+    <div class="card">${say("happy", `<b class="who">Kashy</b><p>Trois mots à connaître avant d'investir, même pour de faux : <b>action</b>, <b>obligation</b> et <b>ETF</b>. Touche une carte pour lire.</p>`, 60, "student")}</div>
     ${gdCard("action", "📈", "Action", "Une petite part d'une entreprise", act)}
     ${gdCard("oblig", "🤝", "Obligation", "Un prêt à un État ou une entreprise", obl)}
     ${gdCard("etf", "🧺", "ETF", "Un panier qui copie un indice", etf)}
@@ -2395,7 +2395,7 @@ function gdBiais(){
       ${q.a == null ? "" : `<p class="gdtip">${q.a === cur.c ? "✅ Bien vu ! " : "❌ Pas tout à fait. "}${cur.why}</p><button data-gqn="1" style="margin-top:8px"><strong>${q.i + 1 < GD_Q.length ? "Question suivante" : "Voir mon score"}</strong></button>`}`;
   }
   return `
-    <div class="card">${say("think", `<b class="who">Kashy</b><p>Ton cerveau a des réflexes qui piègent les investisseurs, même les pros. Les connaître, c'est déjà la moitié du chemin.</p>`, 60)}</div>
+    <div class="card">${say("think", `<b class="who">Kashy</b><p>Ton cerveau a des réflexes qui piègent les investisseurs, même les pros. Les connaître, c'est déjà la moitié du chemin.</p>`, 60, "student")}</div>
     <div class="card"><h2>Le grand huit des émotions</h2>
       <p class="muted">Schéma simplifié : ce n'est pas une loi, mais un cycle qu'on retrouve souvent.</p>
       <div class="gsw">${cyc}</div>
@@ -2596,11 +2596,52 @@ const ACCS = {
 const ACC_BACK = {
   cape:`<path d="M22 62 Q-2 100 8 118 L112 118 Q122 100 98 62 Z" fill="#ff3b6b" stroke="#1b1f5e" stroke-width="3.4" stroke-linejoin="round"/><path d="M14 112 Q60 122 106 112" stroke="#ffc233" stroke-width="4" fill="none" stroke-linecap="round"/>`
 };
-function mascot(mood, px, acc, skin){
-  const A = acc === undefined ? (G.acc || "") : acc, K = skinById(skin === undefined ? G.skin : skin);
-  return kashyDraw(mood, px, A, K, "#1b1f5e");
+function mascot(mood, px, acc, skin, role){
+  const A = role ? "" : acc === undefined ? (G.acc || "") : acc, K = skinById(skin === undefined ? G.skin : skin);
+  return kashyDraw(mood, px, A, K, "#1b1f5e", role);
 }
-function kashyDraw(mood, px, A, K, N){
+/* Tenues de Kashy selon la page : gamer, trader, explorateur, élève, champion */
+function kashyRole(R, N, g, K){
+  const hand = (x, y) => `<g><circle cx="${x}" cy="${y}" r="8.2" fill="url(#${g("r")})" stroke="${N}" stroke-width="2.2"/><circle cx="${x - 2.3}" cy="${y - 2.5}" r="2.6" fill="#fff" opacity=".55"/></g>`;
+  if (R === "gamer") return { hideArms:true, front:`
+    <path d="M17 74 Q20 90 35 87" stroke="${N}" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M17 74 Q20 90 35 87" stroke="${K.hp}" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="33" y="83.5" width="8" height="6" rx="3" fill="${N}"/>
+    <path d="M37 95 H83 Q95 95 96 106 Q97 114 89 114 Q85 114 82 110 L78 106 H42 L38 110 Q35 114 31 114 Q23 114 24 106 Q25 95 37 95 Z" fill="#2a2f4f" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M40 97.5 H80" stroke="#ffffff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+    <path d="M39 101.5 h3 v-3 h3 v3 h3 v3 h-3 v3 h-3 v-3 h-3 z" fill="#e9ecff"/>
+    <circle cx="76" cy="99.5" r="2.2" fill="#ff5c7a"/><circle cx="80.5" cy="103" r="2.2" fill="#2fd47a"/><circle cx="76" cy="106.5" r="2.2" fill="#4cc3ff"/><circle cx="71.5" cy="103" r="2.2" fill="#ffd23d"/>
+    <circle cx="60" cy="101" r="1.6" fill="#7dffb3"/>
+    ${hand(29, 103)}${hand(91, 103)}` };
+  if (R === "trader") return { hideArmR:true, front:`
+    <path d="M47 90 L58.5 93.5 L52 101 Z" fill="#fff" stroke="${N}" stroke-width="2" stroke-linejoin="round"/><path d="M73 90 L61.5 93.5 L68 101 Z" fill="#fff" stroke="${N}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M56.5 93 H63.5 L62.5 98 H57.5 Z" fill="#C9A227" stroke="${N}" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M57.5 98 L54.5 109 L60 114 L65.5 109 L62.5 98 Z" fill="#C9A227" stroke="${N}" stroke-width="1.8" stroke-linejoin="round"/><path d="M56 104 L63.5 100.5 M55.5 109 L64.5 104.5" stroke="${N}" stroke-width="1.4" opacity=".55"/>
+    <g transform="rotate(-10 102 86)"><rect x="88" y="72" width="30" height="24" rx="3.5" fill="#0C1B3A" stroke="${N}" stroke-width="2.2"/><rect x="91" y="75" width="24" height="18" rx="1.5" fill="#13275A"/>
+    <path d="M93 89 L98 85 L102 87 L107 80 L112 77" stroke="#2fd47a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108.5 77 H112 V80.5" stroke="#2fd47a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    ${hand(100, 98)}` };
+  if (R === "explorer") return { hideArmL:true, front:`
+    <ellipse cx="60" cy="25" rx="41" ry="8.5" fill="#b8874a" stroke="${N}" stroke-width="2.4"/>
+    <path d="M35 25 Q35 3 60 3 Q85 3 85 25 Q60 30 35 25 Z" fill="#d6a865" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M36 19 Q60 24 84 19 L84.6 23.5 Q60 28.5 35.4 23.5 Z" fill="#6b3f1d"/><path d="M45 8 Q52 5 58 6" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g><rect x="5" y="80" width="18" height="3.4" rx="1.4" fill="#8a5a2b" stroke="${N}" stroke-width="1.6"/><rect x="5" y="104" width="18" height="3.4" rx="1.4" fill="#8a5a2b" stroke="${N}" stroke-width="1.6"/>
+    <path d="M7.5 83.4 H20.5 L15.5 93.5 L20.5 104 H7.5 L12.5 93.5 Z" fill="#dff4ff" fill-opacity=".85" stroke="${N}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M10 86 H18 L14 91 Z M9.5 104 Q14 98.5 18.5 104 Z" fill="#f2c14e"/><path d="M14 92 V101" stroke="#f2c14e" stroke-width="1"/></g>
+    ${hand(25, 99)}` };
+  if (R === "student") return { hideArmL:true, front:`
+    <circle cx="45" cy="57" r="13.5" fill="#ffffff1f" stroke="${N}" stroke-width="2.4"/><circle cx="76" cy="57" r="12.5" fill="#ffffff1f" stroke="${N}" stroke-width="2.4"/><path d="M58.4 55.5 Q61 52.5 63.6 55.5" stroke="${N}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M37 50 L40 47" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <g transform="rotate(-8 17 96)"><path d="M3 86 Q10 83 17 86 Q24 83 31 86 V106 Q24 103 17 106 Q10 103 3 106 Z" fill="#fff" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 86 V106" stroke="${N}" stroke-width="1.8"/>
+    <path d="M6 91 H14 M6 95 H14 M20 91 H28 M20 95 H28 M20 99 H26" stroke="${K.hp}" stroke-width="1.4" stroke-linecap="round"/><path d="M2 106.5 Q10 104 17 107 Q24 104 32 106.5" stroke="#4c6ef5" stroke-width="3" fill="none"/></g>
+    ${hand(17, 104)}` };
+  if (R === "champion") return { hideArmR:true, front:`
+    <path d="M45 87 L56 103" stroke="${N}" stroke-width="6.4" stroke-linecap="round"/><path d="M45 87 L56 103" stroke="#d6283f" stroke-width="3.8" stroke-linecap="round"/>
+    <path d="M75 87 L64 103" stroke="${N}" stroke-width="6.4" stroke-linecap="round"/><path d="M75 87 L64 103" stroke="#4c6ef5" stroke-width="3.8" stroke-linecap="round"/>
+    <circle cx="60" cy="106" r="8" fill="url(#${g("f")})" stroke="${N}" stroke-width="2.2"/><path d="M60 101.2 l1.5 3 3.3.4 -2.4 2.3 .6 3.3 -3 -1.6 -3 1.6 .6 -3.3 -2.4 -2.3 3.3 -.4z" fill="#fff" opacity=".85"/>
+    <g transform="translate(-7 4)"><path d="M93 26 H115 V34 Q115 45 104 46 Q93 45 93 34 Z" fill="#F2C94C" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/><path d="M93 29 Q86 29 87 35 Q88 40 94 40 M115 29 Q122 29 121 35 Q120 40 114 40" stroke="${N}" stroke-width="2" fill="none"/>
+    <rect x="101" y="46" width="6" height="6" fill="#C9A227" stroke="${N}" stroke-width="1.8"/><rect x="97" y="51.5" width="14" height="5" rx="1.5" fill="#8a6b12" stroke="${N}" stroke-width="1.8"/><path d="M97 30 Q98 38 103 41" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    ${hand(97, 61)}` };
+  return null;
+}
+function kashyDraw(mood, px, A, K, N, R){
   N = N || "#1b1f5e";
   const id = "kq" + (++MGN), m = mood || "happy", V = K.hp, V2 = K.hp2;
   const g = s => `${id}${s}`;
@@ -2664,17 +2705,18 @@ function kashyDraw(mood, px, A, K, N){
     <g><rect x="8" y="49" width="16" height="30" rx="8" fill="url(#${g("h")})" stroke="${N}" stroke-width="2.4"/><rect x="12" y="54" width="5" height="19" rx="2.5" fill="#fff" opacity=".35"/>
     <rect x="96" y="49" width="16" height="30" rx="8" fill="url(#${g("h")})" stroke="${N}" stroke-width="2.4"/><rect x="99.5" y="54" width="5" height="19" rx="2.5" fill="#fff" opacity=".35"/><circle cx="108" cy="73" r="1.6" fill="#7dffb3"/></g>`;
   const cheeks = `<ellipse cx="32.5" cy="73" rx="7.5" ry="5" fill="url(#${g("c")})"/><ellipse cx="87.5" cy="73" rx="7.5" ry="5" fill="url(#${g("c")})"/>`;
+  const RO = R ? kashyRole(R, N, g, K) : null;
   return `<svg class="mascot" style="width:${px || 96}px" viewBox="0 0 120 120" role="img" aria-label="Kashy, la mascotte">${defs}
   <ellipse cx="61" cy="116" rx="34" ry="3.8" fill="${N}" opacity=".16"/>
   ${(typeof ACC_BACK !== "undefined" && ACC_BACK[A]) || ""}
-  ${arm(armL)}${arm(armR)}
+  ${RO && (RO.hideArms || RO.hideArmL) ? "" : arm(armL)}${RO && (RO.hideArms || RO.hideArmR) ? "" : arm(armR)}
   ${coin}${shoe(44)}${shoe(76)}${phones}${shine}
-  ${cheeks}${eyes}${brows}${mouth}${extra}${(typeof ACCS !== "undefined" && ACCS[A]) || ""}
+  ${cheeks}${eyes}${brows}${mouth}${RO ? "" : extra}${RO ? RO.front : ""}${(typeof ACCS !== "undefined" && ACCS[A]) || ""}
   </svg>`;
 }
 
-function say(mood, html, px){
-  return `<div class="say"><div class="mwrap">${mascot(mood, px)}</div><div class="bubble">${html}</div></div>`;
+function say(mood, html, px, role){
+  return `<div class="say"><div class="mwrap">${mascot(mood, px, undefined, undefined, role)}</div><div class="bubble">${html}</div></div>`;
 }
 function logo(){
   return `<svg width="46" height="46" viewBox="20 40 472 420" aria-hidden="true">
@@ -2722,7 +2764,7 @@ function badgesCard(){
     <div class="bgrid">${BADGES.map(b => `<div class="bd ${G.badges[b.id] ? "" : "lock"}"><b>${G.badges[b.id] ? "★ " : "☆ "}${b.n}</b>${b.d}</div>`).join("")}</div></div>`;
 }
 function heroHTML(){
-  return `<div class="hero"><div class="say"><div class="mwrap">${mascot("think", 84)}</div><div><b>Voyage dans le temps</b><p>Choisis une vraie crise de la Bourse et vis-la avec 1 000 € virtuels. À chaque étape, tu décides : garder, vendre ou racheter. À la fin, tu découvres quel investisseur tu es.</p></div></div></div>`;
+  return `<div class="hero"><div class="say"><div class="mwrap">${mascot("happy", 84, "", undefined, "explorer")}</div><div><b>Voyage dans le temps</b><p>Choisis une vraie crise de la Bourse et vis-la avec 1 000 € virtuels. À chaque étape, tu décides : garder, vendre ou racheter. À la fin, tu découvres quel investisseur tu es.</p></div></div></div>`;
 }
 function shareText(kind){
   if (kind === "sc" && S) return "J'ai fini « " + S.sc.title + " » avec " + eur(value(S.sc.steps.length - 1)) + " sur " + APP_NAME + ". Tu peux faire mieux ?";
@@ -3303,7 +3345,7 @@ function chestSVG(state){
 function questsSummary(){ const qs = quests(); return { done:qs.filter(x => x.done).length, total:qs.length }; }
 function viewRecompenses(){
   const l = lvl(), qs = quests(), all = qs.every(x => x.done), claimed = !!G.q.claimed;
-  const hero = `<div class="hero"><div class="say"><div class="mwrap">${mascot("happy", 84)}</div><div><b>Niveau ${l.n} · ${l.name}</b><p>${G.xp} XP · ${fmtTime(G.time)} de jeu · ${cnt("sc:")} / ${SCENARIOS.length} missions</p></div></div></div>`;
+  const hero = `<div class="hero"><div class="say"><div class="mwrap">${mascot("happy", 84, "", undefined, "champion")}</div><div><b>Niveau ${l.n} · ${l.name}</b><p>${G.xp} XP · ${fmtTime(G.time)} de jeu · ${cnt("sc:")} / ${SCENARIOS.length} missions</p></div></div></div>`;
   const quest = `<div class="card"><h2>Quêtes du jour</h2>
     ${qs.map(x => `<div class="q ${x.done ? "done" : ""}"><span class="qc">${x.done ? PNI.ok : PNI.r}</span><div class="qb"><b>${x.t}</b><div class="bar"><i style="width:${Math.round(x.v / x.need * 100)}%"></i></div></div><small>${x.fmt(x.v)}</small></div>`).join("")}
     <div class="chest">${chestSVG(claimed ? "open" : all ? "ready" : "locked")}<div><b>Coffre du jour</b><p class="small muted">${claimed ? "Ouvert aujourd'hui (+30 XP). Reviens demain pour de nouvelles quêtes !" : all ? "Tes 3 quêtes sont terminées !" : "Termine les 3 quêtes pour l'ouvrir."}</p>${all && !claimed ? `<button class="primary" data-chest="1">Ouvrir le coffre (+30 XP)</button>` : ""}</div></div></div>`;
@@ -3572,7 +3614,7 @@ function v5World(uid){
     const go = x.chest ? "Ouvrir" : g.nd ? "Continuer" : "Commencer";
     const lit = !g.lk && x.done && i < g.items.length - 1;
     return `<li class="wn ${st} ${x.chest ? "wchest" : ""} ${lock ? "lock" : ""} ${lit ? "lit" : ""}"><span class="wc" aria-hidden="true">${ico}</span>
-      <button class="wcard" ${act} aria-label="${escH(x.t)}"${cur ? ' aria-current="step"' : ""}><span class="wl"><small>${x.chest ? "Bonus" : "Ép. " + (i + 1)} · ${x.chest ? "Coffre" : x.sub}</small><b>${x.chest ? "Coffre du monde" : x.t}</b>${cur ? `<span class="wgo">▶ ${go}</span>` : x.done ? `<em class="ok">✓ Fait</em>` : x.xp ? `<em>+${x.xp} XP</em>` : ""}</span>${cur ? `<span class="wmasc" aria-hidden="true">${mascot("happy", 70)}</span>` : ""}</button></li>`;
+      <button class="wcard" ${act} aria-label="${escH(x.t)}"${cur ? ' aria-current="step"' : ""}><span class="wl"><small>${x.chest ? "Bonus" : "Ép. " + (i + 1)} · ${x.chest ? "Coffre" : x.sub}</small><b>${x.chest ? "Coffre du monde" : x.t}</b>${cur ? `<span class="wgo">▶ ${go}</span>` : x.done ? `<em class="ok">✓ Fait</em>` : x.xp ? `<em>+${x.xp} XP</em>` : ""}</span>${cur ? `<span class="wmasc" aria-hidden="true">${mascot("happy", 70, "", undefined, "student")}</span>` : ""}</button></li>`;
   }).join("");
   const sel = g.items.find(x => x.id === V.pn && x.chest && !x.ready && !x.done);
   const fin = g.nd >= g.nt;
@@ -3593,9 +3635,9 @@ function viewHub(){
   const ln = "M0 66L24 58L46 62L70 42L94 48L118 30L144 36L168 16L200 8";
   return `<div class="hubhead"><p class="v5k">Salle de jeux</p><h1>Joue, gagne des XP, bats le marché.</h1><p class="v5sub">Tout est virtuel : tu ne risques pas un centime.</p></div>
   <div class="hubg">
-    <button class="hubc hbig" data-tab="portefeuille" style="--a:#22946a;--b:#0e4a34"><span class="hart"><svg class="hspark" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${ln}V80H0Z"/><path class="ln" d="${ln}"/></svg><span class="hpill">10 000 € virtuels</span><span class="hk">${mascot("happy", 84)}</span></span>
+    <button class="hubc hbig" data-tab="portefeuille" style="--a:#22946a;--b:#0e4a34"><span class="hart"><svg class="hspark" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${ln}V80H0Z"/><path class="ln" d="${ln}"/></svg><span class="hpill">10 000 € virtuels</span><span class="hk">${mascot("happy", 84, "", undefined, "trader")}</span></span>
       <span class="hubt"><small>Simulateur</small><b>Gère ton portefeuille</b><span>Actions, ETF, et un rival IA à battre.</span><em>${P ? "Semaine " + P.w + "/" + SEASON : "Lancer une saison"}</em></span></button>
-    <button class="hubc" data-tab="arcade" style="--a:#3B2A7A;--b:#17123A"><span class="hart"><i class="hst s1">✦</i><i class="hst s2">✦</i><i class="hst s3">✦</i><span class="hk">${mascot("happy", 72)}</span></span>
+    <button class="hubc" data-tab="arcade" style="--a:#3B2A7A;--b:#17123A"><span class="hart"><i class="hst s1">✦</i><i class="hst s2">✦</i><i class="hst s3">✦</i><span class="hk">${mascot("happy", 72, "", undefined, "gamer")}</span></span>
       <span class="hubt"><small>Arcade</small><b>Kashy Run</b><span>Cours, épargne, évite les arnaques.</span><em>${G.arcBest ? "Record : " + G.arcBest + " €" : "Nouveau"}</em></span></button>
     <button class="hubc" data-tab="jouer" style="--a:#7A1E3A;--b:#3A0C1C"><span class="hart"><span class="hyrs"><i>1929</i><i>2000</i><i>2008</i><i>2020</i></span></span>
       <span class="hubt"><small>Missions</small><b>Les grandes crises</b><span>Revis les krachs et fais mieux que l'histoire.</span><em>${dsc}/${SCENARIOS.length} terminées</em></span></button>
@@ -3624,7 +3666,7 @@ function v5Home(){
   const hero = cur ? `<section class="v5hero"><div class="v5hc"><p class="v5k">Niveau ${PUNITS[cu.ui].lv + 1} · Monde ${cu.ui + 1} · ${heroPos}</p><h2>${cur.t}</h2><p class="v5hd">${epDesc(cur)}</p>
       <div class="v5meta">${heroTags}<span>⏱ ${V5_MIN[cur.ic] || 2} min</span>${cur.xp ? `<span>★ +${cur.xp} XP</span>` : ""}</div>
       <div class="v5hbar" role="img" aria-label="${cu.nd} sur ${cu.nt} terminés"><i style="width:${cu.nt ? Math.round(cu.nd / cu.nt * 100) : 0}%"></i></div><p class="v5hp">${cu.u.t} · ${cu.nd} sur ${cu.nt} terminés</p>
-      <button class="v5btn sun go" data-pgo="${cur.go}">${cur.chest ? "Ouvrir le coffre" : cu.nd ? "Continuer" : "Commencer"}</button>${heroNext ? `<p class="v5hn">Ensuite : ${heroNext}</p>` : ""}</div><div class="v5ha">${mascot("happy", 150)}</div></section>`
+      <button class="v5btn sun go" data-pgo="${cur.go}">${cur.chest ? "Ouvrir le coffre" : cu.nd ? "Continuer" : "Commencer"}</button>${heroNext ? `<p class="v5hn">Ensuite : ${heroNext}</p>` : ""}</div><div class="v5ha">${mascot("happy", 150, undefined, undefined, cur.ic === "m" ? "explorer" : cur.ic === "s" || cur.ic === "r" ? "trader" : cur.ic === "c" ? "champion" : "student")}</div></section>`
     : `<section class="v5hero"><div class="v5hc"><h2>Parcours terminé !</h2><p>Rejoue les missions, tente le simulateur ou défie tes potes.</p><button class="v5btn sun go" data-gotab="jouer">Jouer une mission</button></div><div class="v5ha">${mascot("celebrate", 150)}</div></section>`;
   const a = G.daily && G.daily.d === dstr(0) ? G.daily : null, qs = questsSummary(), qp = qs.total ? Math.round(qs.done / qs.total * 100) : 0;
   const dn = [activeToday() && n > 0, !!a, qs.done >= qs.total].filter(Boolean).length;
@@ -3646,7 +3688,7 @@ function v5Home(){
       <span class="v5wc">${isCur || done || g.lk ? `<em class="v5wst">${st}</em>` : ""}<b>${u.t}</b><small>${V5_SUB[u.id] || ""}</small><span class="v5wp"><i style="width:${Math.round(g.nd / Math.max(1, g.nt) * 100)}%"></i></span></span><span class="v5wcnt">${g.nd}/${g.nt}</span></button>`;
   }).join("") + "</div>" + (moreLv > 0 ? `<button class="v5more" data-alllv="1">${V.allLv ? "Masquer les niveaux suivants" : "Voir les niveaux suivants (" + moreLv + ")"}</button>` : "");
   const dsc = SCENARIOS.filter(s => G.done["sc:" + s.id]).length;
-  const play = `<button class="v5play" data-tab="jeux"><span class="v5pt"><small>Salle de jeux</small><b>Envie de jouer ?</b><span>Simulateur, Kashy Run, missions, ligue et chat.</span></span><span class="v5pi" aria-hidden="true">${mascot("happy", 64)}</span>${ntTotal() ? `<i class="nbd">${ntTotal()}</i>` : ""}</button>`;
+  const play = `<button class="v5play" data-tab="jeux"><span class="v5pt"><small>Salle de jeux</small><b>Envie de jouer ?</b><span>Simulateur, Kashy Run, missions, ligue et chat.</span></span><span class="v5pi" aria-hidden="true">${mascot("happy", 64, "", undefined, "gamer")}</span>${ntTotal() ? `<i class="nbd">${ntTotal()}</i>` : ""}</button>`;
   const L = lgSync(), lt = LG[L.tier], nt = ntTotal();
   const team = `<div class="v5sec"><h2>Ta team</h2><span>Grimpe avec tes potes.</span></div><div class="v5panel v5team"><span class="v5cup">${cupSVG(L.tier, 46)}</span><span class="v5tt"><small>Ligue</small><b>${lt.n}</b><small>${Math.round(L.cx || 0)} XP ce cycle · fin dans ${lgTimeLeft()}</small></span>
     <div class="v5tb"><button class="v5btn" data-gotab="ligue">Classement</button><button class="v5btn flat" data-gotab="amis">Chat${nt ? ` <i class="nbd inl">${nt}</i>` : ""}</button></div></div>`;
@@ -3761,7 +3803,7 @@ function lessonSheet(k){
   const top = `<div class="sh-top"><button class="sh-x" data-shclose="1" aria-label="Fermer">✕</button><div class="bar sh-bar"><i style="width:${prog}%"></i></div><span class="sh-xp">+${10 + (vd ? vd.xp : 0)} XP</span></div>`;
   let body, foot = "";
   if (ph === 2 && !vd){
-    body = `<small class="sh-tag">Vidéo · Leçon ${LORD[k] || k + 1}</small><h1>${l.t}</h1><div class="shph"><span aria-hidden="true">${mascot("happy", 96)}</span><b>Vidéo bientôt disponible</b><p>Kashy prépare l'explication en images. En attendant, lis la leçon, puis réponds à la question.</p></div><button class="shl" data-shtxt="1">Lire la leçon</button>`;
+    body = `<small class="sh-tag">Vidéo · Leçon ${LORD[k] || k + 1}</small><h1>${l.t}</h1><div class="shph"><span aria-hidden="true">${mascot("happy", 96, "", undefined, "student")}</span><b>Vidéo bientôt disponible</b><p>Kashy prépare l'explication en images. En attendant, lis la leçon, puis réponds à la question.</p></div><button class="shl" data-shtxt="1">Lire la leçon</button>`;
     foot = `<div class="sh-foot"><button class="primary" data-shnext="1">Passer à la question</button></div>`;
   } else if (ph === 2 && vd){
     const seen = !!G.done["vid:" + vd.id];
