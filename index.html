@@ -3527,20 +3527,15 @@ function v5World(uid){
   const M = pathModel(), g = M.U.find(x => x.u.id === uid);
   if (!g){ V.pworld = null; return v5Home(); }
   const u = g.u, A = V5_ART[u.id] || [0, "#eee"], pc = Math.round(g.nd / Math.max(1, g.nt) * 100), prev = M.U[g.ui - 1], next = M.U[g.ui + 1];
-  const OFF = [0, 64, 86, 64, 0, -64, -86, -64], W = 340, H = 154, ci = g.lk ? -1 : g.items.findIndex(x => x.id === M.cur);
-  let y = 46; const pts = g.items.map((x, i) => { if (i) y += H + (i - 1 === ci ? 44 : 0) + (i === ci ? 22 : 0); return [W / 2 + OFF[i % 8], y]; });
-  const ht = y + (ci === g.items.length - 1 ? 168 : 128);
-  let base = "", lit = "";
-  for (let i = 1; i < pts.length; i++){ const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], m = (y2 - y1) / 2, sg = `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`; base += sg; if (g.items[i - 1].done && !g.lk) lit += sg; }
-  let masc = "";
+  const ci = g.lk ? -1 : g.items.findIndex(x => x.id === M.cur);
   const nodes = g.items.map((x, i) => {
-    const [px, py] = pts[i], cur = i === ci, lock = g.lk || (x.chest && !x.ready && !x.done), st = x.done ? "done" : cur ? "cur" : "fut";
+    const cur = i === ci, lock = g.lk || (x.chest && !x.ready && !x.done), st = x.done ? "done" : cur ? "cur" : "fut";
     const act = g.lk ? `data-lvlock="${u.lv}"` : lock ? `data-pn="${x.id}"` : `data-pgo="${x.go}"`;
     const ico = lock ? WLOCK : x.done && !x.chest ? PNI.ok : PNI[x.ic];
     const go = x.chest ? "Ouvrir" : g.nd ? "Continuer" : "Commencer";
-    if (cur){ const mx = px + (OFF[i % 8] >= 0 ? -124 : 124); masc = `<span class="wmasc" style="left:${mx}px;top:${py - 52}px" aria-hidden="true">${mascot("happy", 80)}<i>À toi !</i></span>`; }
-    return `<button class="wn ${st} ${x.chest ? "chest" : ""} ${lock ? "lock" : ""}" style="left:${px}px;top:${py - 38}px" ${act} aria-label="${escH(x.t)}"${cur ? ' aria-current="step"' : ""}><span class="wc">${ico}</span>
-      <span class="wl"><small>${x.chest ? "Bonus" : "Ép. " + (i + 1)} · ${x.chest ? "Coffre" : x.sub}</small><b>${x.chest ? "Coffre du monde" : x.t}</b>${cur ? `<span class="wgo">▶ ${go}</span>` : x.done ? `<em class="ok">✓ Fait</em>` : x.xp ? `<em>+${x.xp} XP</em>` : ""}</span></button>`;
+    const lit = !g.lk && x.done && i < g.items.length - 1;
+    return `<li class="wn ${st} ${x.chest ? "wchest" : ""} ${lock ? "lock" : ""} ${lit ? "lit" : ""}"><span class="wc" aria-hidden="true">${ico}</span>
+      <button class="wcard" ${act} aria-label="${escH(x.t)}"${cur ? ' aria-current="step"' : ""}><span class="wl"><small>${x.chest ? "Bonus" : "Ép. " + (i + 1)} · ${x.chest ? "Coffre" : x.sub}</small><b>${x.chest ? "Coffre du monde" : x.t}</b>${cur ? `<span class="wgo">▶ ${go}</span>` : x.done ? `<em class="ok">✓ Fait</em>` : x.xp ? `<em>+${x.xp} XP</em>` : ""}</span>${cur ? `<span class="wmasc" aria-hidden="true">${mascot("happy", 70)}</span>` : ""}</button></li>`;
   }).join("");
   const sel = g.items.find(x => x.id === V.pn && x.chest && !x.ready && !x.done);
   const fin = g.nd >= g.nt;
@@ -3550,7 +3545,7 @@ function v5World(uid){
       <div class="wbar" role="img" aria-label="${g.nd} sur ${g.nt} terminés"><i style="width:${pc}%"></i></div><span class="wbs"><b>${g.nd}/${g.nt}</b> épisodes${fin ? " · Monde exploré !" : ""}</span></div>
       <div class="wart">${v5Scene(A[0])}</div></section>
     ${g.lk ? `<p class="wlock">🔒 Termine le niveau ${u.lv} pour ouvrir ce monde.</p>` : ""}
-    <div class="wpath" style="height:${ht}px"><svg class="wsvg" viewBox="0 0 ${W} ${ht}" width="${W}" height="${ht}" aria-hidden="true"><path class="wb" d="${base}"/><path class="wli" d="${lit}"/></svg>${nodes}${masc}</div>
+    <ol class="wpath">${nodes}</ol>
     ${sel ? `<p class="wnote">🔒 Finis les épisodes pour ouvrir le coffre.</p>` : ""}
     <div class="wnav">${prev ? `<button data-pworld="${prev.u.id}"><small>‹ Monde ${prev.ui + 1}</small><b>${prev.u.t}</b></button>` : "<span></span>"}${next ? `<button class="nx ${next.lk ? "lk" : ""}" data-pworld="${next.u.id}"><small>Monde ${next.ui + 1} ›</small><b>${next.lk ? "🔒 " : ""}${next.u.t}</b></button>` : ""}</div>
     <button class="wlist" data-pfull="1">Voir tous les mondes en liste</button></div>`;
@@ -4957,52 +4952,49 @@ html[data-theme="v5d"] .v5hero{background:#5b3bc4}
 .wart{position:relative;flex:none;width:34%;max-width:170px}
 .wart svg{width:100%;height:auto;display:block}
 .wlock,.wnote{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:.88rem;font-weight:700;text-align:center}
-.wpath{position:relative;width:340px;margin:10px auto 0}
-.wsvg{position:absolute;inset:0;overflow:visible;pointer-events:none}
-.wsvg path{fill:none;stroke-linecap:round}
-.wsvg .wb{stroke:#cfc6e3;stroke-width:9;stroke-dasharray:1 17}
-.wsvg .wli{stroke:var(--c);stroke-width:8;opacity:.85}
-.wn{position:absolute;width:156px!important;transform:translateX(-50%);display:flex!important;flex-direction:column;align-items:center;gap:8px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;min-height:0!important}
-.wc{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#e6e2f0,#d3cee3);color:#8c86a6;box-shadow:0 7px 0 #b7b0cc,0 14px 18px -12px #221b4366;transition:transform .12s}
-.wc::before{content:"";position:absolute;left:16px;right:16px;top:7px;height:20px;border-radius:50%;background:linear-gradient(180deg,#ffffff80,#fff0)}
-.wc svg{position:relative;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.wn:active .wc{transform:translateY(5px);box-shadow:0 2px 0 #b7b0cc}
-.wn.done .wc{background:linear-gradient(180deg,#ffd75e,#f5ab0f);color:#5b3b00;box-shadow:0 7px 0 #b97a00,0 14px 18px -12px #221b4366}
+.wpath{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.wn{position:relative;display:flex;align-items:center;gap:14px}
+.wn:not(:last-child)::after{content:"";position:absolute;left:29px;top:50%;height:calc(100% + 12px);width:6px;border-radius:3px;background:var(--line);z-index:0}
+.wn.lit::after{background:linear-gradient(180deg,#f5ab0f,var(--c))}
+.wc{position:relative;z-index:1;flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#e6e2f0,#d3cee3);color:#8c86a6;box-shadow:0 5px 0 #b7b0cc}
+.wc::before{content:"";position:absolute;left:14px;right:14px;top:6px;height:16px;border-radius:50%;background:linear-gradient(180deg,#ffffff80,#fff0)}
+.wc svg{position:relative;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wn.done .wc{background:linear-gradient(180deg,#ffd75e,#f5ab0f);color:#5b3b00;box-shadow:0 5px 0 #b97a00}
 .wn.done .wc svg{stroke-width:3.4}
-.wn.cur .wc{width:88px;height:88px;background:linear-gradient(180deg,var(--c),var(--c2));color:#fff;box-shadow:0 8px 0 #221b43,0 16px 22px -10px var(--c)}
-.wn.cur .wc::after{content:"";position:absolute;inset:-11px;border-radius:50%;border:4px solid var(--c);opacity:.45;animation:wpulse 1.8s ease-out infinite}
-@keyframes wpulse{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.18);opacity:0}}
-.wn.cur{transform:translate(-50%,-6px)}
-.wn.chest .wc{background:linear-gradient(180deg,#ffe7a3,#ffc233);color:#7a4b00;box-shadow:0 7px 0 #c48a00,0 14px 18px -12px #221b4366}
-.wn.chest.lock .wc{background:linear-gradient(180deg,#e6e2f0,#d3cee3);color:#8c86a6;box-shadow:0 7px 0 #b7b0cc}
-.wl{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:156px;padding:4px 8px 5px;border-radius:12px;background:var(--bg)}
-.wl small{font-size:.68rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
-.wl b{color:var(--ink);font-size:.84rem;line-height:1.18;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wl em{background:none;padding:0;font-style:normal;font-size:.72rem;font-weight:800;color:var(--pri)}.wl em.ok{color:var(--up)}
+.wn.cur .wc{background:linear-gradient(180deg,var(--c),var(--c2));color:#fff;box-shadow:0 5px 0 #221b43}
+.wn.cur .wc::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--c);opacity:.45;animation:wpulse 1.8s ease-out infinite}
+@keyframes wpulse{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.15);opacity:0}}
+.wn.wchest .wc{background:linear-gradient(180deg,#ffe7a3,#ffc233);color:#7a4b00;box-shadow:0 5px 0 #c48a00}
+.wn.wchest.lock .wc{background:linear-gradient(180deg,#e6e2f0,#d3cee3);color:#8c86a6;box-shadow:0 5px 0 #b7b0cc}
+.wcard{flex:1;min-width:0;position:relative;overflow:hidden;display:flex!important;align-items:center;gap:8px;text-align:left;padding:12px 14px!important;border-radius:18px!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;min-height:76px}
+.wn.cur .wcard{border:2px solid var(--deep,#221b43)!important;box-shadow:0 4px 0 var(--c)!important;padding:14px 14px 14px 16px!important}
+.wcard:active{transform:translateY(2px)}
+.wl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.wl small{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.wl b{color:var(--ink);font-size:.95rem;line-height:1.2;letter-spacing:-.01em}
+.wl em{background:none;padding:0;font-style:normal;font-size:.76rem;font-weight:800;color:var(--pri)}.wl em.ok{color:var(--up)}
 .wn.fut .wl b{color:var(--muted)}
-.wgo{margin-top:6px;padding:8px 16px;border-radius:12px;background:#ffdf70;color:#221b43;border:2px solid #221b43;box-shadow:0 3px 0 #221b43;font-weight:850;font-size:.9rem;white-space:nowrap}
-.wmasc{position:absolute;width:80px;transform:translateX(-50%);pointer-events:none;animation:wbob 2.6s ease-in-out infinite}
-.wmasc svg{width:80px;height:auto;display:block;filter:drop-shadow(0 6px 0 #221b4322)}
-.wmasc i{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--deep,#221b43);color:#ffdf70;font-style:normal;font-weight:850;font-size:.72rem;padding:3px 9px;border-radius:99px;white-space:nowrap}
-@keyframes wbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.wgo{margin-top:8px;padding:8px 16px;border-radius:12px;background:#ffdf70;color:#221b43;border:2px solid #221b43;box-shadow:0 3px 0 #221b43;font-weight:850;font-size:.9rem;white-space:nowrap}
+.wmasc{flex:none;width:70px;margin:-6px -4px -14px 0;align-self:flex-end;animation:wbob 2.6s ease-in-out infinite}
+.wmasc svg{width:70px;height:auto;display:block}
+@keyframes wbob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 .wnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
 .wnav button{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px!important;border-radius:16px!important;background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--deep,#221b43)!important;box-shadow:0 4px 0 var(--wsh,#d9d1e8)!important;min-height:64px}
 .wnav button.nx{align-items:flex-end;text-align:right}
 .wnav button.lk{opacity:.7}
 .wnav small{font-size:.72rem;font-weight:800;color:var(--pri)}.wnav b{font-size:.9rem;line-height:1.15}
 .wlist{display:flex!important;margin:14px auto 0;color:var(--pri)!important}
-@media (max-width:371px){.wpath{zoom:.92}}
 @media (min-width:900px){
-  .wpage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:start}
+  .wpage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:36px;align-items:start}
   .wback{grid-column:1/-1;justify-self:start}
   .wban{grid-column:1;grid-row:2/span 5;position:sticky;top:96px;flex-direction:column;align-items:flex-start;padding:26px}
   .wart{width:60%;max-width:260px;align-self:center;margin-top:10px}
   .wpath,.wlock,.wnote,.wnav,.wlist{grid-column:2}
-  .wnav{width:100%;max-width:420px;justify-self:center}.wlist{justify-self:center}
+  .wlist{justify-self:center}
 }
-html[data-theme="v5d"] .wc{background:linear-gradient(180deg,#3a3260,#2b2450);color:#8f86b8;box-shadow:0 7px 0 #15102c}
-html[data-theme="v5d"] .wn.chest.lock .wc{background:linear-gradient(180deg,#3a3260,#2b2450);color:#8f86b8;box-shadow:0 7px 0 #15102c}
-html[data-theme="v5d"] .wsvg .wb{stroke:#3a3260}
+html[data-theme="v5d"] .wc{background:linear-gradient(180deg,#3a3260,#2b2450);color:#8f86b8;box-shadow:0 5px 0 #15102c}
+html[data-theme="v5d"] .wn.wchest.lock .wc{background:linear-gradient(180deg,#3a3260,#2b2450);color:#8f86b8;box-shadow:0 7px 0 #15102c}
+html[data-theme="v5d"] .wn:not(:last-child)::after{background:#3a3260}html[data-theme="v5d"] .wn.lit::after{background:linear-gradient(180deg,#f5ab0f,var(--c))}
 @media (prefers-reduced-motion:reduce){.wn.cur .wc::after,.wmasc{animation:none}}
 /* ===== Salle de jeux ===== */
 .hubhead{margin:16px 0 14px}.hubhead h1{font-size:clamp(1.6rem,6.5vw,2.1rem);line-height:1.06;margin:0;letter-spacing:-.04em}
