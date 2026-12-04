@@ -2597,50 +2597,79 @@ const ACC_BACK = {
   cape:`<path d="M22 62 Q-2 100 8 118 L112 118 Q122 100 98 62 Z" fill="#ff3b6b" stroke="#1b1f5e" stroke-width="3.4" stroke-linejoin="round"/><path d="M14 112 Q60 122 106 112" stroke="#ffc233" stroke-width="4" fill="none" stroke-linecap="round"/>`
 };
 function mascot(mood, px, acc, skin){
-  const A = acc === undefined ? (G.acc || "") : acc, K = skinById(skin === undefined ? G.skin : skin), gid = "mg" + (++MGN);
-  const m = mood || "happy", N = "#1b1f5e", V = K.hp, V2 = K.hp2;
-  let eyes, mouth, brows = "", extra = "", armL = [14, 74], armR = [106, 74];
-  const eye = (cx, cy, rx, ry, px_, py_) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/><circle cx="${cx + px_}" cy="${cy + py_}" r="${rx * .5}" fill="${N}"/><circle cx="${cx + px_ + 1.6}" cy="${cy + py_ - 1.8}" r="1.7" fill="#fff"/>`;
-  const grin = `<path d="M40 72 Q60 98 80 72 Z" fill="${N}"/><path d="M45 73 Q60 80 75 73 L73 77 Q60 83 47 77 Z" fill="#fff"/><ellipse cx="60" cy="87" rx="8" ry="4.6" fill="#ff6f91"/>`;
+  const A = acc === undefined ? (G.acc || "") : acc, K = skinById(skin === undefined ? G.skin : skin);
+  return kashyDraw(mood, px, A, K, "#1b1f5e");
+}
+function kashyDraw(mood, px, A, K, N){
+  N = N || "#1b1f5e";
+  const id = "kq" + (++MGN), m = mood || "happy", V = K.hp, V2 = K.hp2;
+  const g = s => `${id}${s}`;
+  const defs = `<defs>
+    <radialGradient id="${g("f")}" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="${K.c[0]}"/><stop offset=".5" stop-color="${K.c[1]}"/><stop offset="1" stop-color="${K.c[2]}"/></radialGradient>
+    <linearGradient id="${g("r")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.c[1]}"/><stop offset="1" stop-color="${K.sh}"/></linearGradient>
+    <linearGradient id="${g("b")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="${K.sh}" stop-opacity="0"/><stop offset="1" stop-color="${K.sh}" stop-opacity=".75"/></linearGradient>
+    <radialGradient id="${g("s")}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${g("e")}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3e6f3"/></radialGradient>
+    <radialGradient id="${g("i")}" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="${V2}"/><stop offset="1" stop-color="${V}"/></radialGradient>
+    <linearGradient id="${g("h")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V2}"/><stop offset="1" stop-color="${V}"/></linearGradient>
+    <radialGradient id="${g("c")}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${g("m")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1030"/><stop offset="1" stop-color="#7a1f3d"/></linearGradient>
+  </defs>`;
+  // yeux
+  const eye = (cx, cy, rx, ry, dx, dy, lid) => `<g><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g("e")})" stroke="${N}" stroke-width="1.6"/>
+    <circle cx="${cx + dx}" cy="${cy + dy}" r="${rx * .62}" fill="url(#${g("i")})"/><circle cx="${cx + dx}" cy="${cy + dy}" r="${rx * .34}" fill="${N}"/>
+    <circle cx="${cx + dx + rx * .24}" cy="${cy + dy - rx * .26}" r="${rx * .2}" fill="#fff"/><circle cx="${cx + dx - rx * .22}" cy="${cy + dy + rx * .24}" r="${rx * .09}" fill="#fff" opacity=".85"/>
+    ${lid ? `<path d="M${cx - rx - .5} ${cy - ry * .25} Q${cx} ${cy - ry * 1.15} ${cx + rx + .5} ${cy - ry * .25} L${cx + rx + .5} ${cy - ry - 2} L${cx - rx - .5} ${cy - ry - 2} Z" fill="${K.c[1]}" stroke="${N}" stroke-width="1.6"/>` : ""}</g>`;
+  const brow = (x1, y1, x2, y2, bend) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - bend; return `<path d="M${x1} ${y1} Q${mx} ${my - 2.4} ${x2} ${y2} Q${mx} ${my + 1.6} ${x1} ${y1} Z" fill="${N}" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/>`; };
+  const smile = `<path d="M41 73 Q60 99 79 73 Q60 79 41 73 Z" fill="url(#${g("m")})" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M44.5 74.6 Q60 80 75.5 74.6 L74.6 78 Q60 83 45.4 78 Z" fill="#fff"/><path d="M52 88.5 Q60 83 68 88.5 Q60 93.5 52 88.5 Z" fill="#ff6f91"/>`;
+  let eyes, brows, mouth, extra = "", armL = [11, 82], armR = [109, 82];
   if (m === "think"){
-    eyes = eye(45, 57, 9, 11, 3, -3) + eye(76, 55, 7, 8.5, 2.5, -3);
-    brows = `<path d="M36 41 Q45 39 54 42" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M66 41 Q77 33 88 43" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
-    mouth = `<path d="M48 79 Q55 72 62 78 Q69 84 76 75" stroke="${N}" stroke-width="3.8" fill="none" stroke-linecap="round"/>`;
-    extra = `<g><circle cx="98" cy="22" r="13" fill="#fff" stroke="${V}" stroke-width="3"/><text x="98" y="29" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="${V}">?</text><circle cx="88" cy="38" r="3" fill="#fff" stroke="${V}" stroke-width="2"/></g>`;
-    armR = [100, 48];
+    eyes = eye(45, 57, 9.5, 11, 2.6, -3.2) + eye(76, 56, 8, 9.5, 2.2, -3);
+    brows = brow(36, 43, 53, 43, 0) + brow(67, 41, 87, 40, 6);
+    mouth = `<path d="M47 80 Q54 73.5 61 79 Q68 84.5 75 76" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+    extra = `<g><circle cx="99" cy="20" r="13" fill="#fff" stroke="${N}" stroke-width="2.4"/><text x="99" y="27" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="18" text-anchor="middle" fill="${V}">?</text><circle cx="88" cy="37" r="3.2" fill="#fff" stroke="${N}" stroke-width="2"/></g>`;
+    armR = [99, 50];
   } else if (m === "worried"){
-    eyes = eye(45, 57, 10, 12, 0, 1) + eye(75, 57, 10, 12, 0, 1);
-    brows = `<path d="M33 47 L54 40" stroke="${N}" stroke-width="3.6" stroke-linecap="round"/><path d="M87 47 L66 40" stroke="${N}" stroke-width="3.6" stroke-linecap="round"/>`;
-    mouth = `<path d="M46 82 Q51 74 56 80 Q61 86 66 80 Q71 74 76 82" stroke="${N}" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    extra = `<path d="M98 34 Q105 46 98 52 Q91 46 98 34 Z" fill="#7cc7ff"/><path d="M22 36 Q27 44 22 48 Q17 44 22 36 Z" fill="#7cc7ff"/>`;
+    eyes = eye(45, 58, 10, 12, 0, 1.5) + eye(75, 58, 10, 12, 0, 1.5);
+    brows = brow(34, 46, 53, 40, -2) + brow(86, 46, 67, 40, -2);
+    mouth = `<path d="M47 83 Q51.5 76 56 81 Q60.5 86 65 81 Q69.5 76 74 83" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    extra = `<path d="M99 33 Q106 45 99 51 Q92 45 99 33 Z" fill="#7cc7ff" stroke="${N}" stroke-width="1.6"/><path d="M20 36 Q25 44 20 48 Q15 44 20 36 Z" fill="#7cc7ff" stroke="${N}" stroke-width="1.6"/>`;
   } else if (m === "celebrate"){
-    eyes = `<g><rect x="30" y="47" width="27" height="18" rx="8" fill="${N}"/><rect x="63" y="47" width="27" height="18" rx="8" fill="${N}"/><rect x="55" y="53" width="10" height="4" rx="2" fill="${N}"/><path d="M35 52 L43 52" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M68 52 L76 52" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g>`;
-    mouth = grin;
-    extra = `<g fill="#ff5c7a"><rect x="6" y="14" width="6" height="11" rx="2" transform="rotate(25 9 19)"/><rect x="108" y="8" width="6" height="11" rx="2" transform="rotate(-20 111 13)"/></g><g fill="#3b82f6"><circle cx="24" cy="8" r="3.5"/><circle cx="104" cy="30" r="3.5"/></g><path d="M60 -2 l2.6 6 6.4.6 -4.8 4.2 1.5 6.3 -5.7 -3.4 -5.7 3.4 1.5 -6.3 -4.8 -4.2 6.4 -.6z" fill="#fff" stroke="${V}" stroke-width="1.6" stroke-linejoin="round" transform="translate(0 -2)"/>`;
-    armL = [12, 40]; armR = [108, 40];
+    eyes = `<path d="M35 59 Q45 47 55 59" stroke="${N}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M65 59 Q75 47 85 59" stroke="${N}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    brows = brow(35, 44, 54, 42, 4) + brow(66, 42, 85, 44, 4);
+    mouth = `<path d="M40 71 Q60 103 80 71 Q60 78 40 71 Z" fill="url(#${g("m")})" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/><path d="M43.5 72.6 Q60 79 76.5 72.6 L75.6 76.5 Q60 82.5 44.4 76.5 Z" fill="#fff"/><path d="M50 90 Q60 82.5 70 90 Q60 97 50 90 Z" fill="#ff6f91"/>`;
+    extra = `<g stroke="${N}" stroke-width="1.6"><rect x="6" y="14" width="6" height="11" rx="2" fill="#ff5c7a" transform="rotate(25 9 19)"/><rect x="108" y="8" width="6" height="11" rx="2" fill="#4cc3ff" transform="rotate(-20 111 13)"/><circle cx="24" cy="8" r="3.4" fill="#ffd23d"/><circle cx="105" cy="31" r="3.4" fill="#2fd47a"/></g>`;
+    armL = [12, 42]; armR = [108, 42];
   } else {
-    eyes = eye(45, 56, 10, 12, 1.5, 1.5) + eye(76, 57, 8, 10, 1.2, 1.2);
-    mouth = grin;
-    brows = `<path d="M37 42 Q45 38 53 41" stroke="${N}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M70 41 Q77 37 84 40" stroke="${N}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+    eyes = eye(45, 57, 10, 12, 1.6, 1.4) + eye(76, 57, 9, 11, 1.4, 1.2);
+    brows = brow(36, 43, 53, 41, 3) + brow(68, 40, 85, 41, 4.5);
+    mouth = smile;
   }
-  const arm = a => `<circle cx="${a[0]}" cy="${a[1]}" r="8.5" fill="${K.arm}"/><circle cx="${a[0] - 2}" cy="${a[1] - 2}" r="3" fill="${K.armL}" opacity=".8"/>`;
-  return `<svg class="mascot" style="width:${px || 96}px" viewBox="0 0 120 120" role="img" aria-label="Kashy, la mascotte">
-  <defs><radialGradient id="${gid}" cx="32%" cy="25%" r="90%"><stop offset="0" stop-color="${K.c[0]}"/><stop offset=".55" stop-color="${K.c[1]}"/><stop offset="1" stop-color="${K.c[2]}"/></radialGradient></defs>
-  <ellipse cx="60" cy="114" rx="32" ry="4.5" fill="${N}" opacity=".14"/>
-  ${ACC_BACK[A] || ""}
-  <g><ellipse cx="44" cy="106" rx="13" ry="7.5" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M33 107 Q44 112 55 107" stroke="${V}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="76" cy="106" rx="13" ry="7.5" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M65 107 Q76 112 87 107" stroke="${V}" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  const arm = a => `<g><circle cx="${a[0]}" cy="${a[1]}" r="8.6" fill="url(#${g("r")})" stroke="${N}" stroke-width="2.2"/><circle cx="${a[0] - 2.4}" cy="${a[1] - 2.6}" r="2.8" fill="#fff" opacity=".55"/></g>`;
+  const shoe = x => `<g><path d="M${x - 14} 111 Q${x - 14} 101 ${x} 101 Q${x + 13} 101 ${x + 14} 108 L${x + 14} 112 Q${x} 115 ${x - 14} 112 Z" fill="#fff" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M${x - 14} 110.5 Q${x} 113.5 ${x + 14} 110.5" stroke="${V}" stroke-width="3" fill="none"/><path d="M${x - 6} 104.5 L${x + 4} 104" stroke="${V2}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  // pièce : tranche, face, bordure en relief, éclat
+  const coin = `<ellipse cx="62.5" cy="66.5" rx="45" ry="45" fill="url(#${g("r")})" stroke="${N}" stroke-width="2.6"/>
+    <g>${Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2; if (Math.cos(a - .8) < .15) return ""; const x1 = 62.5 + 44 * Math.cos(a), y1 = 66.5 + 44 * Math.sin(a), x2 = 62.5 + 39.5 * Math.cos(a), y2 = 66.5 + 39.5 * Math.sin(a); return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${N}" stroke-opacity=".28" stroke-width="1.4"/>`; }).join("")}</g>
+    <circle cx="60" cy="63" r="44" fill="url(#${g("f")})" stroke="${N}" stroke-width="2.6"/>
+    <circle cx="60" cy="63" r="38.5" fill="none" stroke="url(#${g("b")})" stroke-width="3.2"/>
+    <circle cx="60" cy="63" r="36.6" fill="none" stroke="${K.sh}" stroke-opacity=".22" stroke-width="1"/>
+    <ellipse cx="42" cy="34" rx="15" ry="8" transform="rotate(-32 42 34)" fill="url(#${g("s")})" opacity=".85"/>`;
+  const shine = `<path d="M98 30 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#fff"/>`;
+  const phones = `<path d="M18 60 A42 42 0 0 1 102 60" stroke="${N}" stroke-width="10.5" fill="none" stroke-linecap="round"/><path d="M18 60 A42 42 0 0 1 102 60" stroke="url(#${g("h")})" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M27 38 A38 38 0 0 1 50 22.5" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g><rect x="8" y="49" width="16" height="30" rx="8" fill="url(#${g("h")})" stroke="${N}" stroke-width="2.4"/><rect x="12" y="54" width="5" height="19" rx="2.5" fill="#fff" opacity=".35"/>
+    <rect x="96" y="49" width="16" height="30" rx="8" fill="url(#${g("h")})" stroke="${N}" stroke-width="2.4"/><rect x="99.5" y="54" width="5" height="19" rx="2.5" fill="#fff" opacity=".35"/><circle cx="108" cy="73" r="1.6" fill="#7dffb3"/></g>`;
+  const cheeks = `<ellipse cx="32.5" cy="73" rx="7.5" ry="5" fill="url(#${g("c")})"/><ellipse cx="87.5" cy="73" rx="7.5" ry="5" fill="url(#${g("c")})"/>`;
+  return `<svg class="mascot" style="width:${px || 96}px" viewBox="0 0 120 120" role="img" aria-label="Kashy, la mascotte">${defs}
+  <ellipse cx="61" cy="116" rx="34" ry="3.8" fill="${N}" opacity=".16"/>
+  ${(typeof ACC_BACK !== "undefined" && ACC_BACK[A]) || ""}
   ${arm(armL)}${arm(armR)}
-  <circle cx="60" cy="63" r="45" fill="url(#${gid})"/>
-  <path d="M98 78 A45 45 0 0 1 40 106" stroke="${K.sh}" stroke-opacity=".35" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <path d="M24 46 A40 40 0 0 1 46 26" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M19 60 A41 41 0 0 1 101 60" stroke="${V}" stroke-width="7.5" fill="none" stroke-linecap="round"/>
-  <rect x="10" y="50" width="14" height="27" rx="7" fill="${V}"/><rect x="96" y="50" width="14" height="27" rx="7" fill="${V}"/>
-  <rect x="13" y="55" width="5" height="17" rx="2.5" fill="${V2}"/><rect x="102" y="55" width="5" height="17" rx="2.5" fill="${V2}"/>
-  ${eyes}${brows}
-  <circle cx="33" cy="73" r="5.5" fill="#ff7f66" opacity=".5"/><circle cx="87" cy="73" r="5.5" fill="#ff7f66" opacity=".5"/>
-  ${mouth}${extra}${ACCS[A] || ""}
+  ${coin}${shoe(44)}${shoe(76)}${phones}${shine}
+  ${cheeks}${eyes}${brows}${mouth}${extra}${(typeof ACCS !== "undefined" && ACCS[A]) || ""}
   </svg>`;
 }
+
 function say(mood, html, px){
   return `<div class="say"><div class="mwrap">${mascot(mood, px)}</div><div class="bubble">${html}</div></div>`;
 }
