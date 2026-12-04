@@ -30,7 +30,7 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Les niveaux au-dessus de la classe choisie sont verrouillés. Le Mode démo (Moi, puis Réglages) ouvre tout.
 - La liste complète des épisodes (`.series`) ne s'affiche que si `V.pfull` est vrai.
 - Le chat filtre les liens et les numéros côté navigateur seulement. Un vrai filtrage demanderait une règle côté Supabase.
-- Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif. Leurs vidéos (leçons 31 à 55) existent en français seulement.
+- Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif, vidéos comprises.
 
 ## Tester en local
 
@@ -91,10 +91,12 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 ## État des vidéos (3 décembre 2026)
 
 - Français : 38 vidéos, une par leçon avec vidéo (13 premières + leçons 31 à 55).
-- Anglais et espagnol : les 13 premières (`<id>_en.mp4`, `<id>_es.mp4`).
-- Textes à l'écran traduits : `lang/screen.py` (dictionnaire français → anglais, espagnol). `python3 lang/make.py` fabrique les `specs/<id>_<lang>.js` à partir du scénario français (repères `%fraction` au lieu de `@mot`). `besoins_en.js` est fait à la main et n'est pas régénéré.
-- Coupes forcées des voix traduites : `cuts/arnaques_en.json`.
-- Reste à faire : textes de voix EN et ES des 25 nouvelles (leçons 31 à 55), puis leurs rendus. Environ 1 min 40 de rendu par vidéo et par langue.
+- Anglais et espagnol : les 38 (`<id>_en.mp4`, `<id>_es.mp4`). Toutes les leçons avec vidéo existent dans les 3 langues.
+- Textes à l'écran traduits : `lang/screen.py` (13 premières) et `lang/screen25.py` (25 nouvelles, fabriqué par `lang/build25.py` à partir de `lang/t25_*.py`). `python3 lang/make.py [13|25]` fabrique les `specs/<id>_<lang>.js` à partir du scénario français (repères `%fraction` au lieu de `@mot`). `besoins_en.js` est fait à la main et n'est pas régénéré.
+- Dans `engine/kit.js`, la pastille du quiz et le « ou » de `K.ask` suivent la langue de la vidéo (suffixe `_en` ou `_es` de l'id).
+- Textes de voix : `textes_en_25_videos.txt` et `textes_es_25_videos.txt` dans le dossier `voix`.
+- Coupes forcées des voix traduites : `cuts/` (arnaques_en, benefice_en, etudes_en, microentreprise_en, tva_en, abonnements_es). Pour vérifier une coupe : compter les phrases de la scène contre les pauses (`ffmpeg -af silencedetect=n=-35dB:d=0.12`).
+- Relecture par des natifs anglais et espagnols : pas encore faite.
 
 ## Arcade (mini-jeux)
 
