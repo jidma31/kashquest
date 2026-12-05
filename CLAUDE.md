@@ -117,6 +117,7 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 - Défi du jour (`DPOOL`, tiré selon la date, clé `kashyrun_daily`) : +30 XP et +50 € de cagnotte, une fois par jour.
 - Fin de partie : explication des arnaques touchées (`EX`, par monde) et de la plus grosse envie achetée.
 - Test : `arcade/kashy-run.html#debug` expose `window.KR.G` (l'état de la partie).
+- Kashy dans le jeu : images `arcade/k/<skin>_<humeur>.png` (6 skins du jeu × happy, celebrate, worried), tenue gamer, dessinées depuis l'app avec `kashyDraw(humeur, 180, '', K, '#1b1f5e', 'gamer')` sur une page sans feuille de style. `drawKashy` les affiche (`KIMG`), avec l'ancien dessin en secours si une image manque.
 - Langues : le jeu lit `?lang=` (passé par l'app) ou `G.lang` dans `kq_v1`. Ses textes sont dans le dictionnaire `D` (français → anglais, espagnol) et `WL` (mondes). Onglet « Arcade » dans Jouer (`viewArcade`) et carte sur l'accueil (`.v5arc`).
 - Clés I18N de l'app : les chiffres y sont remplacés par `§1` (exemple : « §1 mondes · bonus · skins »). Prototypes non retenus (Boule de neige, Tri du budget) : dossier iCloud `Finance-Ado/Documents/jeux`.
 

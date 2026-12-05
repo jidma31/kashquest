@@ -202,6 +202,7 @@ best=+LS.get('kashyrun_best')||0;muted=LS.get('kashyrun_mute')==='1';bank=+LS.ge
 try{owned=JSON.parse(LS.get('kashyrun_owned'))||['classic']}catch(e){owned=['classic']}skin=LS.get('kashyrun_skin')||'classic';
 const SKINS=[{id:'classic',n:'Classique',p:0,body:'#ffc233',ph:'#7046d4',tr:'255,194,51'},{id:'neon',n:'Néon',p:150,body:'#3df5ff',ph:'#ff3bd4',tr:'61,245,255'},{id:'lave',n:'Lave',p:300,body:'#ff7a3c',ph:'#1b1f5e',tr:'255,122,60'},{id:'menthe',n:'Menthe',p:450,body:'#5dffb0',ph:'#0b3d33',tr:'93,255,176'},{id:'or',n:'Or',p:700,body:'#ffd700',ph:'#ffffff',tr:'255,215,0'},{id:'galaxie',n:'Galaxie',p:1000,body:'#9b6bff',ph:'#ffc233',tr:'155,107,255'}];
 const sk=()=>SKINS.find(x=>x.id===skin)||SKINS[0];
+const KIMG={};for(const x of SKINS)for(const m of ['happy','celebrate','worried']){const i=new Image();i.src='k/'+x.id+'_'+m+'.png';KIMG[x.id+'_'+m]=i;}
 const EX=[[["Un gain élevé ET garanti, ça n'existe pas.","A high AND guaranteed gain doesn't exist.","Una ganancia alta Y garantizada no existe."],["Personne ne multiplie ton argent par 10 en un mois.","Nobody turns your money into 10x in a month.","Nadie multiplica tu dinero por 10 en un mes."],["Un cadeau qu'il faut payer pour « réclamer », c'est une arnaque.","A prize you have to pay to “claim” is a scam.","Un premio que hay que pagar para «reclamar» es una estafa."],["30 % par mois, c'est impossible sans un risque énorme.","30% a month is impossible without huge risk.","Un 30 % al mes es imposible sin un riesgo enorme."]],
 [["Un « tuyau secret » sur les réseaux sert à te faire acheter au mauvais moment.","A “secret tip” online is there to make you buy at the wrong time.","Un «chivatazo» en redes sirve para que compres en el peor momento."],["Des escrocs font monter un prix, puis revendent tout sur ton dos.","Crooks pump up a price, then sell everything on your back.","Unos estafadores inflan un precio y luego lo venden todo a tu costa."],["Une promesse de x5 en un jour, c'est de la manipulation.","A promise of 5x in a day is manipulation.","Una promesa de x5 en un día es manipulación."],["Tout placement qui rapporte a un risque.","Every investment that pays has a risk.","Toda inversión que rinde tiene un riesgo."]],
 [["Les jetons « mème » peuvent tomber à zéro en quelques heures.","Meme tokens can drop to zero in a few hours.","Los tokens «meme» pueden caer a cero en pocas horas."],["Un NFT ne garantit aucune valeur.","An NFT guarantees no value.","Un NFT no garantiza ningún valor."],["Les faux « airdrops » vident ton portefeuille crypto.","Fake “airdrops” empty your crypto wallet.","Los falsos «airdrops» vacían tu monedero cripto."],["Ta clé privée, c'est ton argent : ne la donne jamais.","Your private key is your money: never give it away.","Tu clave privada es tu dinero: no la des nunca."]]];
@@ -322,6 +323,9 @@ function drawKashy(x,y){
   for(const t of trail){const a=(1-t.t/.25)*.25;ctx.fillStyle=`rgba(${S.tr},${a})`;ctx.beginPath();ctx.arc(t.x-(t.t*G.speed*.6),t.y,Math.max(1,R*(1-t.t*1.6)),0,7);ctx.fill();}
   ctx.save();ctx.translate(x,y+bob);ctx.scale(1/Math.sqrt(sq)*(sq>1?1.12:1),sq);
   if(G&&G.inv>0&&Math.floor(G.inv*10)%2)ctx.globalAlpha=.35;
+  const mood=G&&(G.over||G.inv>0)?'worried':(G&&!run&&!G.over&&G.y<GY-R-6?'celebrate':'happy'),im=KIMG[S.id+'_'+mood];
+  if(im&&im.complete&&im.naturalWidth){const w=R*2*120/90;ctx.rotate(run?Math.sin(T*18)*.06:0);ctx.shadowColor=S.body;ctx.shadowBlur=14;ctx.drawImage(im,-w*.5,-w*.525,w,w);ctx.shadowBlur=0;}
+  else{
   ctx.shadowColor=S.body;ctx.shadowBlur=18;ctx.fillStyle=S.body;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.shadowBlur=0;
   ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(-7,-9,6,0,7);ctx.fill();
   ctx.strokeStyle=S.ph;ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,R+2,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
@@ -329,6 +333,7 @@ function drawKashy(x,y){
   ctx.fillStyle='#1b1f5e';ctx.beginPath();ctx.arc(2,-4,3.4,0,7);ctx.arc(12,-4,3.4,0,7);ctx.fill();
   ctx.strokeStyle='#1b1f5e';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(7,4,6,.2,Math.PI-.2);ctx.stroke();
   if(run){ctx.fillStyle='#1b1f5e';const p=Math.sin(T*18)*7;rr(-8+p,R-4,10,7,3);ctx.fill();rr(-2-p,R-4,10,7,3);ctx.fill();}
+  }
   ctx.restore();ctx.globalAlpha=1;
   if(G&&G.shield){ctx.strokeStyle='rgba(91,200,255,.85)';ctx.lineWidth=3;ctx.shadowColor='#5bc8ff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y+bob,R+10+Math.sin(T*6)*2,0,7);ctx.stroke();ctx.shadowBlur=0;}
   if(G&&G.magnet>0){ctx.strokeStyle='rgba(195,139,255,'+(.25+.2*Math.sin(T*10))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,60+((T*80)%60),0,7);ctx.stroke();}
@@ -379,7 +384,7 @@ function resume(){if(!paused)return;paused=false;$('ovPause').hidden=true;last=p
 let shopFrom='ovStart';
 function shop(from){shopFrom=from;$(from).hidden=true;$('ovShop').hidden=false;renderShop();$('bShopBack').focus();}
 function renderShop(){$('shBank').textContent=eur(bank);const L=$('shList');L.innerHTML='';for(const x of SKINS){const b=document.createElement('button');b.className='sk'+(skin===x.id?' on':'');const has=owned.includes(x.id);
-  const i=document.createElement('i');i.style.background=x.body;i.style.color=x.body;i.style.border='4px solid '+x.ph;const n=document.createElement('b');n.textContent=tt(x.n);const p=document.createElement('span');p.textContent=skin===x.id?tt('Équipé'):has?tt('Équiper'):x.p?eur(x.p):tt('Gratuit');
+  const i=document.createElement('i');i.style.background='center/contain no-repeat url(k/'+x.id+'_happy.png)';i.style.color=x.body;i.style.border='0';i.style.borderRadius='0';const n=document.createElement('b');n.textContent=tt(x.n);const p=document.createElement('span');p.textContent=skin===x.id?tt('Équipé'):has?tt('Équiper'):x.p?eur(x.p):tt('Gratuit');
   b.append(i,n,p);b.disabled=!has&&bank<x.p;b.addEventListener('click',()=>{if(!has){if(bank<x.p)return;bank-=x.p;owned.push(x.id);LS.set('kashyrun_bank',String(bank));LS.set('kashyrun_owned',JSON.stringify(owned));say(tt('Skin §1 débloqué ! Tu as économisé pour l\'avoir.',tt(x.n)));}
   skin=x.id;LS.set('kashyrun_skin',skin);renderShop();draw(T);});L.append(b);}}
 $('bStart').addEventListener('click',e=>{e.stopPropagation();start();});
