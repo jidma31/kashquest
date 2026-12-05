@@ -39,6 +39,7 @@ canvas{display:block;width:100%;height:400px}
 .msg.on{opacity:1}
 .mute{position:absolute;right:8px;bottom:8px;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.3);border-radius:99px;background:rgba(13,11,46,.6);color:#fff;font:600 12px Poppins,sans-serif;cursor:pointer;z-index:2}
 .ov{z-index:3}
+.stage:has(.ov:not([hidden])) .mute{visibility:hidden}
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btn2{min-height:52px;padding:0 24px;border:2px solid rgba(255,255,255,.45);border-radius:16px;background:transparent;color:#fff;font:700 17px Poppins,sans-serif;cursor:pointer}
 .btn2:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -234,7 +235,7 @@ function tryStart(){const no=canPlay();if(no){tixInfo();return;}useTicket();star
 function dailyVal(){return {clean:G.clean,endmoney:Math.floor(G.money),pigs:G.pigs,tempt:G.tempt,world:G.lap*3+G.world+1,coins:G.coins}[DAILY.k]||0;}
 function dailyCheck(fin){if(!G||dailyDone()||G.tuto)return;if(DAILY.k==='endmoney'&&!fin)return;if(dailyVal()>=DAILY.t){LS.set('kashyrun_daily',TODAY);G.dailyWon=1;LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+30));bank+=50;LS.set('kashyrun_bank',String(bank));if(!fin){SFX.goal();banner={t:0,txt:tt('Défi du jour réussi ! +30 XP')};}}}
 function startInfo(){$('sDaily').textContent=tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+(dailyDone()?' ✓':' (+30 XP, +50 €)');
-  $('sWorlds').textContent=tt('Mondes')+CO+WORLDS.map((w,i)=>(UNL[i]?'✓ ':'🔒 ')+w.n).join(' · ')+(UNL.every(x=>x)?'':'. '+tt('Débloque les mondes avec les leçons de Kash Quest.'));}
+  $('sWorlds').textContent=tt('Mondes')+CO+WORLDS.map((w,i)=>((UNL[i]?'✓ ':'🔒 ')+w.n).replace(/ /g,'\u00A0').replace(/-/g,'\u2011')).join(' · ')+(UNL.every(x=>x)?'':'. '+tt('Débloque les mondes avec les leçons de Kash Quest.'));}
 const WORLDS=[
  {n:'La Ville',sky:['#0d0b2e','#3a1f8f','#c2408f'],lay:['#2a1a6e','#21155c','#17104a'],win:['rgba(255,194,51,.35)','rgba(91,140,255,.55)'],grid:'#b45bff',sun:'255,194,51',
   scams:['GAIN GARANTI','x10 EN 1 MOIS','CADEAU À RÉCLAMER','30 % / MOIS'],wants:[['Skin',15],['Baskets',25],['Sweat promo',20],['Gemmes',10]]},

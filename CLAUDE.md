@@ -18,7 +18,7 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - État du joueur : `G` (sauvegardé par `save()`). État d'affichage : `V` (jamais sauvegardé). `render()` redessine tout.
 - Contenu : `LESSONS` (56, les 25 dernières ajoutées en fin de tableau pour ne pas casser la progression sauvegardée), `PUNITS` (mondes), `PLEVELS` (niveaux), `SCENARIOS` (missions), `VIDEOS` et `LVID` (quelle leçon a quelle vidéo), `LDESC` (une phrase par leçon).
 - Parcours : `pnode`, `pathModel`, `seriesHTML` (galerie style Netflix), `v5Home` (accueil et carte violette), `epDesc` (description d'un épisode).
-- Niveaux verrouillés : `lvOpen`, `lvDone`, `lessonLocked`.
+- Cycles verrouillés : `lvOpen`, `lvDone`, `lessonLocked` (les 4 parties du programme `PLEVELS`, dans le code « lv »).
 - Classement et chat en ligne : Supabase, facultatif (`KQ_ONLINE`). L'app marche sans.
 - `sw.js` : mode hors ligne et rappels. `CACHE` (par exemple `kq-v2`) change seulement si on veut forcer le vidage du cache chez tous les joueurs.
 - `videos/` : les films `.mp4`, non mis en cache par `sw.js`.
@@ -27,7 +27,8 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 
 - `grep` sur `index.html` : certaines lignes font plusieurs centaines de Ko (la table `I18N`). Toujours ajouter `| cut -c1-200`.
 - Traductions : `I18N` est indexé par les phrases françaises. Une nouvelle phrase n'est pas traduite en anglais et en espagnol tant qu'on n'ajoute pas sa ligne.
-- Les niveaux au-dessus de la classe choisie sont verrouillés. Le Mode démo (Moi, puis Réglages) ouvre tout.
+- Vocabulaire : « Niveau » = le niveau d'XP du joueur (avec son rang). « Cycle » = une partie du programme (Cycle 1 Découverte à Cycle 4 Approfondir). Ne pas mélanger les deux à l'écran.
+- Les cycles au-dessus de la classe choisie sont verrouillés. Le Mode démo (Moi, puis Réglages) ouvre tout.
 - La liste complète des épisodes (`.series`) ne s'affiche que si `V.pfull` est vrai.
 - Chat : le filtre existe dans l'app (`msgOK`) ET sur Supabase (`kq_txt_bad`, appelé par `kq_chat_post2`). Les deux listes de mots doivent rester identiques. Migration : `supabase/moderation_chat.sql`.
 - Signalements : `kq_chat_report2` (joueur identifié) remplit `kq_reports`. 3 messages signalés par au moins 2 joueurs en 7 jours = sourdine (`kq_muted`). Messages effacés après 30 jours (90 jours s'ils sont signalés). Pour modérer : dans Supabase, SQL Editor, `select * from kq_moderation;`. Le blocage d'un joueur reste dans l'app (`G.blk`).
@@ -35,6 +36,8 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Rappel de sauvegarde sur l'accueil (`bkBanner`, `bkDue`) : après 3 leçons, puis chaque semaine s'il y a du nouveau. « Plus tard » le cache 3 jours (`G.bkLater`).
 - Typographie : `nbFix` met une espace insécable avant : ; ? ! » % € et après «, et colle un petit nombre de fin de ligne à son mot. Elle passe après `lngTx`, à chaque rendu. Les jeux ont la même règle dans `tt` (`nb`).
 - Icônes : jeu d'icônes au trait `ICP` et `IC(nom)` (24 px, trait 2). `icoFix` remplace à chaque rendu les émojis d'interface 🎬 🔒 ⏱ ★ par ces icônes, sans toucher les clés de traduction. Les icônes des onglets (`TI`) viennent aussi de `IC`. Ne pas remettre d'émoji dans l'interface.
+- Quêtes du jour (`QPOOL`, `quests`) : défi du jour, plus 2 quêtes tirées parmi « Réussis une nouvelle leçon » (`qday().les`), « Prends 6 décisions », « Lis 3 fiches », « Gagne 40 XP ». Plus de quête ni de récompense liée au temps passé.
+- Une leçon sans vidéo s'ouvre directement sur le texte (`lessonSheet` remet `V.sph` à 0) : jamais d'écran « vidéo bientôt disponible ».
 - Rangs (`TIERS`) : Stagiaire, Analyste, Trader, Gérant, Directeur, Associé, Légende (même logique de paliers qu'avant). Missions : une seule couleur, l'année en médaille (`.myear`).
 - Messages en haut de l'écran : 3 au plus à la fois (le « +1 partie d'arcade » saute en premier).
 - Accessibilité : contrôle avec axe-core (`npm i axe-core`), niveau WCAG AA, thèmes clair et sombre. Aucune erreur au 5 décembre 2026.
