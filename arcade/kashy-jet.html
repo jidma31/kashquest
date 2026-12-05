@@ -107,7 +107,7 @@ body.boss .bossbar{opacity:1;transform:none}
 .big{font-size:56px;font-weight:800;letter-spacing:-.045em;line-height:1;margin:8px 0 4px;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#F2DC8A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:13px}
 .xp{display:inline-flex;margin-top:12px;padding:6px 12px;border-radius:999px;background:rgba(61,220,151,.14);color:#8CF5C8;border:1px solid rgba(61,220,151,.35);font-weight:800;font-size:13px}
-.tix{font-size:13px;color:var(--gold);margin:0 0 12px;font-weight:700}.tix.no{color:#FF9AAE}.tix:empty{display:none}
+.tix{white-space:pre-line;font-size:13px;color:var(--gold);margin:0 0 12px;font-weight:700}.tix.no{color:#FF9AAE}.tix:empty{display:none}
 .btn.off{opacity:.5;filter:grayscale(.4)}
 .worlds li.lk{opacity:.62}.worlds li.lk .dot{filter:grayscale(1);box-shadow:none}
 .worlds .lki{margin-left:auto;font-size:15px;opacity:.85;font-style:normal}
@@ -235,8 +235,9 @@ const D={
 "Parties disponibles : §1. Aujourd'hui : §2 sur §3.":["Games available: §1. Today: §2 of §3.","Partidas disponibles: §1. Hoy: §2 de §3."],
 "Musique : oui":["Music: on","Música: sí"],"Musique : non":["Music: off","Música: no"],
 "1 leçon terminée = 1 partie.":["1 lesson finished = 1 game.","1 lección terminada = 1 partida."]};
-const tt=(s,...a)=>{let r=LANG!=='fr'&&D[s]?D[s][LANG==='en'?0:1]:s;a.forEach((v,i)=>{r=r.split('§'+(i+1)).join(String(v))});return r;};
-function trStatic(){if(LANG==='fr')return;document.documentElement.lang=LANG;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+const nb=s=>LANG==='fr'?s.replace(/ ([:;?!»%€])/g,'\u00A0$1').replace(/« /g,'«\u00A0'):s;
+const tt=(s,...a)=>{let r=LANG!=='fr'&&D[s]?D[s][LANG==='en'?0:1]:s;a.forEach((v,i)=>{r=r.split('§'+(i+1)).join(String(v))});return nb(r);};
+function trStatic(){if(LANG==='fr'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.parentElement&&n.parentElement.tagName!=='SCRIPT'&&n.parentElement.tagName!=='STYLE')n.nodeValue=nb(n.nodeValue);return;}document.documentElement.lang=LANG;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
   for(const n of ns){const t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,tt(t));}
   for(const a of['aria-label','title'])for(const el of document.querySelectorAll('['+a+']')){const t=el.getAttribute(a);if(D[t])el.setAttribute(a,tt(t));}}
 /* ---------- verrous : le jeu s'ouvre avec une leçon, et chaque niveau suivant aussi ---------- */
@@ -388,7 +389,7 @@ function canPlay(){if(LOCK)return tt('Kashy Jet est verrouillé. Pour le débloq
   if(dayN()>=TIX_MAX)return tt("Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !",TIX_MAX);
   if(!ALL&&tix()<1)return tt('Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.');return '';}
 function useTicket(){if(FREE)return;if(!ALL)LS.set('kq_arc_tix',String(tix()-1));LS.set('kq_arc_day',JSON.stringify({d:TODAY,n:dayN()+1}));}
-function tixInfo(){const no=canPlay(),t=FREE?tt('Mode démo : parties illimitées.'):no?no:ALL?tt("Toutes les leçons sont faites : §1 parties par jour. Aujourd'hui : §2 sur §3.",TIX_MAX,dayN(),TIX_MAX):tt("Parties disponibles : §1. Aujourd'hui : §2 sur §3.",tix(),dayN(),TIX_MAX)+' '+tt('1 leçon terminée = 1 partie.');
+function tixInfo(){const no=canPlay(),t=FREE?tt('Mode démo : parties illimitées.'):no?no:ALL?tt("Toutes les leçons sont faites : §1 parties par jour. Aujourd'hui : §2 sur §3.",TIX_MAX,dayN(),TIX_MAX):tt("Parties disponibles : §1. Aujourd'hui : §2 sur §3.",tix(),dayN(),TIX_MAX)+'\n'+tt('1 leçon terminée = 1 partie.');
   for(const id of['sTix1','sTix2']){const e=$(id);e.textContent=LOCK&&id==='sTix1'?'':t;e.classList.toggle('no',!!no);}
   for(const id of['bStart','bAgain'])$(id).classList.toggle('off',!!no);}
 function tryStart(){au();if(canPlay()){tixInfo();return;}useTicket();start();}
@@ -530,7 +531,7 @@ function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;
 
 function update(dt){const L=LV[G.lv];G.t+=dt;
   const k=360*dt;if(keys.ArrowLeft||keys.a||keys.q)G.tx-=k;if(keys.ArrowRight||keys.d)G.tx+=k;if(keys.ArrowUp||keys.w||keys.z)G.ty-=k;if(keys.ArrowDown||keys.s)G.ty+=k;
-  G.tx=cl(G.tx,28,W-28);G.ty=cl(G.ty,130,H-56);
+  G.tx=cl(G.tx,44,W-44);G.ty=cl(G.ty,130,H-62);
   const ox=G.x,e=Math.min(1,dt*14);G.x+=(G.tx-G.x)*e;G.y+=(G.ty-G.y)*e;
   G.bank+=(cl((G.x-ox)/dt/460,-1,1)-G.bank)*Math.min(1,dt*9);
   if(G.dead)return;
@@ -673,7 +674,7 @@ function drawFoe(f){const F=FOE[f.k],sp=fSprite(f.k),s0=Math.min(1,f.t/.25),s=.6
   ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=Math.min(1,f.t/.2);spr(sp,f.x,f.y,s*wob,rot);
   if(f.fl>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=f.fl/.08*.85;spr(sp,f.x,f.y,s*wob,rot);ctx.globalCompositeOperation='source-over';}
-  ctx.globalAlpha=Math.min(1,f.t/.3)*.92;spr(lSprite(f.k),f.x,f.y-f.r-15,1);ctx.globalAlpha=1;}
+  const la=Math.min(1,f.t/.3)*cl((f.y-80)/50,0,1)*.92;if(la>0){ctx.globalAlpha=la;spr(lSprite(f.k),f.x,f.y-f.r-15,1);ctx.globalAlpha=1;}}
 function drawPup(p){const Q=PUPS[p.k],y=p.y+Math.sin(p.t*4)*3;ctx.globalCompositeOperation='lighter';gl(Q.c,p.x,y,70,70,.45);ctx.globalCompositeOperation='source-over';
   spr(pSprite(p.k),p.x,y,1);ctx.strokeStyle=Q.c;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.globalAlpha=.85;for(let i=0;i<2;i++){const a=p.t*2.4+i*Math.PI;ctx.beginPath();ctx.arc(p.x,y,19.5,a,a+1.1);ctx.stroke();}ctx.globalAlpha=1;}
 function drawBullets(){ctx.globalCompositeOperation='lighter';for(const b of G.bul){const c=b.d>1?'#FFD166':'#5FD4FF';ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vx,-b.vy));ctx.drawImage(glow(c),-12,-30,24,64);ctx.drawImage(BOLT[b.d>1?1:0],-3,-12,6,28);ctx.restore();}ctx.globalCompositeOperation='source-over';}
