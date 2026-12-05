@@ -113,6 +113,8 @@ body.boss .bossbar{opacity:1;transform:none}
 .worlds .lki{margin-left:auto;font-size:15px;opacity:.85;font-style:normal}
 .card a.btn{text-decoration:none}
 .card [hidden]{display:none!important}
+.mus{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;margin-top:12px;cursor:pointer}
+.mus:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @keyframes float{50%{transform:translateY(-6px)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @keyframes fade2{from{opacity:0}}
@@ -155,11 +157,13 @@ body.boss .bossbar{opacity:1;transform:none}
     <button class="btn" id="bStart">Décoller</button>
     <a class="btn" id="sBack" href="../index.html" hidden>Retour à Kash Quest</a>
     <p class="hint" id="sHint">Glisse le doigt pour piloter. Le tir est automatique.</p>
+    <button class="mus" id="bMus1">Musique : oui</button>
   </div></div>
 
   <div class="ov" id="ovPause" hidden><div class="card">
     <h2>Pause</h2><p class="lead">Ton jet t'attend.</p>
     <button class="btn" id="bResume">Reprendre</button>
+    <button class="mus" id="bMus2">Musique : oui</button>
     <a class="btn2" href="../index.html">Quitter vers Kash Quest</a>
   </div></div>
 
@@ -229,6 +233,7 @@ const D={
 "Mode démo : parties illimitées.":["Demo mode: unlimited games.","Modo demo: partidas ilimitadas."],
 "Toutes les leçons sont faites : §1 parties par jour. Aujourd'hui : §2 sur §3.":["All lessons done: §1 games a day. Today: §2 of §3.","Todas las lecciones hechas: §1 partidas al día. Hoy: §2 de §3."],
 "Parties disponibles : §1. Aujourd'hui : §2 sur §3.":["Games available: §1. Today: §2 of §3.","Partidas disponibles: §1. Hoy: §2 de §3."],
+"Musique : oui":["Music: on","Música: sí"],"Musique : non":["Music: off","Música: no"],
 "1 leçon terminée = 1 partie.":["1 lesson finished = 1 game.","1 lección terminada = 1 partida."]};
 const tt=(s,...a)=>{let r=LANG!=='fr'&&D[s]?D[s][LANG==='en'?0:1]:s;a.forEach((v,i)=>{r=r.split('§'+(i+1)).join(String(v))});return r;};
 function trStatic(){if(LANG==='fr')return;document.documentElement.lang=LANG;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -288,6 +293,70 @@ const SFX={
   win:()=>[0,4,7,12,16].forEach((n,i)=>tn(523*Math.pow(2,n/12),.6,.08,'triangle',0,i*.09)),
   lv:()=>{tn(392,.35,.06,'sine');tn(587,.5,.06,'sine',0,.12);}
 };
+/* ---------- musique de fond : séquenceur WebAudio joué en direct, sans fichier ----------
+   Électro moderne : kick « four on the floor », clap, charleston, basse qui pompe (sidechain), nappe, arpège avec écho.
+   Un morceau par niveau. Avant le boss : montée (plus de kick, roulement, filtre qui se ferme). Au boss : le drop, tout s'ouvre. */
+const SONGS=[
+ {bpm:122,root:57,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]]},  // la mineur : Am F C G
+ {bpm:126,root:50,prog:[[0,3,7],[5,8,12],[-4,0,3],[-5,-1,2]]}, // ré mineur : Dm Gm Bb A
+ {bpm:130,root:52,prog:[[0,3,7],[-2,2,5],[-4,0,3],[-2,2,5]]}]; // mi mineur : Em D C D
+const MUS={on:LS.get('kq_jet_music')!=='0',playing:false,bus:null,lv:0,boss:0,build:0,step:0,next:0,timer:0};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function nzTo(dest,d,f0,f1,v,type,q,t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;f.type=type||'lowpass';f.Q.value=q||.7;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*.5);s.stop(t+d+.02);}
+function musBus(){if(MUS.bus||!AC)return;
+  const b=AC.createGain();b.gain.value=0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;lp.Q.value=.8;b.connect(lp);lp.connect(MG);
+  const duck=AC.createGain();duck.connect(b);
+  const rev=AC.createConvolver(),len=AC.sampleRate*2.2|0,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+  rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.3;rev.connect(rg);rg.connect(b);
+  const dly=AC.createDelay(1.5),fb=AC.createGain(),df=AC.createBiquadFilter(),dg=AC.createGain();fb.gain.value=.34;df.type='lowpass';df.frequency.value=2600;dly.connect(df);df.connect(fb);fb.connect(dly);dg.gain.value=.32;df.connect(dg);dg.connect(duck);
+  Object.assign(MUS,{bus:b,lp,duck,rev,dly});}
+function mKick(t,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(44,t+.1);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.36);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+.4);
+  nzTo(MUS.bus,.015,7000,3000,v*.18,'highpass',1,t);const d=MUS.duck.gain;d.cancelScheduledValues(t);d.setValueAtTime(.2,t);d.setTargetAtTime(1,t+.03,.07);}
+function mClap(t,v){for(let i=0;i<3;i++)nzTo(MUS.bus,i<2?.025:.18,1600,1000,v*(i<2?.6:1),'bandpass',.9,t+i*.011);nzTo(MUS.rev,.2,1600,900,v*.5,'bandpass',.9,t+.022);}
+function mHat(t,v,open){nzTo(MUS.bus,open?.24:.04,10000,7000,v,'highpass',.8,t);}
+function mBass(m,t,d,v){const f=mtof(m),o=AC.createOscillator(),s=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain(),sg=AC.createGain();
+  o.type='sawtooth';o.frequency.value=f;s.type='sine';s.frequency.value=f/2;sg.gain.value=1.2;fl.type='lowpass';fl.Q.value=5;fl.frequency.setValueAtTime(1100,t);fl.frequency.exponentialRampToValueAtTime(160,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setTargetAtTime(0,t+d*.75,.03);o.connect(fl);s.connect(sg);sg.connect(fl);fl.connect(g);g.connect(MUS.duck);o.start(t);s.start(t);o.stop(t+d+.2);s.stop(t+d+.2);}
+function mPad(ns,t,d,v){for(const m of ns)for(const dt of[-10,10]){const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=dt;fl.type='lowpass';fl.frequency.value=1500;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.3);g.gain.setValueAtTime(v,t+d-.15);g.gain.linearRampToValueAtTime(0,t+d+.35);o.connect(fl);fl.connect(g);g.connect(MUS.duck);g.connect(MUS.rev);o.start(t);o.stop(t+d+.4);}}
+function mPluck(m,t,v){const o=AC.createOscillator(),o2=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';o.frequency.value=o2.frequency.value=mtof(m);o2.detune.value=8;
+  fl.type='lowpass';fl.Q.value=4;fl.frequency.setValueAtTime(5600,t);fl.frequency.exponentialRampToValueAtTime(650,t+.15);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.24);
+  o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(MUS.duck);g.connect(MUS.dly);o.start(t);o2.start(t);o.stop(t+.26);o2.stop(t+.26);}
+function mRiser(t,d,v){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(9000,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d);g.gain.linearRampToValueAtTime(0,t+d+.05);s.connect(f);f.connect(g);g.connect(MUS.bus);g.connect(MUS.rev);s.start(t);s.stop(t+d+.1);}
+function mImpact(t){mKick(t,1.1);nzTo(MUS.bus,1.6,6000,200,.25,'lowpass',.7,t);nzTo(MUS.rev,1.2,4000,300,.3,'lowpass',.7,t);}
+function musStep(s,t){const S=SONGS[MUS.lv],spb=60/S.bpm/4,bar=Math.floor(s/16),st=s%16,ch=S.prog[bar%4],r=S.root,B=MUS.build,I=MUS.boss?2:bar<2?0:1;
+  if(st===0)mPad(ch.map(x=>r+x),t,16*spb,I===2?.03:.036);
+  if(B){ // montée avant le boss : roulement de plus en plus serré, pas de basse
+    const k=B===1?4:B===2?2:1;if(st%k===0)mClap(t,.16+.03*(st/16)*B);if(st%4===0)mKick(t,.55);if(st===0)mRiser(t,16*spb,.12);
+  }else{
+    if((I>0&&st%4===0)||(I===0&&bar===1&&st>=8&&st%4===0))mKick(t,.95);
+    if(I>0&&(st===4||st===12))mClap(t,.42);
+    if(I>0&&st%4===2)mHat(t,I===2?.1:.08,I===2);
+    if(I>0&&st%2===1)mHat(t,I===2?.05:.03);
+    if(I===1&&st%4===2)mBass(r-12+ch[0],t,spb*1.7,.2);
+    if(I===2&&st%4!==0)mBass(r-12+ch[0]+(st%4===3?12:0),t,spb*.9,.19);
+    if(I>0&&bar%4===3&&st>=12)mClap(t,.18+.06*(st-12));
+    if(I>0&&bar%4===3&&st===0)mRiser(t,16*spb,.05);
+  }
+  const ar=[0,1,2,1,2,0,1,2],oct=I===2||bar%8>=4?24:12;
+  if(I>0||st%2===0)mPluck(r+oct+ch[ar[st%8]]+(st%8===7?12:0),t,I===0?.045:.05);
+  if(I===2&&st%8===6)mPluck(r+36+ch[0],t,.035);}
+function musTick(){if(!MUS.playing||!AC)return;let S=SONGS[MUS.lv],spb=60/S.bpm/4;
+  if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.03;
+  while(MUS.next<AC.currentTime+.14){musStep(MUS.step,MUS.next);MUS.next+=spb;MUS.step++;
+    if(MUS.build&&MUS.step%16===0)MUS.build=Math.min(3,MUS.build+1);}}
+function musGain(v,tc){if(!MUS.bus)return;const g=MUS.bus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(v,t,tc||.08);}
+function musPlay(){if(!AC||!MUS.on)return;musBus();MUS.playing=true;MUS.dly.delayTime.value=.75*60/SONGS[MUS.lv].bpm;musGain(.5,.15);if(!MUS.timer)MUS.timer=setInterval(musTick,25);musTick();}
+function musHalt(fade){MUS.playing=false;if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}musGain(0,fade||.05);}
+function musLevel(lv){MUS.lv=lv;MUS.boss=0;MUS.build=0;MUS.step=0;if(AC)MUS.next=AC.currentTime+.05;musMuffle(false);if(MUS.dly)MUS.dly.delayTime.value=.75*60/SONGS[lv].bpm;}
+function musMuffle(on,tc){if(!MUS.lp)return;const f=MUS.lp.frequency,t=AC.currentTime;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.setTargetAtTime(on?420:18000,t,tc||.12);}
+function musBuild(){if(!MUS.playing)return;MUS.build=1;const f=MUS.lp.frequency,t=AC.currentTime;f.cancelScheduledValues(t);f.setValueAtTime(18000,t);f.exponentialRampToValueAtTime(1100,t+2.4);}
+function musDrop(){if(!MUS.playing)return;MUS.build=0;MUS.boss=1;MUS.step=Math.ceil(MUS.step/16)*16;const t=Math.max(MUS.next,AC.currentTime+.02);MUS.next=t;musMuffle(false,.02);mImpact(t);}
+function musToggle(){MUS.on=!MUS.on;LS.set('kq_jet_music',MUS.on?'1':'0');if(MUS.on){if(G&&!G.over&&!paused){au();musPlay();}}else musHalt(.1);musLabel();}
+function musLabel(){for(const id of['bMus1','bMus2'])$(id).textContent=tt(MUS.on?'Musique : oui':'Musique : non');}
+
 
 /* ---------- contenu ---------- */
 const LV=[
@@ -440,7 +509,7 @@ function mkVign(){return mk(W,H,x=>{const g=x.createRadialGradient(W/2,H*.45,H*.
 /* ---------- état ---------- */
 let G=null,P=[],T=0,last=performance.now(),paused=false,trauma=0;
 function newGame(){G={lv:0,score:0,shown:0,lives:3,wep:1,dbl:0,shield:0,inv:0,cheer:0,x:W/2,y:H-140,tx:W/2,ty:H-140,bank:0,fire:0,sc:0,trail:0,bul:[],eb:[],foes:[],pups:[],tg:[],t:0,spawn:1.6,boss:null,warn:0,hitBy:{},kills:0,slow:0};P=[];startLevel();}
-function startLevel(){Object.assign(G,{t:0,spawn:1.6,boss:null,warn:0,bossDue:30+G.lv*4,foes:[],eb:[],bul:[],tg:[],hold:0});banner(tt('Niveau §1 sur 3',G.lv+1),tt(LV[G.lv].n));}
+function startLevel(){musLevel(G.lv);Object.assign(G,{t:0,spawn:1.6,boss:null,warn:0,bossDue:30+G.lv*4,foes:[],eb:[],bul:[],tg:[],hold:0});banner(tt('Niveau §1 sur 3',G.lv+1),tt(LV[G.lv].n));}
 
 /* ---------- commandes ---------- */
 const keys={};
@@ -452,7 +521,7 @@ cv.addEventListener('pointerdown',e=>{au();if(!G||G.over||paused)return;const p=
 cv.addEventListener('pointermove',e=>{if(!drag||!G)return;const p=pt(e);G.tx=p.x+drag.dx;G.ty=p.y+drag.dy;});
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!G.hold&&!paused)togglePause();});
-function togglePause(){if(!G||G.over||G.hold)return;paused=!paused;$('ovPause').hidden=!paused;last=performance.now();}
+function togglePause(){if(!G||G.over||G.hold)return;paused=!paused;$('ovPause').hidden=!paused;if(paused)musHalt(.1);else musPlay();last=performance.now();}
 
 /* ---------- boucle ---------- */
 function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;
@@ -517,7 +586,7 @@ function hurt(src){if(G.inv>0||G.dead)return;
   if(G.lives<=0){G.dead=1;boomFx(G.x,G.y,'#5FD4FF',1);boomFx(G.x,G.y,'#F2DC8A',1);SFX.boom();G.slow=.8;G.eb=[];gameOver(false);}}
 
 const BS={phish:[150,100],crash:[170,128],ponzi:[176,140]};
-function spawnBoss(b){const s=BS[b.kind],hp=b.hp+G.lv*20;G.boss=Object.assign({},b,{w:s[0],h:s[1],x:W/2,y:-s[1],hp,max:hp,lag:hp,t:0,t0:0,cd:1.8,fl:0,raged:0,on:0});
+function spawnBoss(b){musDrop();const s=BS[b.kind],hp=b.hp+G.lv*20;G.boss=Object.assign({},b,{w:s[0],h:s[1],x:W/2,y:-s[1],hp,max:hp,lag:hp,t:0,t0:0,cd:1.8,fl:0,raged:0,on:0});
   $('bName').textContent=tt(b.n);document.querySelector('.bossbar').style.setProperty('--bc',b.c);document.body.classList.add('boss');}
 function moveBoss(B,dt){B.t+=dt;if(B.fl>0)B.fl-=dt;const ty=H*.18+40;
   if(!B.on){B.y+=(ty-B.y)*Math.min(1,dt*2.2);if(Math.abs(ty-B.y)<3){B.on=1;B.t0=B.t;}return;}
@@ -528,14 +597,14 @@ function moveBoss(B,dt){B.t+=dt;if(B.fl>0)B.fl-=dt;const ty=H*.18+40;
   if(B.kind==='phish'){B.cd=rage?.85:1.25;for(let i=-2;i<=2;i++)eShot(B.x+i*18,B.y+B.h/2,i*60,230,B.n,'mail');if(rage)aim(B.x,B.y+B.h/2,260,B.n,'mail');}
   if(B.kind==='crash'){B.cd=rage?1:1.45;for(let c=0;c<(rage?3:2);c++)G.tg.push({x:30+Math.random()*(W-60),t:.6,src:B.n});}
   if(B.kind==='ponzi'){B.cd=rage?.75:1.15;const n=rage?10:7;for(let i=0;i<n;i++){const a=Math.PI*.15+i/(n-1)*Math.PI*.7;eShot(B.x,B.y+B.h*.3,Math.cos(a)*175,Math.sin(a)*175,B.n,'gem');}}}
-function killBoss(){const B=G.boss;G.boss=null;document.body.classList.remove('boss');G.score+=500;popTxt(B.x,B.y,'+500','#F2DC8A',1);
+function killBoss(){const B=G.boss;MUS.boss=0;MUS.build=0;musMuffle(true,.3);G.boss=null;document.body.classList.remove('boss');G.score+=500;popTxt(B.x,B.y,'+500','#F2DC8A',1);
   boomFx(B.x,B.y,B.c,1);for(let i=0;i<5;i++){const ox=(Math.random()-.5)*B.w,oy=(Math.random()-.5)*B.h;setTimeout(()=>{if(G)boomFx(B.x+ox,B.y+oy,i%2?'#F2DC8A':B.c,1);},110*i+80);}
   for(const b of G.eb)spark(b.x,b.y,'#F2DC8A',2,120);for(const f of G.foes)boomFx(f.x,f.y,FOE[f.k].c,0);G.eb=[];G.tg=[];G.foes=[];
   trauma=1;flash('white');SFX.boom();setTimeout(SFX.win,350);G.slow=1;G.hold=1;G.cheer=3;
   const lastLv=G.lv>=LV.length-1,nextLk=!lastLv&&!UNL[G.lv+1];
   setTimeout(()=>{if(!G||G.over)return;if(lastLv||nextLk)return gameOver(lastLv?'win':'part');
     $('mT').textContent=tt(B.fem?'§1 est tombée':'§1 est tombé',tt(B.n));$('mTip').textContent=tt(LV[G.lv].tip);$('mScore').textContent=nf(G.score);$('mLives').textContent=G.lives;$('ovMid').hidden=false;},1500);}
-function gameOver(win){if(G.over)return;G.over=1;document.body.classList.remove('playing','boss');
+function gameOver(win){if(G.over)return;G.over=1;musHalt(win?.4:.8);document.body.classList.remove('playing','boss');
   const xp=Math.min(40,5+Math.floor(G.score/60));LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+xp));
   const prev=+LS.get('kq_jet_best')||0,best=Math.max(prev,G.score);LS.set('kq_jet_best',String(best));
   kimg($('eImg'),win?'celebrate':'worried');
@@ -674,11 +743,12 @@ function hudSync(){if(!document.body.classList.contains('playing'))return;
   const B=G.boss;if(B){B.lag+=(B.hp-B.lag)*.07;$('bFill').style.width=Math.max(0,B.hp/B.max*100)+'%';$('bLag').style.width=Math.max(0,B.lag/B.max*100)+'%';hs('bp',Math.max(0,Math.ceil(B.hp/B.max*100)),v=>$('bPct').textContent=v+' %');}}
 let bnT=0;function banner(k,t,cls){const b=$('banner');$('bnK').textContent=k;$('bnT').textContent=t;b.className='banner '+(cls||'');void b.offsetWidth;b.classList.add('on');clearTimeout(bnT);bnT=setTimeout(()=>b.classList.remove('on'),2200);}
 let tsT=0;function toast(t,c){const e=$('toast');e.style.setProperty('--c',c||'#F2DC8A');$('tsTx').textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tsT);tsT=setTimeout(()=>e.classList.remove('on'),2000);}
-function warnOn(b){const w=$('warn');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');banner(tt('Boss en approche'),tt(b.n),'danger');SFX.warn();}
+function warnOn(b){musBuild();const w=$('warn');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');banner(tt('Boss en approche'),tt(b.n),'danger');SFX.warn();}
 function flash(k){const f=$('flash');f.className='';void f.offsetWidth;f.className=k;}
-function start(){au();for(const id of['ovStart','ovEnd','ovMid','ovPause'])$(id).hidden=true;paused=false;for(const k in hc)delete hc[k];newGame();document.body.classList.add('playing');document.body.classList.remove('boss');}
+function start(){au();for(const id of['ovStart','ovEnd','ovMid','ovPause'])$(id).hidden=true;paused=false;for(const k in hc)delete hc[k];newGame();musPlay();document.body.classList.add('playing');document.body.classList.remove('boss');}
 $('bStart').addEventListener('click',tryStart);$('bAgain').addEventListener('click',tryStart);
-trStatic();worldsInfo();tixInfo();
+trStatic();worldsInfo();tixInfo();musLabel();
+$('bMus1').addEventListener('click',musToggle);$('bMus2').addEventListener('click',musToggle);
 $('bNext').addEventListener('click',()=>{$('ovMid').hidden=true;G.lv++;startLevel();SFX.lv();});
 $('bPause').addEventListener('click',togglePause);$('bResume').addEventListener('click',togglePause);
 if(document.fonts){['600','700','800'].forEach(w=>document.fonts.load(w+' 12px Manrope'));document.fonts.ready.then(()=>{FS={};LSP={};PSC={};EB={};tileFor='';});}
