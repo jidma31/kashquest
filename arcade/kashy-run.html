@@ -61,6 +61,7 @@ canvas{display:block;width:100%;height:400px}
 .worlds{font-size:13px!important;color:#b9b3ff!important}
 .objs.learn li{color:#e3e0ff}
 @media(prefers-reduced-motion:reduce){.msg{transition:none}}
+.tix{font-size:.9rem;font-weight:700;color:#ffd75e;margin:6px 0 0}.tix.no{color:#ff9aa8}.btn.off{opacity:.5}
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@ canvas{display:block;width:100%;height:400px}
         <p>Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Traverse la Ville, la Bourse et Crypto-land.</p>
         <p class="daily" id="sDaily"></p>
         <p class="worlds" id="sWorlds"></p>
+        <p class="tix" id="sTix1"></p>
         <div class="row2"><button class="btn" id="bStart">Jouer</button><button class="btn2" id="bShop1">Boutique</button></div>
       </div>
       <div class="ov" id="ovShop" hidden>
@@ -111,6 +113,7 @@ canvas{display:block;width:100%;height:400px}
         <p class="daily" id="eDaily"></p>
         <p id="eBank"></p>
         <p id="eTip"></p>
+        <p class="tix" id="sTix2"></p>
         <div class="row2"><button class="btn" id="bAgain">Rejouer</button><button class="btn2" id="bShop2">Boutique</button></div>
       </div>
     </div>
@@ -137,7 +140,7 @@ const D={
 "Argent":["Money","Dinero"],"Intérêts":["Interest","Intereses"],"Vies":["Lives","Vidas"],"Record":["Best","Récord"],
 "Prêt à courir ?":["Ready to run?","¿Listo para correr?"],
 "Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Traverse la Ville, la Bourse et Crypto-land.":["Tap the screen, click or press Space to jump. Double jump works too. Cross the City, the Stock Market and Crypto-land.","Toca la pantalla, haz clic o pulsa Espacio para saltar. Puedes hacer doble salto. Cruza la Ciudad, la Bolsa y Cripto-land."],
-"Jouer":["Play","Jugar"],"Boutique":["Shop","Tienda"],"Boutique de skins":["Skin shop","Tienda de skins"],
+"Jouer":["Play","Jugar"],"Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !":["You played §1 games today. Come back tomorrow, and keep up your lessons in the meantime!","Has jugado §1 partidas hoy. Vuelve mañana y, mientras tanto, sigue con tus lecciones."],"Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.":["No games left. Finish a lesson in Kash Quest to earn one.","No te quedan partidas. Termina una lección en Kash Quest para ganar una."],"Mode démo : parties illimitées.":["Demo mode: unlimited games.","Modo demo: partidas ilimitadas."],"Parties disponibles : §1. Aujourd'hui : §2 sur §3.":["Games available: §1. Today: §2 of §3.","Partidas disponibles: §1. Hoy: §2 de §3."],"1 leçon terminée = 1 partie.":["1 lesson finished = 1 game.","1 lección terminada = 1 partida."],"Boutique":["Shop","Tienda"],"Boutique de skins":["Skin shop","Tienda de skins"],
 "Ta cagnotte :":["Your savings:","Tu hucha:"],
 ". Elle se remplit avec l'argent de chaque course. Économise sur plusieurs parties pour t'offrir le skin que tu veux.":[". It fills up with the money from each run. Save over several runs to get the skin you want.",". Se llena con el dinero de cada carrera. Ahorra durante varias partidas para conseguir el skin que quieres."],
 "Retour":["Back","Volver"],"Fin de la course":["Run over","Fin de la carrera"],"Nouveau record !":["New best!","¡Nuevo récord!"],
@@ -216,6 +219,17 @@ const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 let dseed=7;for(const c of TODAY)dseed=(dseed*31+c.charCodeAt(0))%9973;
 let DAILY=DPOOL[dseed%DPOOL.length];if(DAILY.k==='world'&&!UNL[1])DAILY=DPOOL[(dseed+1)%DPOOL.length];
 const dailyDone=()=>LS.get('kashyrun_daily')===TODAY;
+/* Tickets : 1 leçon terminée dans Kash Quest = 1 partie, 5 parties au plus par jour. La première partie est offerte. */
+const TIX_MAX=5,FREE=!!(KQ&&KQ.openAll);
+if(LS.get('kq_arc_tix')===null)LS.set('kq_arc_tix','1');
+const tix=()=>Math.max(0,+LS.get('kq_arc_tix')||0);
+const dayN=()=>{try{const o=JSON.parse(LS.get('kq_arc_day')||'{}');return o.d===TODAY?(+o.n||0):0}catch(e){return 0}};
+function canPlay(){if(FREE)return '';if(dayN()>=TIX_MAX)return tt("Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !",TIX_MAX);if(tix()<1)return tt('Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.');return '';}
+function useTicket(){if(FREE)return;LS.set('kq_arc_tix',String(tix()-1));LS.set('kq_arc_day',JSON.stringify({d:TODAY,n:dayN()+1}));}
+function tixInfo(){const no=canPlay(),t=FREE?tt('Mode démo : parties illimitées.'):no?no:tt('Parties disponibles : §1. Aujourd\'hui : §2 sur §3.',tix(),dayN(),TIX_MAX)+' '+tt('1 leçon terminée = 1 partie.');
+  for(const id of ['sTix1','sTix2']){const e=$(id);if(e){e.textContent=t;e.classList.toggle('no',!!no);}}
+  for(const id of ['bStart','bAgain']){const b=$(id);if(b)b.classList.toggle('off',!!no);}}
+function tryStart(){const no=canPlay();if(no){tixInfo();return;}useTicket();start();}
 function dailyVal(){return {clean:G.clean,endmoney:Math.floor(G.money),pigs:G.pigs,tempt:G.tempt,world:G.lap*3+G.world+1,coins:G.coins}[DAILY.k]||0;}
 function dailyCheck(fin){if(!G||dailyDone()||G.tuto)return;if(DAILY.k==='endmoney'&&!fin)return;if(dailyVal()>=DAILY.t){LS.set('kashyrun_daily',TODAY);G.dailyWon=1;LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+30));bank+=50;LS.set('kashyrun_bank',String(bank));if(!fin){SFX.goal();banner={t:0,txt:tt('Défi du jour réussi ! +30 XP')};}}}
 function startInfo(){$('sDaily').textContent=tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+(dailyDone()?' ✓':' (+30 XP, +50 €)');
@@ -314,7 +328,7 @@ function end(){$('bPause').hidden=true;dailyCheck(true);G.over=true;slow=1;cance
   $('eDaily').textContent=G.dailyWon?tt('Défi du jour réussi ! +30 XP et +50 € dans ta cagnotte.'):dailyDone()?tt('Défi du jour déjà réussi. Reviens demain !'):tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+' ('+Math.min(dailyVal(),DAILY.t)+'/'+DAILY.t+')';
   const nxt=SKINS.find(x=>!owned.includes(x.id)&&x.p>bank);$('eBank').textContent=tt('+§1 XP pour Kash Quest. +§2 dans ta cagnotte (total §3).',xp,eur(m),eur(bank))+(nxt?' '+tt('Encore §1 pour le skin §2.',eur(nxt.p-bank),tt(nxt.n)):'');
   $('eTip').textContent=tt(G.interest>G.money/3?'Tes tirelires ont fait le gros du travail : c\'est la magie des intérêts composés.':G.rate===0?'Astuce : attrape les tirelires tôt. Plus tu épargnes tôt, plus tes intérêts grossissent.':'Astuce : chaque envie évitée, c\'est de l\'argent qui continue de rapporter.');
-  $('ovEnd').hidden=false;hud();draw(T);$('bAgain').focus();}
+  $('ovEnd').hidden=false;tixInfo();hud();draw(T);$('bAgain').focus();}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function layer(L,speed,base,col,winCol){const off=(G?G.dist:T*120)*speed;for(let k=-1;k<2;k++)for(const b of L.b){const x=b.x-(off%L.len)+k*L.len;if(x>W||x+b.w<0)continue;ctx.fillStyle=col;ctx.fillRect(x,base-b.h,b.w,b.h);
   if(winCol){ctx.fillStyle=winCol;for(let yy=base-b.h+10;yy<base-12;yy+=16)for(let xx=x+7;xx<x+b.w-8;xx+=12)if(((xx*7+yy*3+b.win)|0)%5<2)ctx.fillRect(xx,yy,5,7);}}}
@@ -387,8 +401,8 @@ function renderShop(){$('shBank').textContent=eur(bank);const L=$('shList');L.in
   const i=document.createElement('i');i.style.background='center/contain no-repeat url(k/'+x.id+'_happy.png)';i.style.color=x.body;i.style.border='0';i.style.borderRadius='0';const n=document.createElement('b');n.textContent=tt(x.n);const p=document.createElement('span');p.textContent=skin===x.id?tt('Équipé'):has?tt('Équiper'):x.p?eur(x.p):tt('Gratuit');
   b.append(i,n,p);b.disabled=!has&&bank<x.p;b.addEventListener('click',()=>{if(!has){if(bank<x.p)return;bank-=x.p;owned.push(x.id);LS.set('kashyrun_bank',String(bank));LS.set('kashyrun_owned',JSON.stringify(owned));say(tt('Skin §1 débloqué ! Tu as économisé pour l\'avoir.',tt(x.n)));}
   skin=x.id;LS.set('kashyrun_skin',skin);renderShop();draw(T);});L.append(b);}}
-$('bStart').addEventListener('click',e=>{e.stopPropagation();start();});
-$('bAgain').addEventListener('click',e=>{e.stopPropagation();start();});
+$('bStart').addEventListener('click',e=>{e.stopPropagation();tryStart();});
+$('bAgain').addEventListener('click',e=>{e.stopPropagation();tryStart();});
 $('bShop1').addEventListener('click',e=>{e.stopPropagation();shop('ovStart');});
 $('bShop2').addEventListener('click',e=>{e.stopPropagation();shop('ovEnd');});
 $('bShopBack').addEventListener('click',e=>{e.stopPropagation();$('ovShop').hidden=true;$(shopFrom).hidden=false;if(shopFrom==='ovStart')requestAnimationFrame(idle);});
@@ -400,7 +414,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.ov,button'))return;e.preventDefault();jump();});
 window.addEventListener('keydown',e=>{if((e.code==='Escape'||e.code==='KeyP')&&G&&!G.over){e.preventDefault();paused?resume():pause();return;}if((e.code==='Space'||e.code==='ArrowUp')&&G&&!G.over&&!paused){e.preventDefault();jump();}});
 if(location.hash==='#debug')window.KR={get G(){return G}};
-trStatic();startInfo();size();hud();requestAnimationFrame(idle);
+trStatic();startInfo();tixInfo();size();hud();requestAnimationFrame(idle);
 }
 </script>
 </body>
