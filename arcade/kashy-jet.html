@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0A1430">
-<title>Kashy Jet (prototype) : Kash Quest</title>
+<title>Kashy Jet : Kash Quest</title>
 <style>
 @font-face{font-family:'Manrope';font-weight:600;font-display:swap;src:url(../fonts/manrope-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Manrope';font-weight:700;font-display:swap;src:url(../fonts/manrope-latin-700-normal.woff2) format('woff2')}
@@ -107,6 +107,12 @@ body.boss .bossbar{opacity:1;transform:none}
 .big{font-size:56px;font-weight:800;letter-spacing:-.045em;line-height:1;margin:8px 0 4px;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#F2DC8A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:13px}
 .xp{display:inline-flex;margin-top:12px;padding:6px 12px;border-radius:999px;background:rgba(61,220,151,.14);color:#8CF5C8;border:1px solid rgba(61,220,151,.35);font-weight:800;font-size:13px}
+.tix{font-size:13px;color:var(--gold);margin:0 0 12px;font-weight:700}.tix.no{color:#FF9AAE}.tix:empty{display:none}
+.btn.off{opacity:.5;filter:grayscale(.4)}
+.worlds li.lk{opacity:.62}.worlds li.lk .dot{filter:grayscale(1);box-shadow:none}
+.worlds .lki{margin-left:auto;font-size:15px;opacity:.85;font-style:normal}
+.card a.btn{text-decoration:none}
+.card [hidden]{display:none!important}
 @keyframes float{50%{transform:translateY(-6px)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @keyframes fade2{from{opacity:0}}
@@ -137,16 +143,18 @@ body.boss .bossbar{opacity:1;transform:none}
 
   <div class="ov" id="ovStart"><div class="card">
     <div class="kw"><img id="sImg" alt=""></div>
-    <span class="tag">Prototype</span>
+    <span class="tag">Nouveau</span>
     <h1>Kashy Jet</h1>
-    <p class="lead">Pilote le jet de Kashy à travers 3 mondes et abats les pièges qui menacent ton argent.</p>
+    <p class="lead" id="sLead">Pilote le jet de Kashy à travers 3 mondes et abats les pièges qui menacent ton argent.</p>
     <ul class="worlds">
-      <li><i class="dot" style="--c:#FF4D6D"></i><div><b>La Ville des arnaques</b><span>Boss : le Roi du Phishing</span></div></li>
-      <li><i class="dot" style="--c:#2BB8FF"></i><div><b>La Bourse en folie</b><span>Boss : le Krach</span></div></li>
-      <li><i class="dot" style="--c:#19E3B1"></i><div><b>Crypto-land</b><span>Boss : la Pyramide de Ponzi</span></div></li>
+      <li id="w0"><i class="dot" style="--c:#FF4D6D"></i><div><b>La Ville des arnaques</b><span>Boss : le Roi du Phishing</span></div></li>
+      <li id="w1"><i class="dot" style="--c:#2BB8FF"></i><div><b>La Bourse en folie</b><span>Boss : le Krach</span></div></li>
+      <li id="w2"><i class="dot" style="--c:#19E3B1"></i><div><b>Crypto-land</b><span>Boss : la Pyramide de Ponzi</span></div></li>
     </ul>
+    <p class="tix" id="sTix1"></p>
     <button class="btn" id="bStart">Décoller</button>
-    <p class="hint">Glisse le doigt pour piloter. Le tir est automatique.</p>
+    <a class="btn" id="sBack" href="../index.html" hidden>Retour à Kash Quest</a>
+    <p class="hint" id="sHint">Glisse le doigt pour piloter. Le tir est automatique.</p>
   </div></div>
 
   <div class="ov" id="ovPause" hidden><div class="card">
@@ -171,19 +179,67 @@ body.boss .bossbar{opacity:1;transform:none}
     <div class="sub" id="eSub"></div>
     <div class="xp" id="eXp"></div>
     <p class="lesson" id="eTip"></p>
+    <p class="tix" id="sTix2"></p>
     <button class="btn" id="bAgain">Rejouer</button>
     <a class="btn2" href="../index.html">Retour à Kash Quest</a>
   </div></div>
 </div>
 <script>
 'use strict';
-/* Kashy Jet : prototype de shoot'em up vertical pour Kash Quest.
+/* Kashy Jet : shoot'em up vertical de Kash Quest.
    Rendu canvas en haute définition, sprites dessinés une fois puis réutilisés, lumière additive. */
 const $=id=>document.getElementById(id);
 const stage=$('stage'),cv=$('c'),ctx=cv.getContext('2d');
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const cl=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let W=420,H=780,SC=1,DPR=1,vign=null;
+/* ---------- langue ---------- */
+const LANG=(()=>{let l=null;try{l=new URLSearchParams(location.search).get('lang');}catch(e){}if(!l){try{l=JSON.parse(localStorage.getItem('kq_v1')||'{}').lang}catch(e){}}return l==='en'||l==='es'?l:'fr';})();
+const LOC=LANG==='en'?'en-GB':LANG==='es'?'es-ES':'fr-FR',nf=v=>Math.round(v).toLocaleString(LOC);
+const D={
+"Retour à Kash Quest":["Back to Kash Quest","Volver a Kash Quest"],"Puissance de tir":["Firepower","Potencia de fuego"],"pts":["pts","pts"],"Pause":["Pause","Pausa"],
+"Intérêts composés":["Compound interest","Interés compuesto"],"Épargne":["Savings","Ahorro"],"Nouveau":["New","Nuevo"],
+"Pilote le jet de Kashy à travers 3 mondes et abats les pièges qui menacent ton argent.":["Fly Kashy's jet across 3 worlds and shoot down the traps that threaten your money.","Pilota el jet de Kashy por 3 mundos y derriba las trampas que amenazan tu dinero."],
+"La Ville des arnaques":["Scam City","La Ciudad de las estafas"],"La Bourse en folie":["Stock Market Madness","La Bolsa enloquecida"],"Crypto-land":["Crypto-land","Cripto-land"],
+"Boss : le Roi du Phishing":["Boss: the Phishing King","Jefe: el Rey del Phishing"],"Boss : le Krach":["Boss: the Crash","Jefe: el Crac"],"Boss : la Pyramide de Ponzi":["Boss: the Ponzi Pyramid","Jefe: la Pirámide de Ponzi"],
+"Le Roi du Phishing":["The Phishing King","El Rey del Phishing"],"Le Krach":["The Crash","El Crac"],"La Pyramide de Ponzi":["The Ponzi Pyramid","La Pirámide de Ponzi"],
+"Décoller":["Take off","Despegar"],"Glisse le doigt pour piloter. Le tir est automatique.":["Slide your finger to fly. Shooting is automatic.","Desliza el dedo para pilotar. El disparo es automático."],
+"Ton jet t'attend.":["Your jet is waiting.","Tu jet te espera."],"Reprendre":["Resume","Seguir"],"Quitter vers Kash Quest":["Quit to Kash Quest","Salir a Kash Quest"],
+"Boss battu":["Boss defeated","Jefe derrotado"],"points":["points","puntos"],"vies":["lives","vidas"],"Niveau suivant":["Next level","Siguiente nivel"],"Rejouer":["Play again","Jugar otra vez"],
+"Niveau §1 sur 3":["Level §1 of 3","Nivel §1 de 3"],"Boss en approche":["Boss incoming","Jefe a la vista"],"§1 est tombé":["§1 is down","§1 ha caído"],"§1 est tombée":["§1 is down","§1 ha caído"],
+"Le Roi du Phishing envoie de faux messages pour voler tes codes. Une banque ne te demande jamais ton mot de passe par SMS ou par mail.":["The Phishing King sends fake messages to steal your codes. A bank never asks for your password by text or email.","El Rey del Phishing envía mensajes falsos para robar tus códigos. Un banco nunca te pide tu contraseña por SMS ni por correo."],
+"Un krach, c'est une chute brutale des prix. Ceux qui paniquent vendent au plus bas. Ceux qui sont diversifiés et patients encaissent mieux le choc.":["A crash is a sudden drop in prices. People who panic sell at the bottom. People who are diversified and patient handle the shock better.","Un crac es una caída brutal de los precios. Quien entra en pánico vende en el peor momento. Quien está diversificado y es paciente aguanta mejor el golpe."],
+"Une pyramide de Ponzi paie les anciens avec l'argent des nouveaux. Elle finit toujours par s'effondrer. Si on te promet de gros gains garantis, méfie-toi.":["A Ponzi pyramid pays early members with new members' money. It always collapses in the end. If someone promises you big guaranteed gains, be careful.","Una pirámide de Ponzi paga a los antiguos con el dinero de los nuevos. Siempre acaba derrumbándose. Si te prometen grandes ganancias garantizadas, desconfía."],
+"Gain garanti":["Guaranteed gain","Ganancia garantizada"],"Faux influenceur":["Fake influencer","Falso influencer"],"Bulle":["Bubble","Burbuja"],"Panique":["Panic","Pánico"],"Memecoin":["Memecoin","Memecoin"],"Rug pull":["Rug pull","Rug pull"],"Éclat de bulle":["Bubble shard","Trozo de burbuja"],
+"Diversification : ton tir s'élargit":["Diversification: wider shots","Diversificación: disparo más amplio"],"Intérêts composés : dégâts ×2":["Compound interest: ×2 damage","Interés compuesto: daño ×2"],"Épargne : bouclier activé":["Savings: shield on","Ahorro: escudo activado"],"+50 € mis de côté":["+€50 saved","+50 € ahorrados"],
+"Ton épargne a encaissé le choc":["Your savings took the hit","Tu ahorro aguantó el golpe"],"La pyramide se divise !":["The pyramid splits!","¡La pirámide se divide!"],"Le Krach s'emballe !":["The Crash speeds up!","¡El Crac se desata!"],"Le Roi du Phishing s'énerve !":["The Phishing King is angry!","¡El Rey del Phishing se enfada!"],
+"Les 3 boss sont tombés":["All 3 bosses are down","Los 3 jefes han caído"],"Ton jet est tombé":["Your jet went down","Tu jet ha caído"],"Niveau §1 réussi !":["Level §1 cleared!","¡Nivel §1 superado!"],"Nouveau record !":["New best!","¡Nuevo récord!"],"Record : §1":["Best: §1","Récord: §1"],"+§1 XP pour Kash Quest":["+§1 XP for Kash Quest","+§1 XP para Kash Quest"],
+"Tu as surtout été touché par « §1 ».":["You got hit most by “§1”.","Lo que más te golpeó fue «§1»."],
+"Un gain élevé et garanti, ça n'existe pas : c'est le signe d'une arnaque.":["A big, guaranteed gain doesn't exist: it's the sign of a scam.","Una ganancia alta y garantizada no existe: es la señal de una estafa."],
+"Un influenceur payé pour vanter un placement n'est pas un conseiller. Vérifie toujours qui parle et pourquoi.":["An influencer paid to promote an investment is not an adviser. Always check who is talking and why.","Un influencer pagado para promocionar una inversión no es un asesor. Comprueba siempre quién habla y por qué."],
+"Une bulle, c'est un prix qui monte bien plus vite que la valeur réelle. Quand elle éclate, ça fait mal.":["A bubble is a price rising much faster than the real value. When it bursts, it hurts.","Una burbuja es un precio que sube mucho más rápido que el valor real. Cuando estalla, duele."],
+"Vendre dans la panique, c'est souvent vendre au plus bas. Garde ton calme et ton plan.":["Selling in a panic often means selling at the bottom. Keep calm and stick to your plan.","Vender con pánico suele ser vender en el peor momento. Mantén la calma y tu plan."],
+"Diversifier et rester patient, ça protège ton argent.":["Diversifying and staying patient protects your money.","Diversificar y ser paciente protege tu dinero."],
+"Pour ouvrir « §1 », termine la leçon « §2 » dans Kash Quest.":["To open “§1”, finish the lesson “§2” in Kash Quest.","Para abrir «§1», termina la lección «§2» en Kash Quest."],
+"Se débloque avec la leçon « §1 »":["Unlocks with the lesson “§1”","Se desbloquea con la lección «§1»"],
+"Kashy Jet est verrouillé. Pour le débloquer, termine la leçon « §1 » dans Kash Quest.":["Kashy Jet is locked. To unlock it, finish the lesson “§1” in Kash Quest.","Kashy Jet está bloqueado. Para desbloquearlo, termina la lección «§1» en Kash Quest."],
+"Les arnaques en ligne":["Online scams","Las estafas en internet"],"C'est quoi la Bourse ?":["What is the stock market?","¿Qué es la Bolsa?"],"Risque et rendement":["Risk and return","Riesgo y rentabilidad"],
+"Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !":["You played §1 games today. Come back tomorrow, and keep up your lessons in the meantime!","Has jugado §1 partidas hoy. Vuelve mañana y, mientras tanto, sigue con tus lecciones."],
+"Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.":["No games left. Finish a lesson in Kash Quest to earn one.","No te quedan partidas. Termina una lección en Kash Quest para ganar una."],
+"Mode démo : parties illimitées.":["Demo mode: unlimited games.","Modo demo: partidas ilimitadas."],
+"Toutes les leçons sont faites : §1 parties par jour. Aujourd'hui : §2 sur §3.":["All lessons done: §1 games a day. Today: §2 of §3.","Todas las lecciones hechas: §1 partidas al día. Hoy: §2 de §3."],
+"Parties disponibles : §1. Aujourd'hui : §2 sur §3.":["Games available: §1. Today: §2 of §3.","Partidas disponibles: §1. Hoy: §2 de §3."],
+"1 leçon terminée = 1 partie.":["1 lesson finished = 1 game.","1 lección terminada = 1 partida."]};
+const tt=(s,...a)=>{let r=LANG!=='fr'&&D[s]?D[s][LANG==='en'?0:1]:s;a.forEach((v,i)=>{r=r.split('§'+(i+1)).join(String(v))});return r;};
+function trStatic(){if(LANG==='fr')return;document.documentElement.lang=LANG;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){const t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,tt(t));}
+  for(const a of['aria-label','title'])for(const el of document.querySelectorAll('['+a+']')){const t=el.getAttribute(a);if(D[t])el.setAttribute(a,tt(t));}}
+/* ---------- verrous : le jeu s'ouvre avec une leçon, et chaque niveau suivant aussi ---------- */
+const KQ=(()=>{try{return JSON.parse(localStorage.getItem('kq_v1')||'null')}catch(e){return null}})();
+const FREE=!!(KQ&&KQ.openAll),LT={17:'Les arnaques en ligne',0:"C'est quoi la Bourse ?",2:'Risque et rendement'};
+const kdone=i=>!KQ||FREE||!!(KQ.done&&KQ.done['quiz:'+i]);
+const LOCK=!kdone(17),UNK=[null,0,2],UNL=[true,kdone(0),kdone(2)];
+
 const PS=.95; // échelle du jet
 
 /* ---------- Kashy ---------- */
@@ -253,6 +309,24 @@ const FOE={
  rug:{hp:4,r:18,sp:80,c:'#1FC77A',lab:'Rug pull',pts:25,tele:1,shoot:2.2}};
 const PUPS={D:{c:'#F2DC8A',t:"Diversification : ton tir s'élargit"},X:{c:'#3DDC97',t:'Intérêts composés : dégâts ×2'},S:{c:'#5FD4FF',t:'Épargne : bouclier activé'},E:{c:'#FFC233',t:'+50 € mis de côté'}};
 
+/* ---------- tickets : mêmes clés que Kashy Run, le quota de 5 parties par jour est commun aux deux jeux ---------- */
+const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();})();
+const TIX_MAX=5,ALL=LS.get('kq_arc_all')==='1';
+if(LS.get('kq_arc_tix')===null)LS.set('kq_arc_tix','1');
+const tix=()=>Math.max(0,+LS.get('kq_arc_tix')||0);
+const dayN=()=>{try{const o=JSON.parse(LS.get('kq_arc_day')||'{}');return o.d===TODAY?(+o.n||0):0}catch(e){return 0}};
+function canPlay(){if(LOCK)return tt('Kashy Jet est verrouillé. Pour le débloquer, termine la leçon « §1 » dans Kash Quest.',tt(LT[17]));if(FREE)return '';
+  if(dayN()>=TIX_MAX)return tt("Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !",TIX_MAX);
+  if(!ALL&&tix()<1)return tt('Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.');return '';}
+function useTicket(){if(FREE)return;if(!ALL)LS.set('kq_arc_tix',String(tix()-1));LS.set('kq_arc_day',JSON.stringify({d:TODAY,n:dayN()+1}));}
+function tixInfo(){const no=canPlay(),t=FREE?tt('Mode démo : parties illimitées.'):no?no:ALL?tt("Toutes les leçons sont faites : §1 parties par jour. Aujourd'hui : §2 sur §3.",TIX_MAX,dayN(),TIX_MAX):tt("Parties disponibles : §1. Aujourd'hui : §2 sur §3.",tix(),dayN(),TIX_MAX)+' '+tt('1 leçon terminée = 1 partie.');
+  for(const id of['sTix1','sTix2']){const e=$(id);e.textContent=LOCK&&id==='sTix1'?'':t;e.classList.toggle('no',!!no);}
+  for(const id of['bStart','bAgain'])$(id).classList.toggle('off',!!no);}
+function tryStart(){au();if(canPlay()){tixInfo();return;}useTicket();start();}
+function worldsInfo(){for(let i=0;i<3;i++){const li=$('w'+i),lk=!UNL[i];li.classList.toggle('lk',lk);
+    if(lk){li.querySelector('span').textContent=tt('Se débloque avec la leçon « §1 »',tt(LT[UNK[i]]));if(!li.querySelector('.lki')){const k=document.createElement('i');k.className='lki';k.textContent='🔒';li.append(k);}}}
+  if(LOCK){$('sLead').textContent=tt('Kashy Jet est verrouillé. Pour le débloquer, termine la leçon « §1 » dans Kash Quest.',tt(LT[17]));$('bStart').hidden=true;$('sHint').hidden=true;$('sBack').hidden=false;}}
+
 /* ---------- sprites ---------- */
 const SHIP=mk(100,112,x=>{x.translate(50,54);
   const wg=x.createLinearGradient(0,-12,0,32);wg.addColorStop(0,'#2E4DA6');wg.addColorStop(1,'#0E1A44');x.fillStyle=wg;
@@ -294,8 +368,8 @@ const DRAW={
 };
 let FS={},LSP={},PSC={},EB={};
 function fSprite(k){if(FS[k])return FS[k];const R=FOE[k].r,S=R*2+12;return FS[k]=mk(S,S,x=>{x.translate(S/2,S/2);DRAW[k](x,R);});}
-function lSprite(k){if(LSP[k])return LSP[k];const F=FOE[k],t=document.createElement('canvas').getContext('2d');t.font=F8(9.5);const w=Math.ceil(t.measureText(F.lab).width)+22,h=17;
-  return LSP[k]=mk(w,h,x=>{rr(x,.5,.5,w-1,h-1,8);x.fillStyle='rgba(8,16,42,.74)';x.fill();x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1;x.stroke();x.fillStyle=F.c;x.beginPath();x.arc(9,h/2,2.8,0,7);x.fill();x.fillStyle='#EEF1FA';x.font=F8(9.5);x.textBaseline='middle';x.fillText(F.lab,15,h/2+.5);});}
+function lSprite(k){if(LSP[k])return LSP[k];const F=FOE[k],t=document.createElement('canvas').getContext('2d');t.font=F8(9.5);const w=Math.ceil(t.measureText(tt(F.lab)).width)+22,h=17;
+  return LSP[k]=mk(w,h,x=>{rr(x,.5,.5,w-1,h-1,8);x.fillStyle='rgba(8,16,42,.74)';x.fill();x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1;x.stroke();x.fillStyle=F.c;x.beginPath();x.arc(9,h/2,2.8,0,7);x.fill();x.fillStyle='#EEF1FA';x.font=F8(9.5);x.textBaseline='middle';x.fillText(tt(F.lab),15,h/2+.5);});}
 function pSprite(k){if(PSC[k])return PSC[k];const c=PUPS[k].c;return PSC[k]=mk(32,32,x=>{x.translate(16,16);const g=x.createRadialGradient(-4,-6,1,0,0,14);g.addColorStop(0,'rgba(255,255,255,.4)');g.addColorStop(.5,'rgba(20,36,84,.88)');g.addColorStop(1,'rgba(10,20,50,.96)');x.fillStyle=g;x.beginPath();x.arc(0,0,13.5,0,7);x.fill();x.strokeStyle=c;x.lineWidth=1.8;x.stroke();
   x.fillStyle=c;x.strokeStyle=c;x.lineCap='round';x.lineJoin='round';
   if(k==='D'){x.lineWidth=2;for(const a of[-.6,0,.6]){const ex=Math.sin(a)*9,ey=5-Math.cos(a)*12;x.beginPath();x.moveTo(0,5);x.lineTo(ex,ey);x.stroke();x.beginPath();x.arc(ex,ey,1.8,0,7);x.fill();}}
@@ -366,7 +440,7 @@ function mkVign(){return mk(W,H,x=>{const g=x.createRadialGradient(W/2,H*.45,H*.
 /* ---------- état ---------- */
 let G=null,P=[],T=0,last=performance.now(),paused=false,trauma=0;
 function newGame(){G={lv:0,score:0,shown:0,lives:3,wep:1,dbl:0,shield:0,inv:0,cheer:0,x:W/2,y:H-140,tx:W/2,ty:H-140,bank:0,fire:0,sc:0,trail:0,bul:[],eb:[],foes:[],pups:[],tg:[],t:0,spawn:1.6,boss:null,warn:0,hitBy:{},kills:0,slow:0};P=[];startLevel();}
-function startLevel(){Object.assign(G,{t:0,spawn:1.6,boss:null,warn:0,bossDue:30+G.lv*4,foes:[],eb:[],bul:[],tg:[],hold:0});banner('Niveau '+(G.lv+1)+' sur 3',LV[G.lv].n);}
+function startLevel(){Object.assign(G,{t:0,spawn:1.6,boss:null,warn:0,bossDue:30+G.lv*4,foes:[],eb:[],bul:[],tg:[],hold:0});banner(tt('Niveau §1 sur 3',G.lv+1),tt(LV[G.lv].n));}
 
 /* ---------- commandes ---------- */
 const keys={};
@@ -436,20 +510,20 @@ function killFoe(f,silent){const F=FOE[f.k];G.score+=F.pts;G.kills++;boomFx(f.x,
   if(Math.random()<.12)drop(f.x,f.y);}
 function drop(x,y){const r=Math.random(),k=G.wep<4&&r<.35?'D':r<.55?'X':r<.72?'S':'E';G.pups.push({k,x,y,t:0});}
 function takePup(p){const k=p.k;SFX.pup();if(k==='D')G.wep=Math.min(4,G.wep+1);if(k==='X')G.dbl=10;if(k==='S')G.shield=1;if(k==='E')G.score+=50;
-  G.cheer=1.2;ring(G.x,G.y,PUPS[k].c,14,70);spark(G.x,G.y,PUPS[k].c,12,220);toast(PUPS[k].t,PUPS[k].c);}
+  G.cheer=1.2;ring(G.x,G.y,PUPS[k].c,14,70);spark(G.x,G.y,PUPS[k].c,12,220);toast(tt(PUPS[k].t),PUPS[k].c);}
 function hurt(src){if(G.inv>0||G.dead)return;
-  if(G.shield){G.shield=0;G.inv=1;ring(G.x,G.y,'#5FD4FF',30,110);spark(G.x,G.y,'#5FD4FF',18,260);toast("Ton épargne a encaissé le choc",'#5FD4FF');SFX.shield();return;}
+  if(G.shield){G.shield=0;G.inv=1;ring(G.x,G.y,'#5FD4FF',30,110);spark(G.x,G.y,'#5FD4FF',18,260);toast(tt('Ton épargne a encaissé le choc'),'#5FD4FF');SFX.shield();return;}
   G.lives--;G.inv=1.8;trauma=Math.min(1,trauma+.55);flash('hurt');SFX.hit();spark(G.x,G.y,'#FF4D6D',22,300);G.hitBy[src]=(G.hitBy[src]||0)+1;G.wep=Math.max(1,G.wep-1);G.dbl=0;
   if(G.lives<=0){G.dead=1;boomFx(G.x,G.y,'#5FD4FF',1);boomFx(G.x,G.y,'#F2DC8A',1);SFX.boom();G.slow=.8;G.eb=[];gameOver(false);}}
 
 const BS={phish:[150,100],crash:[170,128],ponzi:[176,140]};
 function spawnBoss(b){const s=BS[b.kind],hp=b.hp+G.lv*20;G.boss=Object.assign({},b,{w:s[0],h:s[1],x:W/2,y:-s[1],hp,max:hp,lag:hp,t:0,t0:0,cd:1.8,fl:0,raged:0,on:0});
-  $('bName').textContent=b.n;document.querySelector('.bossbar').style.setProperty('--bc',b.c);document.body.classList.add('boss');}
+  $('bName').textContent=tt(b.n);document.querySelector('.bossbar').style.setProperty('--bc',b.c);document.body.classList.add('boss');}
 function moveBoss(B,dt){B.t+=dt;if(B.fl>0)B.fl-=dt;const ty=H*.18+40;
   if(!B.on){B.y+=(ty-B.y)*Math.min(1,dt*2.2);if(Math.abs(ty-B.y)<3){B.on=1;B.t0=B.t;}return;}
-  const tt=B.t-B.t0;B.x=W/2+Math.sin(tt*.8)*(W/2-B.w/2-30);B.y=ty+Math.sin(tt*1.3)*8;
+  const bt=B.t-B.t0;B.x=W/2+Math.sin(bt*.8)*(W/2-B.w/2-30);B.y=ty+Math.sin(bt*1.3)*8;
   const rage=B.hp<B.max*.5;
-  if(rage&&!B.raged){B.raged=1;trauma=Math.min(1,trauma+.35);toast(B.kind==='ponzi'?'La pyramide se divise !':B.kind==='crash'?"Le Krach s'emballe !":"Le Roi du Phishing s'énerve !",B.c);if(B.kind==='ponzi')for(let i=0;i<4;i++)spawnFoe('meme');}
+  if(rage&&!B.raged){B.raged=1;trauma=Math.min(1,trauma+.35);toast(tt(B.kind==='ponzi'?'La pyramide se divise !':B.kind==='crash'?"Le Krach s'emballe !":"Le Roi du Phishing s'énerve !"),B.c);if(B.kind==='ponzi')for(let i=0;i<4;i++)spawnFoe('meme');}
   B.cd-=dt;if(B.cd>0)return;
   if(B.kind==='phish'){B.cd=rage?.85:1.25;for(let i=-2;i<=2;i++)eShot(B.x+i*18,B.y+B.h/2,i*60,230,B.n,'mail');if(rage)aim(B.x,B.y+B.h/2,260,B.n,'mail');}
   if(B.kind==='crash'){B.cd=rage?1:1.45;for(let c=0;c<(rage?3:2);c++)G.tg.push({x:30+Math.random()*(W-60),t:.6,src:B.n});}
@@ -458,18 +532,19 @@ function killBoss(){const B=G.boss;G.boss=null;document.body.classList.remove('b
   boomFx(B.x,B.y,B.c,1);for(let i=0;i<5;i++){const ox=(Math.random()-.5)*B.w,oy=(Math.random()-.5)*B.h;setTimeout(()=>{if(G)boomFx(B.x+ox,B.y+oy,i%2?'#F2DC8A':B.c,1);},110*i+80);}
   for(const b of G.eb)spark(b.x,b.y,'#F2DC8A',2,120);for(const f of G.foes)boomFx(f.x,f.y,FOE[f.k].c,0);G.eb=[];G.tg=[];G.foes=[];
   trauma=1;flash('white');SFX.boom();setTimeout(SFX.win,350);G.slow=1;G.hold=1;G.cheer=3;
-  const lastLv=G.lv>=LV.length-1;
-  setTimeout(()=>{if(!G||G.over)return;if(lastLv)return gameOver(true);
-    $('mT').textContent=B.n+(B.fem?' est tombée':' est tombé');$('mTip').textContent=LV[G.lv].tip;$('mScore').textContent=G.score.toLocaleString('fr-FR');$('mLives').textContent=G.lives;$('ovMid').hidden=false;},1500);}
+  const lastLv=G.lv>=LV.length-1,nextLk=!lastLv&&!UNL[G.lv+1];
+  setTimeout(()=>{if(!G||G.over)return;if(lastLv||nextLk)return gameOver(lastLv?'win':'part');
+    $('mT').textContent=tt(B.fem?'§1 est tombée':'§1 est tombé',tt(B.n));$('mTip').textContent=tt(LV[G.lv].tip);$('mScore').textContent=nf(G.score);$('mLives').textContent=G.lives;$('ovMid').hidden=false;},1500);}
 function gameOver(win){if(G.over)return;G.over=1;document.body.classList.remove('playing','boss');
   const xp=Math.min(40,5+Math.floor(G.score/60));LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+xp));
   const prev=+LS.get('kq_jet_best')||0,best=Math.max(prev,G.score);LS.set('kq_jet_best',String(best));
   kimg($('eImg'),win?'celebrate':'worried');
-  $('eT').textContent=win?'Les 3 boss sont tombés':'Ton jet est tombé';
-  $('eSub').textContent=G.score>prev&&G.score>0?'Nouveau record !':'Record : '+best.toLocaleString('fr-FR');
-  $('eXp').textContent='+'+xp+' XP pour Kash Quest';
+  $('eT').textContent=win==='part'?tt('Niveau §1 réussi !',G.lv+1):win?tt('Les 3 boss sont tombés'):tt('Ton jet est tombé');
+  $('eSub').textContent=G.score>prev&&G.score>0?tt('Nouveau record !'):tt('Record : §1',nf(best));
+  $('eXp').textContent=tt('+§1 XP pour Kash Quest',xp);
   const top=Object.entries(G.hitBy).sort((a,b)=>b[1]-a[1])[0];
-  $('eTip').textContent=win?LV[2].tip:top?'Tu as surtout été touché par « '+top[0]+' ». '+lesson(top[0]):LV[G.lv].tip;
+  $('eTip').textContent=win==='part'?tt(LV[G.lv].tip)+' '+tt('Pour ouvrir « §1 », termine la leçon « §2 » dans Kash Quest.',tt(LV[G.lv+1].n),tt(LT[UNK[G.lv+1]])):win?tt(LV[2].tip):top?tt('Tu as surtout été touché par « §1 ».',tt(top[0]))+' '+tt(lesson(top[0])):tt(LV[G.lv].tip);
+  tixInfo();
   $('eScore').textContent='0';
   const sc=G.score;setTimeout(()=>{$('ovEnd').hidden=false;countUp($('eScore'),sc);},win?300:1200);}
 function lesson(s){
@@ -479,7 +554,7 @@ function lesson(s){
   if(/Panique/.test(s))return "Vendre dans la panique, c'est souvent vendre au plus bas. Garde ton calme et ton plan.";
   if(/Krach/.test(s))return LV[1].tip;if(/Rug|Memecoin|Ponzi/.test(s))return LV[2].tip;
   return 'Diversifier et rester patient, ça protège ton argent.';}
-function countUp(el,v){const t0=performance.now();const f=now=>{const p=Math.min(1,(now-t0)/900),e=1-Math.pow(1-p,3);el.textContent=Math.round(v*e).toLocaleString('fr-FR');if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+function countUp(el,v){const t0=performance.now();const f=now=>{const p=Math.min(1,(now-t0)/900),e=1-Math.pow(1-p,3);el.textContent=nf(v*e);if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
 
 /* ---------- effets ---------- */
 function spark(x,y,c,n,pw){pw=pw||220;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=pw*(.3+Math.random()*.7);P.push({k:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.25+Math.random()*.35,ml:.6,c,w:1+Math.random()*1.6});}}
@@ -591,7 +666,7 @@ const JET='M12 2.5c1 0 1.7 2.6 1.9 5.2l7.6 5v2.1l-7.5-2.2-.4 4.9 2.6 1.9v1.6L12 
 const hc={};function hs(k,v,f){if(hc[k]!==v){hc[k]=v;f(v);}}
 function hudSync(){if(!document.body.classList.contains('playing'))return;
   G.shown+=(G.score-G.shown)*.2;if(Math.abs(G.score-G.shown)<.5)G.shown=G.score;
-  hs('sc',Math.round(G.shown),v=>$('hScore').textContent=v.toLocaleString('fr-FR'));
+  hs('sc',Math.round(G.shown),v=>$('hScore').textContent=nf(v));
   hs('lv',G.lives,v=>{$('hLives').innerHTML=[0,1,2].map(i=>'<svg viewBox="0 0 24 24"'+(i<v?' class="on"':'')+'><path d="'+JET+'"/></svg>').join('');});
   hs('wp',G.wep,v=>document.querySelectorAll('#hPips i').forEach((e,i)=>e.classList.toggle('on',i<v)));
   hs('x2',G.dbl>0,v=>$('cX2').hidden=!v);if(G.dbl>0)$('cX2').style.setProperty('--p',(G.dbl/10).toFixed(3));
@@ -599,10 +674,11 @@ function hudSync(){if(!document.body.classList.contains('playing'))return;
   const B=G.boss;if(B){B.lag+=(B.hp-B.lag)*.07;$('bFill').style.width=Math.max(0,B.hp/B.max*100)+'%';$('bLag').style.width=Math.max(0,B.lag/B.max*100)+'%';hs('bp',Math.max(0,Math.ceil(B.hp/B.max*100)),v=>$('bPct').textContent=v+' %');}}
 let bnT=0;function banner(k,t,cls){const b=$('banner');$('bnK').textContent=k;$('bnT').textContent=t;b.className='banner '+(cls||'');void b.offsetWidth;b.classList.add('on');clearTimeout(bnT);bnT=setTimeout(()=>b.classList.remove('on'),2200);}
 let tsT=0;function toast(t,c){const e=$('toast');e.style.setProperty('--c',c||'#F2DC8A');$('tsTx').textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tsT);tsT=setTimeout(()=>e.classList.remove('on'),2000);}
-function warnOn(b){const w=$('warn');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');banner('Boss en approche',b.n,'danger');SFX.warn();}
+function warnOn(b){const w=$('warn');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');banner(tt('Boss en approche'),tt(b.n),'danger');SFX.warn();}
 function flash(k){const f=$('flash');f.className='';void f.offsetWidth;f.className=k;}
 function start(){au();for(const id of['ovStart','ovEnd','ovMid','ovPause'])$(id).hidden=true;paused=false;for(const k in hc)delete hc[k];newGame();document.body.classList.add('playing');document.body.classList.remove('boss');}
-$('bStart').addEventListener('click',start);$('bAgain').addEventListener('click',start);
+$('bStart').addEventListener('click',tryStart);$('bAgain').addEventListener('click',tryStart);
+trStatic();worldsInfo();tixInfo();
 $('bNext').addEventListener('click',()=>{$('ovMid').hidden=true;G.lv++;startLevel();SFX.lv();});
 $('bPause').addEventListener('click',togglePause);$('bResume').addEventListener('click',togglePause);
 if(document.fonts){['600','700','800'].forEach(w=>document.fonts.load(w+' 12px Manrope'));document.fonts.ready.then(()=>{FS={};LSP={};PSC={};EB={};tileFor='';});}
