@@ -29,7 +29,8 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Traductions : `I18N` est indexé par les phrases françaises. Une nouvelle phrase n'est pas traduite en anglais et en espagnol tant qu'on n'ajoute pas sa ligne.
 - Les niveaux au-dessus de la classe choisie sont verrouillés. Le Mode démo (Moi, puis Réglages) ouvre tout.
 - La liste complète des épisodes (`.series`) ne s'affiche que si `V.pfull` est vrai.
-- Le chat filtre les liens et les numéros côté navigateur seulement. Un vrai filtrage demanderait une règle côté Supabase.
+- Chat : le filtre existe dans l'app (`msgOK`) ET sur Supabase (`kq_txt_bad`, appelé par `kq_chat_post2`). Les deux listes de mots doivent rester identiques. Migration : `supabase/moderation_chat.sql`.
+- Signalements : `kq_chat_report2` (joueur identifié) remplit `kq_reports`. 3 messages signalés par au moins 2 joueurs en 7 jours = sourdine (`kq_muted`). Messages effacés après 30 jours (90 jours s'ils sont signalés). Pour modérer : dans Supabase, SQL Editor, `select * from kq_moderation;`. Le blocage d'un joueur reste dans l'app (`G.blk`).
 - Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif, vidéos comprises.
 
 ## Tester en local
