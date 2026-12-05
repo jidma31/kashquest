@@ -15,6 +15,8 @@ declare
   bad_tok text[] := array['con','cons','cul','culs','bite','zob','pute','putes','salop','pd','tg','nique','niques','chier','chiasse','pisse','sex','dick','cock','ass','rape','isis'];
   apps text[] := array['snap','snapchat','insta','instagram','whatsapp','tiktok','discord','telegram','facebook','skype','kik','wechat','signal','youtube'];
 begin
+  -- mal-être : pas publié, l'app affiche une carte d'aide (3114, Fil Santé Jeunes)
+  if (' ' || regexp_replace(n, '[^a-z]+', ' ', 'g') || ' ') ~ '(suicid| veux mourir | envie de mourir | me tuer | me foutre en l air | envie d en finir | veux en finir | metre fin a mes jours | me pendre | plus envie de vivre |scarifi| me faire du mal | kil myself | want to die | end my life | self harm | hurt myself | cut myself | quiero morir |matarme| no quiero vivir | quitarme la vida | hacerme dano )' or regexp_replace(n, '[^a-z]', '', 'g') ~ '(suicid|scarifi|matarme)' then return 'aide'; end if;
   if t ~ '[<>]' then return 'caracteres'; end if;
   if t ~* '(@|https?:|www\.|\.(com|fr|net|org|io|gg)\M)' or t ~ '(\d[\s.\-]*){6,}' then return 'lien'; end if;
   toks := array_remove(regexp_split_to_array(n, '[^a-z]+'), '');
