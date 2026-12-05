@@ -43,7 +43,7 @@ body.playing .ing{display:flex!important}
 .chip{height:28px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#1b1f5e}
 .chip.lvl{color:#e7d6ff;border-color:rgba(180,91,255,.5);box-shadow:0 0 12px rgba(180,91,255,.35)}
-.msg{position:absolute;z-index:4;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#1b1f5e;font-weight:700;font-size:14px;padding:7px 16px;border-radius:99px;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.msg{position:absolute;z-index:4;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#1b1f5e;font-weight:700;font-size:14px;padding:7px 16px;border-radius:99px;opacity:0;transition:opacity .2s;white-space:normal;text-align:center;line-height:1.3;max-width:92%;width:max-content;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:18px}
 .msg.on{opacity:1}
 .banner{position:absolute;z-index:5;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .banner.on{opacity:1;transform:none}
@@ -101,6 +101,10 @@ body.playing .ing{display:flex!important}
 @keyframes fxf{0%{opacity:1}100%{opacity:0}}
 @keyframes pulse{from{opacity:.25}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.defi{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.45);color:#ffb3c2;font-size:13.5px;font-weight:800}
+.defi[hidden]{display:none}
+.share{display:block;width:100%;margin-top:10px;min-height:48px;border-radius:16px;border:1.5px solid rgba(255,194,51,.55);background:rgba(255,194,51,.08);color:#ffc233;font:800 15px Poppins,sans-serif;cursor:pointer}
+.share:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -129,6 +133,7 @@ body.playing .ing{display:flex!important}
     <h1>Kashy Run</h1>
     <p class="lead">Cours sans fin. Plus tu tiens, plus ça va vite. Saute les arnaques, résiste aux envies, enchaîne les combos et bats ton record.</p>
     <div class="srec"><span id="sBest"></span><span id="sLvl"></span></div>
+    <p class="defi" id="sDefi" hidden></p>
     <p class="daily" id="sDaily"></p>
     <p class="worlds" id="sWorlds"></p>
     <p class="tix" id="sTix1"></p>
@@ -140,8 +145,11 @@ body.playing .ing{display:flex!important}
       <div><i style="background:#ff5a5f;color:#fff">×</i>Arnaque : tu perds une vie</div>
       <div><i style="background:#5bc8ff">B</i>Bouclier esprit critique : bloque une arnaque</div>
       <div><i style="background:#c38bff">A</i>Aimant épargne auto : attire les pièces</div>
+      <div><i style="background:#ff7a1a">↓</i>Pub suspendue (Ville) : glisse dessous</div>
+      <div><i style="background:#ff3b5c;color:#fff">▮</i>Bougie du krach (Bourse) : double saut</div>
+      <div><i style="background:#00ffc8">⊔</i>Rug pull (Crypto-land) : saute le trou</div>
     </div>
-    <p class="note">Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Argent virtuel. Les intérêts sont exagérés pour le jeu.</p>
+    <p class="note">Touche l'écran (ou Espace) pour sauter, deux fois pour un double saut. Glisse le doigt vers le bas (ou flèche du bas) pour glisser. Argent virtuel. Les intérêts sont exagérés pour le jeu.</p>
     <a class="back" href="../">← Retour à Kash Quest</a>
   </div></div>
   <div class="ov" id="ovShop" hidden><div class="card">
@@ -155,8 +163,10 @@ body.playing .ing{display:flex!important}
     <div class="big" id="eScore">0</div>
     <div class="sub" id="eSub"></div>
     <div class="elvl" id="eLvl"></div>
+    <p class="defi" id="eDefi" hidden></p>
     <p class="tix" id="sTix2"></p>
     <div class="row2b"><button class="btn" id="bAgain">Rejouer</button><button class="btn2" id="bShop2">Boutique</button></div>
+    <button class="share" id="bShare">Défier un ami</button>
     <div class="stats" style="margin-top:16px">
       <div><span>Argent final</span><b id="sMoney">0 €</b></div>
       <div><span>Dont intérêts</span><b id="sInt">0 €</b></div>
@@ -216,7 +226,7 @@ const D={
 "Classique":["Classic","Clásico"],"Néon":["Neon","Neón"],"Lave":["Lava","Lava"],"Menthe":["Mint","Menta"],"Or":["Gold","Oro"],"Galaxie":["Galaxy","Galaxia"],
 "Évite §1 arnaques":["Dodge §1 scams","Esquiva §1 estafas"],"Résiste à §1 envies":["Resist §1 impulse buys","Resiste a §1 caprichos"],"Attrape §1 tirelires":["Grab §1 piggy banks","Atrapa §1 huchas"],
 "Ramasse §1 pièces":["Collect §1 coins","Recoge §1 monedas"],
-"Pause":["Pause","Pausa"],"Mode infini":["Endless mode","Modo infinito"],"Cours sans fin. Plus tu tiens, plus ça va vite. Saute les arnaques, résiste aux envies, enchaîne les combos et bats ton record.":["Run forever. The longer you last, the faster it gets. Jump the scams, resist temptations, chain combos and beat your best.","Corre sin fin. Cuanto más aguantas, más rápido va. Salta las estafas, resiste a los caprichos, encadena combos y bate tu récord."],"Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Argent virtuel. Les intérêts sont exagérés pour le jeu.":["Tap the screen, click or press Space to jump. Double jump works. Virtual money. Interest is exaggerated for the game.","Toca la pantalla, haz clic o pulsa Espacio para saltar. Puedes hacer doble salto. Dinero virtual. Los intereses están exagerados para el juego."],"Quitter vers Kash Quest":["Quit to Kash Quest","Salir a Kash Quest"],"Retour à Kash Quest":["Back to Kash Quest","Volver a Kash Quest"],"pts":["pts","pts"],"Niveau §1":["Level §1","Nivel §1"],"Record §1":["Best §1","Récord §1"],"Record : §1 pts":["Best: §1 pts","Récord: §1 pts"],"Record : §1":["Best: §1","Récord: §1"],"Meilleur : niveau §1":["Best: level §1","Mejor: nivel §1"],"Vitesse +§1 %":["Speed +§1%","Velocidad +§1 %"],"Tu bats ton record":["You're beating your best","Estás batiendo tu récord"],"COMBO ×§1":["COMBO ×§1","COMBO ×§1"],"Combo perdu":["Combo lost","Combo perdido"],"CHAUD !":["CLOSE ONE!","¡POR LOS PELOS!"],"Ancien record : §1":["Previous best: §1","Récord anterior: §1"],"Niveau §1 atteint":["Reached level §1","Nivel §1 alcanzado"],"Reprendre":["Resume","Seguir"],"Respire. Ton argent t'attend.":["Breathe. Your money is waiting.","Respira. Tu dinero te espera."],
+"Pause":["Pause","Pausa"],"Pub suspendue (Ville) : glisse dessous":["Hanging ad (City): slide under","Anuncio colgante (Ciudad): deslízate debajo"],"Bougie du krach (Bourse) : double saut":["Crash candle (Stock Market): double jump","Vela del crac (Bolsa): doble salto"],"Rug pull (Crypto-land) : saute le trou":["Rug pull (Crypto-land): jump the hole","Rug pull (Cripto-land): salta el agujero"],"Touche l'écran (ou Espace) pour sauter, deux fois pour un double saut. Glisse le doigt vers le bas (ou flèche du bas) pour glisser. Argent virtuel. Les intérêts sont exagérés pour le jeu.":["Tap the screen (or Space) to jump, twice for a double jump. Swipe down (or down arrow) to slide. Virtual money. Interest is exaggerated for the game.","Toca la pantalla (o Espacio) para saltar, dos veces para un doble salto. Desliza hacia abajo (o flecha abajo) para deslizarte. Dinero virtual. Los intereses están exagerados para el juego."],"Une pub suspendue arrive : glisse le doigt vers le bas pour passer dessous !":["A hanging ad is coming: swipe down to slide under it!","Llega un anuncio colgante: ¡desliza hacia abajo para pasar por debajo!"],"Une bougie du krach : fais un double saut !":["A crash candle: double jump!","Una vela del crac: ¡haz un doble salto!"],"Un trou rug pull : saute par-dessus !":["A rug pull hole: jump over it!","Un agujero rug pull: ¡sáltalo!"],"Bloqué ! Ton esprit critique a repéré le piège.":["Blocked! Your critical thinking spotted the trap.","¡Bloqueado! Tu espíritu crítico detectó la trampa."],"Fausse urgence ! Glisse dessous la prochaine fois.":["Fake urgency! Slide under it next time.","¡Falsa urgencia! La próxima vez deslízate debajo."],"Krach ! Fais un double saut pour passer.":["Crash! Double jump to get over.","¡Crac! Haz un doble salto para pasar."],"Rug pull ! Saute par-dessus les trous.":["Rug pull! Jump over the holes.","¡Rug pull! Salta los agujeros."],"Ton bouclier t'a rattrapé !":["Your shield caught you!","¡Tu escudo te ha salvado!"],"Bien glissé !":["Nice slide!","¡Buen deslizamiento!"],"Krach évité !":["Crash dodged!","¡Crac esquivado!"],"Rug pull évité !":["Rug pull dodged!","¡Rug pull esquivado!"],"Défi relevé !":["Challenge beaten!","¡Reto superado!"],"Tu as battu ton ami":["You beat your friend","Has ganado a tu amigo"],"À battre §1":["To beat §1","A batir §1"],"Défi d'un ami : §1 points à battre":["A friend's challenge: beat §1 points","Reto de un amigo: bate §1 puntos"],"Défi relevé : tu as battu ton ami !":["Challenge beaten: you beat your friend!","Reto superado: ¡has ganado a tu amigo!"],"Encore §1 points pour battre ton ami.":["§1 more points to beat your friend.","Te faltan §1 puntos para ganar a tu amigo."],"Défier un ami":["Challenge a friend","Retar a un amigo"],"J'ai fait §1 points sur Kashy Run (niveau §2). Tu me bats ?":["I scored §1 points on Kashy Run (level §2). Can you beat me?","He hecho §1 puntos en Kashy Run (nivel §2). ¿Me ganas?"],"Lien copié : envoie-le à un ami !":["Link copied: send it to a friend!","Enlace copiado: ¡envíaselo a un amigo!"],"Copie ce lien et envoie-le à un ami :":["Copy this link and send it to a friend:","Copia este enlace y envíaselo a un amigo:"],"Mode infini":["Endless mode","Modo infinito"],"Cours sans fin. Plus tu tiens, plus ça va vite. Saute les arnaques, résiste aux envies, enchaîne les combos et bats ton record.":["Run forever. The longer you last, the faster it gets. Jump the scams, resist temptations, chain combos and beat your best.","Corre sin fin. Cuanto más aguantas, más rápido va. Salta las estafas, resiste a los caprichos, encadena combos y bate tu récord."],"Touche l'écran, clique ou appuie sur Espace pour sauter. Double saut possible. Argent virtuel. Les intérêts sont exagérés pour le jeu.":["Tap the screen, click or press Space to jump. Double jump works. Virtual money. Interest is exaggerated for the game.","Toca la pantalla, haz clic o pulsa Espacio para saltar. Puedes hacer doble salto. Dinero virtual. Los intereses están exagerados para el juego."],"Quitter vers Kash Quest":["Quit to Kash Quest","Salir a Kash Quest"],"Retour à Kash Quest":["Back to Kash Quest","Volver a Kash Quest"],"pts":["pts","pts"],"Niveau §1":["Level §1","Nivel §1"],"Record §1":["Best §1","Récord §1"],"Record : §1 pts":["Best: §1 pts","Récord: §1 pts"],"Record : §1":["Best: §1","Récord: §1"],"Meilleur : niveau §1":["Best: level §1","Mejor: nivel §1"],"Vitesse +§1 %":["Speed +§1%","Velocidad +§1 %"],"Tu bats ton record":["You're beating your best","Estás batiendo tu récord"],"COMBO ×§1":["COMBO ×§1","COMBO ×§1"],"Combo perdu":["Combo lost","Combo perdido"],"CHAUD !":["CLOSE ONE!","¡POR LOS PELOS!"],"Ancien record : §1":["Previous best: §1","Récord anterior: §1"],"Niveau §1 atteint":["Reached level §1","Nivel §1 alcanzado"],"Reprendre":["Resume","Seguir"],"Respire. Ton argent t'attend.":["Breathe. Your money is waiting.","Respira. Tu dinero te espera."],
 "Défi du jour":["Daily challenge","Reto del día"],"Défi du jour réussi ! +30 XP":["Daily challenge done! +30 XP","¡Reto del día cumplido! +30 XP"],
 "Défi du jour réussi ! +30 XP et +50 € dans ta cagnotte.":["Daily challenge done! +30 XP and +€50 in your savings.","¡Reto del día cumplido! +30 XP y +50 € en tu hucha."],
 "Défi du jour déjà réussi. Reviens demain !":["Daily challenge already done. Come back tomorrow!","Reto del día ya cumplido. ¡Vuelve mañana!"],
@@ -276,7 +286,7 @@ function tixInfo(){const no=canPlay(),t=FREE?tt('Mode démo : parties illimitée
 function tryStart(){const no=canPlay();if(no){tixInfo();return;}useTicket();start();}
 function dailyVal(){return {clean:G.clean,endmoney:Math.floor(G.money),pigs:G.pigs,tempt:G.tempt,world:G.lap*3+G.world+1,coins:G.coins}[DAILY.k]||0;}
 function dailyCheck(fin){if(!G||dailyDone()||G.tuto)return;if(DAILY.k==='endmoney'&&!fin)return;if(dailyVal()>=DAILY.t){LS.set('kashyrun_daily',TODAY);G.dailyWon=1;LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+30));bank+=50;LS.set('kashyrun_bank',String(bank));if(!fin){SFX.goal();banner={t:0,txt:tt('Défi du jour réussi ! +30 XP')};}}}
-function startInfo(){$('sBest').textContent=bestS?tt('Record : §1 pts',nf(bestS)):'';$('sLvl').textContent=bestL?tt('Meilleur : niveau §1',bestL):'';$('sDaily').textContent=tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+(dailyDone()?' ✓':' (+30 XP, +50 €)');
+function startInfo(){if(DEF){$('sDefi').hidden=false;$('sDefi').textContent=tt('Défi d\'un ami : §1 points à battre',nf(DEF));}$('sBest').textContent=bestS?tt('Record : §1 pts',nf(bestS)):'';$('sLvl').textContent=bestL?tt('Meilleur : niveau §1',bestL):'';$('sDaily').textContent=tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+(dailyDone()?' ✓':' (+30 XP, +50 €)');
   $('sWorlds').textContent=tt('Mondes')+CO+WORLDS.map((w,i)=>((UNL[i]?'✓ ':'🔒 ')+w.n).replace(/ /g,'\u00A0').replace(/-/g,'\u2011')).join(' · ')+(UNL.every(x=>x)?'':'. '+tt('Débloque les mondes avec les leçons de Kash Quest.'));}
 const WORLDS=[
  {n:'La Ville',sky:['#0d0b2e','#3a1f8f','#c2408f'],lay:['#2a1a6e','#21155c','#17104a'],win:['rgba(255,194,51,.35)','rgba(91,140,255,.55)'],grid:'#b45bff',sun:'255,194,51',
@@ -286,6 +296,14 @@ const WORLDS=[
  {n:'Crypto-land',sky:['#020f0c','#0b3d33','#19b38a'],lay:['#0c4a3e','#093a31','#062a24'],win:['rgba(0,255,200,.45)','rgba(255,59,212,.4)'],grid:'#00ffc8',sun:'0,255,200',
   scams:['MEMECOIN x1000','NFT MIRACLE','AIRDROP GRATUIT','DONNE TA CLÉ'],wants:[['NFT singe',30],['Jeton mème',15],['Skin rare',25],['Lootbox',20]]}];
 if(LANG!=='fr')WORLDS.forEach((w,i)=>{const o=WL[LANG][i];w.n=o.n;w.scams=o.scams;w.wants=w.wants.map((x,j)=>[o.wants[j],x[1]]);});
+const SIGL={fr:{bar:['OFFRE|LIMITÉE','DERNIÈRE|CHANCE','−90 %|VITE !','PLUS QUE|2 H !'],candle:'KRACH'},en:{bar:['LIMITED|OFFER','LAST|CHANCE','−90%|HURRY!','ONLY|2 H LEFT!'],candle:'CRASH'},es:{bar:['OFERTA|LIMITADA','ÚLTIMA|OCASIÓN','−90 %|¡CORRE!','¡SOLO|2 H!'],candle:'CRAC'}}[LANG];
+const EX2={bar:["Une « offre limitée » sert à te faire acheter vite, sans réfléchir. Prends le temps de comparer.","A “limited offer” is there to make you buy fast, without thinking. Take time to compare.","Una «oferta limitada» sirve para que compres rápido, sin pensar. Tómate tiempo para comparar."],
+ candle:["Un krach, c'est une chute brutale des cours. Ceux qui paniquent vendent au plus bas.","A crash is a sudden fall in prices. People who panic sell at the bottom.","Un crac es una caída brutal de los precios. Quien entra en pánico vende en el peor momento."],
+ gap:["Un rug pull : les créateurs d'une crypto disparaissent avec l'argent. Méfie-toi des projets inconnus.","A rug pull: a crypto's creators vanish with the money. Be wary of unknown projects.","Un rug pull: los creadores de una cripto desaparecen con el dinero. Desconfía de proyectos desconocidos."]};
+const ex2=k=>EX2[k]?EX2[k][LANG==='en'?1:LANG==='es'?2:0]:'';
+const SIGTIP={bar:'Une pub suspendue arrive : glisse le doigt vers le bas pour passer dessous !',candle:'Une bougie du krach : fais un double saut !',gap:'Un trou rug pull : saute par-dessus !'};
+/* Défi d'un ami : ?defi=score dans l'adresse. Aucun nom n'est lu dans l'adresse. */
+const DEF=(()=>{try{const v=parseInt(new URLSearchParams(location.search).get('defi'),10);return v>0&&v<1e8?v:0}catch(e){return 0}})();
 const OBJPOOL=[{k:'scam',l:'Évite §1 arnaques',t:5},{k:'tempt',l:'Résiste à §1 envies',t:3},{k:'pigs',l:'Attrape §1 tirelires',t:2},{k:'coins',l:'Ramasse §1 pièces',t:40},{k:'money',l:'Atteins §1 € en poche',t:80},{k:'pups',l:'Prends §1 bonus',t:2}];
 const parts=[],pops=[],trail=[];
 const STARS=Array.from({length:60},(_,i)=>({x:(i*137)%1000/1000,y:((i*71)%600)/1000*0.55,r:(i%3)*.5+.6,p:i}));
@@ -296,13 +314,13 @@ const ro=new ResizeObserver(size);ro.observe(cv);
 function audio(){if(muted)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC;}
 function beep(f1,f2,d,type='sine',vol=.15){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,a.currentTime);o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d);}
 const SFX={coin:()=>beep(880,1760,.09,'square',.05),jump:()=>beep(320,640,.12,'triangle',.09),pig:()=>{beep(520,1040,.12,'sine',.12);setTimeout(()=>beep(780,1560,.14,'sine',.12),90)},want:()=>beep(400,180,.25,'sawtooth',.06),hit:()=>beep(160,50,.35,'sawtooth',.15),over:()=>beep(400,100,.6,'triangle',.15),pup:()=>{beep(660,1320,.1,'square',.07);setTimeout(()=>beep(990,1980,.12,'square',.07),80)},block:()=>beep(1200,300,.2,'triangle',.12),goal:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f*1.01,.12,'square',.07),i*80))}};
-Object.assign(SFX,{combo:()=>{beep(660,990,.08,'square',.06);setTimeout(()=>beep(990,1480,.1,'square',.06),70)},lvl:()=>{[392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f*1.02,.16,'sawtooth',.045),i*65))},near:()=>{beep(1400,2400,.09,'sine',.09);setTimeout(()=>beep(1800,2900,.08,'sine',.07),60)}});
+Object.assign(SFX,{slide:()=>{beep(600,180,.18,'sawtooth',.05)},combo:()=>{beep(660,990,.08,'square',.06);setTimeout(()=>beep(990,1480,.1,'square',.06),70)},lvl:()=>{[392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f*1.02,.16,'sawtooth',.045),i*65))},near:()=>{beep(1400,2400,.09,'sine',.09);setTimeout(()=>beep(1800,2900,.08,'sine',.07),60)}});
 const BASS=[110,110,165,147,110,110,196,165];
 function music(dt){if(muted||!AC||!G||G.over)return;musicT-=dt;if(musicT<=0){musicT=Math.max(.13,.24-((G.lvl||1)-1)*.012);const f=BASS[musicI%8]*(G.world===1?1.12:G.world===2?1.26:1);beep(f,f,.18,'triangle',.035);if(musicI%2===0)beep(f*4,f*4,.05,'square',.012);musicI++;}}
 function burst(x,y,c,n,sp=180){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.5+Math.random()*.3,t:0,c,r:2+Math.random()*2.5});}}
 function pop(x,y,txt,c,big){pops.push({x,y,txt,c,t:0,big});}
 function pickObjs(){const p=[...OBJPOOL].sort(()=>Math.random()-.5).slice(0,3);return p.map(o=>({...o,v:0,done:false}));}
-function reset(){G={y:GY-R,vy:0,jumps:0,money:0,rate:0,lives:3,t:0,speed:260,ents:[],spawn:1,inv:0,interest:0,scam:0,tempt:0,pigs:0,coins:0,pups:0,acc:0,dist:0,over:false,sq:1,world:0,wt:0,lap:0,shield:0,magnet:0,dbl:0,objs:pickObjs(),clean:0,lockSaid:0,dailyWon:0,hits:[],buys:[],score:0,shown:0,mult:1,chain:0,lvl:1,rec:0};BEST0=bestS;parts.length=pops.length=trail.length=0;shake=0;slow=1;banner={t:0,txt:tt('Monde §1 : §2',1,WORLDS[0].n)};}
+function reset(){G={y:GY-R,vy:0,jumps:0,money:0,rate:0,lives:3,t:0,speed:260,ents:[],spawn:1,inv:0,interest:0,scam:0,tempt:0,pigs:0,coins:0,pups:0,acc:0,dist:0,over:false,sq:1,world:0,wt:0,lap:0,shield:0,magnet:0,dbl:0,objs:pickObjs(),clean:0,lockSaid:0,dailyWon:0,hits:[],buys:[],score:0,shown:0,mult:1,chain:0,lvl:1,rec:0,slide:0,falling:0,tipE:null,defBeat:0};BEST0=bestS;parts.length=pops.length=trail.length=0;shake=0;slow=1;banner={t:0,txt:tt('Monde §1 : §2',1,WORLDS[0].n)};}
 function addPts(v,x,y){const g=Math.round(v*G.mult);G.score+=g;if(x!=null)pop(x,y,'+'+g,G.mult>1?'#ffd54a':'#ffffff');return g;}
 function chainUp(){G.chain++;const m=Math.min(8,1+Math.floor(G.chain/4));if(m>G.mult){G.mult=m;pop(PX+70,G.y-125,tt('COMBO ×§1',m),'#ffd54a',1);SFX.combo();}}
 function comboLost(){if(G.mult>1)pop(PX+70,G.y-125,tt('Combo perdu'),'#ff9aa8',1);G.chain=0;G.mult=1;}
@@ -317,16 +335,28 @@ function hud(){const g=G;
   hs('l',g?Math.max(0,g.lives):3,v=>$('hLives').textContent='♥'.repeat(v)+'♡'.repeat(3-v));
   if(g){g.shown+=(g.score-g.shown)*.25;if(Math.abs(g.score-g.shown)<1)g.shown=g.score;}
   const sc=g?Math.floor(g.shown):0;hs('s',sc,v=>$('hScore').textContent=nf(v));
-  hs('b',Math.max(bestS,g&&!g.over?sc:0),v=>$('hBest').textContent=tt('Record §1',nf(v)));hs('bb',!!(g&&g.rec),v=>$('hBest').classList.toggle('beat',v));
+  hs('b',DEF&&!(g&&g.defBeat)&&g&&!g.over?'d':Math.max(bestS,g&&!g.over?sc:0),v=>$('hBest').textContent=v==='d'?tt('À battre §1',nf(DEF)):tt('Record §1',nf(v)));hs('bb',!!(g&&g.rec),v=>$('hBest').classList.toggle('beat',v));
   hs('x',g?g.mult:1,v=>{const m=$('hMult');m.hidden=v<2;m.textContent='×'+v;m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump');});
   hs('v',g?g.lvl:1,v=>$('hLvl').textContent=tt('Niveau §1',v));
   hs('low',!!(g&&!g.over&&g.lives===1),v=>document.body.classList.toggle('low',v));}
-function jump(){if(!G||G.over)return;if(G.jumps<2){G.vy=G.jumps?-560:-640;G.jumps++;G.sq=.7;SFX.jump();burst(PX,G.y+R,'rgba(255,255,255,.7)',6,90);}}
+function jump(){if(!G||G.over||G.falling)return;G.slide=0;if(G.jumps<2){G.vy=G.jumps?-560:-640;G.jumps++;G.sq=.7;SFX.jump();burst(PX,G.y+R,'rgba(255,255,255,.7)',6,90);}}
 function W_(){return WORLDS[G?G.world:0];}
 function scamAt(x,y,fly){const w=W_(),si=Math.floor(Math.random()*w.scams.length);G.ents.push({k:'scam',x,y,w:44,h:46,label:w.scams[si],si,wi:G.world,fly});}
+function sigAt(x){const k=['bar','candle','gap'][G.world];let e;
+  if(k==='bar'){const L=SIGL.bar;e={k,x,y:GY-30,w:64,label:L[Math.floor(Math.random()*L.length)]};}
+  else if(k==='candle')e={k,x,y:GY-55,w:26,h:110,label:SIGL.candle};
+  else e={k,x,y:GY,w:Math.round(Math.min(150,Math.max(90,G.speed*.33))),label:'RUG PULL'};
+  G.ents.push(e);if(LS.get('kashyrun_tip_'+k)!=='1'){LS.set('kashyrun_tip_'+k,'1');say(tt(SIGTIP[k]));G.tipE=e;}}
+function down(cancelJump){if(!G||G.over||paused)return;if(cancelJump&&G.jumps===1&&G.vy<0){G.y=GY-R;G.vy=0;G.jumps=0;}
+  if(G.y<GY-R-1){G.vy=Math.max(G.vy,950);}else if(!G.falling){if(G.slide<=0)SFX.slide();G.slide=.62;burst(PX,GY,'rgba(255,255,255,.6)',8,120);}}
+function fallInGap(){const gp=G.ents.find(e=>e.k==='gap'&&!e.done&&PX>e.x-10&&PX<e.x+e.w+10);if(gp)gp.done=1;G.falling=0;
+  if(G.shield){G.shield=0;G.y=GY-R-60;G.vy=-760;G.jumps=1;SFX.block();burst(PX,GY,'#5bc8ff',26,260);say(tt('Ton bouclier t\'a rattrapé !'));return;}
+  comboLost();fx('hurt');G.lives--;G.hits.push(['gap',0,'RUG PULL']);G.inv=1.4;shake=14;SFX.hit();say(tt('Rug pull ! Saute par-dessus les trous.'));G.y=GY-R-170;G.vy=0;G.jumps=1;
+  if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}
 function spawn(){
   const x=W+40,r=Math.random(),w=W_(),L=G.lvl||1;
   const pc=Math.max(.2,.38-L*.02),ps=pc+Math.min(.46,.26+L*.025),pw=ps+.18,pp=pw+.08;
+  if(L>=2&&Math.random()<Math.min(.3,.12+L*.025)){sigAt(x);G.spawn=Math.max(.5,1.15-G.t/85)+Math.random()*.4;return;}
   if(r<pc){const n=3+Math.floor(Math.random()*3),hi=Math.random()<.4;for(let i=0;i<n;i++)G.ents.push({k:'coin',x:x+i*38,y:hi?GY-150-Math.sin(i/(n-1)*Math.PI)*40:GY-26,w:22});}
   else if(r<ps){const fly=L>=5&&Math.random()<Math.min(.35,(L-4)*.07);
     if(fly)scamAt(x,GY-118,1);
@@ -336,7 +366,12 @@ function spawn(){
   else G.ents.push({k:'pig',x,y:GY-190,w:26});
   G.spawn=Math.max(.26,1.15-G.t/85)+Math.random()*Math.max(.12,.5-G.t/260);
 }
-function hit(e){const dx=e.x-PX,dy=e.y-G.y;if(e.k==='scam')return Math.abs(dx)<e.w/2+R-6&&G.y+R>e.y-e.h/2+6&&G.y-R<e.y+e.h/2;return dx*dx+dy*dy<(e.w+R-4)**2;}
+function hit(e){const dx=e.x-PX,dy=e.y-G.y,top=G.slide>0&&G.y>=GY-R-1?GY-22:G.y-R,bot=G.y+R;
+  if(e.k==='scam')return Math.abs(dx)<e.w/2+R-6&&bot>e.y-e.h/2+6&&top<(e.fly?e.y+e.h/2:GY);
+  if(e.k==='bar')return Math.abs(dx)<e.w/2+R-8&&top<e.y-4;
+  if(e.k==='candle')return Math.abs(dx)<e.w/2+R-7&&bot>e.y-e.h/2+6;
+  if(e.k==='gap')return false;
+  return dx*dx+dy*dy<(e.w+R-4)**2;}
 function obj(k,v){for(const o of G.objs){if(o.k!==k||o.done)continue;o.v=k==='money'?Math.max(o.v,Math.floor(v)):o.v+v;if(o.v>=o.t){o.done=true;G.money+=20;SFX.goal();burst(PX,G.y-30,'#2fd480',26,240);say(tt('Objectif réussi : §1 ! +20 €',tt(o.l,o.t)));}}}
 const TSTEPS=[{t:.5,f:()=>say(tt('Touche l\'écran (ou Espace) pour sauter. Deux fois = double saut.'))},
  {t:2,f:()=>{for(let i=0;i<4;i++)G.ents.push({k:'coin',x:W+40+i*38,y:GY-26,w:22});}},
@@ -356,9 +391,16 @@ function step(dt){
   music(dt);
   G.t+=dt;G.wt+=dt;G.speed=(260+G.t*4.6+Math.max(0,G.t-90)*3.6)*Math.max(.78,Math.min(1.25,W/640));G.dist+=G.speed*dt;
   if(!G.tuto&&G.over!=='dying'){G.score+=G.speed*dt/10*G.mult;const nl=1+Math.floor(G.t/20);if(nl>G.lvl){G.lvl=nl;showBanner(tt('Vitesse +§1 %',Math.round(((260+G.t*4.6+Math.max(0,G.t-90)*3.6)/260-1)*100)),tt('Niveau §1',nl));fx('lvl');SFX.lvl();shake=Math.max(shake,5);}
+    if(DEF&&!G.defBeat&&G.score>DEF){G.defBeat=1;showBanner(tt('Défi relevé !'),tt('Tu as battu ton ami'),'gold');fx('gold');SFX.goal();}
     if(!G.rec&&BEST0>0&&G.score>BEST0){G.rec=1;showBanner(tt('Tu bats ton record'),tt('Nouveau record !'),'gold');fx('gold');SFX.goal();}}
   if(G.wt>WORLD_T){G.wt=0;let nw=(G.world+1)%3;if(!UNL[nw]){if(!G.lockSaid){G.lockSaid=1;const lw=tt(ULES[nw-1]);setTimeout(()=>{if(G&&!G.over)say(tt('Monde verrouillé : fais la leçon « §1 » dans Kash Quest pour l\'ouvrir.',lw))},2500);}nw=0;}G.world=nw;if(G.world===0)G.lap++;banner={t:0,txt:tt('Monde §1 : §2',G.lap*3+G.world+1,W_().n)};SFX.pup();}
-  const wasAir=G.y<GY-R-1;G.vy+=1700*dt;G.y+=G.vy*dt;if(G.y>GY-R){G.y=GY-R;G.vy=0;G.jumps=0;if(wasAir){G.sq=1.3;burst(PX,GY,'rgba(185,179,255,.8)',5,70);}}
+  const overGap=G.ents.some(e=>e.k==='gap'&&!e.done&&PX>e.x+10&&PX<e.x+e.w-10);
+  const wasAir=G.y<GY-R-1;G.vy+=1700*dt;G.y+=G.vy*dt;
+  if(G.y>GY-R&&!overGap&&!G.falling){G.y=GY-R;G.vy=0;G.jumps=0;if(wasAir){G.sq=1.3;burst(PX,GY,'rgba(185,179,255,.8)',5,70);}}
+  else if(overGap&&G.y>GY-R+2&&!G.falling){G.falling=1;G.slide=0;}
+  if(G.falling&&G.y>GY+60&&G.over!=='dying')fallInGap();
+  if(G.slide>0){G.slide-=dt;if(Math.random()<.4)parts.push({x:PX-10,y:GY-2,vx:-120-Math.random()*80,vy:-40-Math.random()*60,r:2,c:'rgba(255,255,255,.55)',t:0,l:.35});}
+  if(G.tipE){const e=G.tipE,d=(e.k==='gap'?e.x:e.x-e.w/2)-PX;if(d>0&&d<200&&!e.done)slow=.4;else if(d<-20||e.done){slow=1;G.tipE=null;}}
   G.sq+=(1-G.sq)*Math.min(1,dt*12);
   trail.push({x:PX,y:G.y,t:0});for(const t of trail)t.t+=dt;while(trail.length&&trail[0].t>.25)trail.shift();
   G.acc+=dt;if(G.acc>=1){G.acc-=1;if(G.rate>0&&G.money>0){const g=G.money*G.rate/100;G.money+=g;G.interest+=g;if(g>=.5)pop(PX+40,G.y-40,tt('+§1 € intérêts',g.toFixed(1)),'#ff8fb8');}}
@@ -374,22 +416,27 @@ function step(dt){
         if(e.t==='magnet'){G.magnet=8;burst(e.x,e.y,'#c38bff',20,200);say(tt('Aimant épargne auto : les pièces viennent à toi'));}
         if(e.t==='dbl'){G.dbl=8;burst(e.x,e.y,'#2fd480',20,200);say(tt('Double : chaque pièce vaut 2 € pendant 8 secondes'));}}
       else if(e.k==='want'){comboLost();G.money=Math.max(0,G.money-e.price);G.buys.push([e.name,e.price]);e.done=1;e.hitIt=1;SFX.want();burst(e.x,e.y,'#ff9a3c',14,160);pop(e.x,e.y-20,'−'+e.price+' €','#ff9a3c');say(tt('§1 : −§2 €. Ça pouvait attendre !',e.name,e.price));}
+      else if((e.k==='bar'||e.k==='candle')&&G.inv<=0){e.done=1;e.hitIt=1;
+        if(G.shield){G.shield=0;G.inv=.8;SFX.block();addPts(30,PX,G.y-60);burst(PX,G.y,'#5bc8ff',26,260);say(tt('Bloqué ! Ton esprit critique a repéré le piège.'));}
+        else{comboLost();fx('hurt');G.lives--;G.hits.push([e.k,0,e.k==='bar'?e.label.replace('|',' '):e.label]);G.inv=1.2;shake=14;SFX.hit();burst(PX,G.y,'#ff5a5f',24,260);say(tt(e.k==='bar'?'Fausse urgence ! Glisse dessous la prochaine fois.':'Krach ! Fais un double saut pour passer.'));if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}}
       else if(e.k==='scam'&&G.inv<=0){e.done=1;e.hitIt=1;
         if(e.tuto){G.inv=.8;shake=6;SFX.hit();say(tt('Raté ! Saute un peu plus tôt la prochaine fois.'));}
         else if(G.shield){G.shield=0;G.inv=.8;SFX.block();addPts(30,PX,G.y-60);burst(PX,G.y,'#5bc8ff',26,260);say(tt('Bloqué ! Ton esprit critique a repéré l\'arnaque.'));G.scam++;if(G.lives===3)G.clean++;obj('scam',1);}
         else{comboLost();fx('hurt');G.lives--;G.hits.push([e.wi,e.si,e.label]);G.inv=1.2;shake=14;SFX.hit();burst(PX,G.y,'#ff5a5f',24,260);say(tt('Arnaque ! §1 ? Ça n\'existe pas.',e.label));if(G.lives<=0){slow=.25;setTimeout(end,700);G.over='dying';}}}
     }
-    if(!e.done&&!e.counted&&e.x<PX-40){e.counted=1;if(e.k==='scam'){G.scam++;if(G.lives===3&&!e.tuto)G.clean++;obj('scam',1);const near=!e.tuto&&!e.fly&&G.y<GY-R-1&&G.y+R>e.y-e.h/2-26;if(near){addPts(150,PX+24,G.y-56);pop(PX+10,G.y-92,tt('CHAUD !'),'#ff9a3c',1);SFX.near();slow=.45;setTimeout(()=>{if(slow===.45)slow=1},170);}else{addPts(50);pop(PX,G.y-46,tt('Arnaque évitée !'),'#2fd480');}if(!e.tuto)chainUp();}if(e.k==='want'){G.tempt++;obj('tempt',1);addPts(30);chainUp();pop(PX,G.y-46,tt('Envie résistée !'),'#2fd480');}}
+    if(!e.done&&!e.counted&&(e.k==='bar'||e.k==='candle')&&e.x<PX-40){e.counted=1;addPts(60,PX+20,G.y-56);chainUp();pop(PX,G.y-90,tt(e.k==='bar'?'Bien glissé !':'Krach évité !'),'#2fd480');}
+    if(!e.done&&!e.counted&&e.k==='gap'&&e.x+e.w<PX-24){e.counted=1;addPts(60,PX+20,G.y-56);chainUp();pop(PX,G.y-90,tt('Rug pull évité !'),'#2fd480');}
+    if(!e.done&&!e.counted&&e.k!=='bar'&&e.k!=='candle'&&e.k!=='gap'&&e.x<PX-40){e.counted=1;if(e.k==='scam'){G.scam++;if(G.lives===3&&!e.tuto)G.clean++;obj('scam',1);const near=!e.tuto&&!e.fly&&G.y<GY-R-1&&G.y+R>e.y-e.h/2-26;if(near){addPts(150,PX+24,G.y-56);pop(PX+10,G.y-92,tt('CHAUD !'),'#ff9a3c',1);SFX.near();slow=.45;setTimeout(()=>{if(slow===.45)slow=1},170);}else{addPts(50);pop(PX,G.y-46,tt('Arnaque évitée !'),'#2fd480');}if(!e.tuto)chainUp();}if(e.k==='want'){G.tempt++;obj('tempt',1);addPts(30);chainUp();pop(PX,G.y-46,tt('Envie résistée !'),'#2fd480');}}
   }
   obj('money',G.money);dailyCheck(false);
-  G.ents=G.ents.filter(e=>e.x>-80&&!(e.done&&(e.k==='coin'||e.k==='pig'||e.k==='pup')));
+  G.ents=G.ents.filter(e=>(e.k==='gap'?e.x+e.w>-20:e.x>-80)&&!(e.done&&(e.k==='coin'||e.k==='pig'||e.k==='pup')));
 }
 function end(){$('bPause').hidden=true;document.body.classList.remove('playing','low');dailyCheck(true);G.over=true;slow=1;cancelAnimationFrame(raf);SFX.over();$('msg').classList.remove('on');msgT=0;const m=Math.floor(G.money);if(m>best){best=m;LS.set('kashyrun_best',String(best));}const sc=Math.floor(G.score),prevS=bestS,rec=sc>bestS;if(rec){bestS=sc;LS.set('kashyrun_bestscore',String(bestS));}if(G.lvl>bestL){bestL=G.lvl;LS.set('kashyrun_bestlvl',String(bestL));}
   bank+=m;LS.set('kashyrun_bank',String(bank));
   const xp=Math.min(40,5+Math.floor(sc/400)+5*G.objs.filter(x=>x.done).length);LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+xp));LS.set('kq_arcade_best',String(bestS));
-  $('eTitle').textContent=rec?tt('Nouveau record !'):tt('Fin de la course');$('eSub').textContent=rec&&prevS>0?tt('Ancien record : §1',nf(prevS)):tt('Record : §1',nf(bestS));$('eLvl').textContent=tt('Niveau §1 atteint',G.lvl);$('eScore').textContent='0';setTimeout(()=>countUp($('eScore'),sc),250);$('sMoney').textContent=eur(G.money);$('sInt').textContent=eur(G.interest);$('sScam').textContent=G.scam;$('sTempt').textContent=G.tempt;
+  $('eTitle').textContent=rec?tt('Nouveau record !'):tt('Fin de la course');$('eSub').textContent=rec&&prevS>0?tt('Ancien record : §1',nf(prevS)):tt('Record : §1',nf(bestS));$('eLvl').textContent=tt('Niveau §1 atteint',G.lvl);if(DEF){$('eDefi').hidden=false;$('eDefi').textContent=sc>DEF?tt('Défi relevé : tu as battu ton ami !'):tt('Encore §1 points pour battre ton ami.',nf(DEF-sc));}$('eScore').textContent='0';setTimeout(()=>countUp($('eScore'),sc),250);$('sMoney').textContent=eur(G.money);$('sInt').textContent=eur(G.interest);$('sScam').textContent=G.scam;$('sTempt').textContent=G.tempt;
   $('eObj').innerHTML=G.objs.map(o=>`<li class="${o.done?'ok':''}">${o.done?'✓':'○'} ${tt(o.l,o.t)} (${Math.min(o.v,o.t)}/${o.t})</li>`).join('');
-  const L=$('eLearn');L.innerHTML='';const seen={};for(const h of G.hits){const k=h[0]+':'+h[1];if(seen[k])continue;seen[k]=1;if(Object.keys(seen).length>2)break;const li=document.createElement('li');li.textContent='⚠️ '+QO+h[2]+QC+CO+exT(h[0],h[1]);L.append(li);}
+  const L=$('eLearn');L.innerHTML='';const seen={};for(const h of G.hits){const k=h[0]+':'+h[1];if(seen[k])continue;seen[k]=1;if(Object.keys(seen).length>2)break;const li=document.createElement('li');li.textContent='⚠️ '+QO+h[2]+QC+CO+(typeof h[0]==='string'?ex2(h[0]):exT(h[0],h[1]));L.append(li);}
   if(G.buys.length){const b=G.buys.reduce((a,x)=>x[1]>a[1]?x:a,G.buys[0]),li=document.createElement('li');li.textContent='🛍️ '+tt('Tu as craqué pour « §1 » : −§2 €. Cet argent aurait pu rapporter des intérêts.',b[0],b[1]);L.append(li);}
   $('eDaily').textContent=G.dailyWon?tt('Défi du jour réussi ! +30 XP et +50 € dans ta cagnotte.'):dailyDone()?tt('Défi du jour déjà réussi. Reviens demain !'):tt('Défi du jour')+CO+tt(DAILY.l,DAILY.t)+' ('+Math.min(dailyVal(),DAILY.t)+'/'+DAILY.t+')';
   const nxt=SKINS.find(x=>!owned.includes(x.id)&&x.p>bank);$('eBank').textContent=tt('+§1 XP pour Kash Quest. +§2 dans ta cagnotte (total §3).',xp,eur(m),eur(bank))+(nxt?' '+tt('Encore §1 pour le skin §2.',eur(nxt.p-bank),tt(nxt.n)):'');
@@ -402,6 +449,8 @@ function drawKashy(x,y){
   const S=sk(),run=G&&!G.over&&G.y>=GY-R-0.5;const bob=run?Math.abs(Math.sin(T*18))*-4:0;const sq=G?G.sq:1;
   for(const t of trail){const a=(1-t.t/.25)*.25;ctx.fillStyle=`rgba(${S.tr},${a})`;ctx.beginPath();ctx.arc(t.x-(t.t*G.speed*.6),t.y,Math.max(1,R*(1-t.t*1.6)),0,7);ctx.fill();}
   ctx.save();ctx.translate(x,y+bob);ctx.scale(1/Math.sqrt(sq)*(sq>1?1.12:1),sq);
+  if(G&&G.slide>0&&G.y>=GY-R-1){ctx.translate(-4,R*.5);ctx.rotate(-.18);ctx.scale(1.28,.52);}
+  if(G&&G.falling)ctx.rotate(T*14);
   if(G&&G.inv>0&&Math.floor(G.inv*10)%2)ctx.globalAlpha=.35;
   const mood=G&&(G.over||G.inv>0)?'worried':(G&&!run&&!G.over&&G.y<GY-R-6?'celebrate':'happy'),im=KIMG[S.id+'_'+mood];
   if(im&&im.complete&&im.naturalWidth){const w=R*2*120/90;ctx.rotate(run?Math.sin(T*18)*.06:0);ctx.shadowColor=S.body;ctx.shadowBlur=14;ctx.drawImage(im,-w*.5,-w*.525,w,w);ctx.shadowBlur=0;}
@@ -427,7 +476,24 @@ function drawPup(e){const y=e.y+Math.sin(T*5+e.x*.03)*6,c={shield:'#5bc8ff',magn
   if(e.t==='magnet'){ctx.beginPath();ctx.arc(e.x,y-1,6.5,Math.PI,0,true);ctx.stroke();ctx.beginPath();ctx.moveTo(e.x-6.5,y-1);ctx.lineTo(e.x-6.5,y-8);ctx.moveTo(e.x+6.5,y-1);ctx.lineTo(e.x+6.5,y-8);ctx.stroke();}
   if(e.t==='dbl'){ctx.font='800 13px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('x2',e.x,y+1);}
   ctx.lineCap='butt';}
-function drawEnt(e){
+function drawSig(e){
+  if(e.k==='bar'){const sw=e.w,sh=60,top=e.y-sh,fl=.75+.25*Math.abs(Math.sin(T*9+e.x*.01)),L=e.label.split('|');
+    ctx.strokeStyle='rgba(210,205,255,.55)';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(e.x-sw/2+9,0);ctx.lineTo(e.x-sw/2+9,top);ctx.moveTo(e.x+sw/2-9,0);ctx.lineTo(e.x+sw/2-9,top);ctx.stroke();ctx.setLineDash([]);
+    ctx.shadowColor='#ff9a3c';ctx.shadowBlur=24*fl;ctx.fillStyle='#ff7a1a';rr(e.x-sw/2,top,sw,sh,10);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#2a0f00';rr(e.x-sw/2+4,top+4,sw-8,sh-8,7);ctx.fill();
+    ctx.globalAlpha=fl;ctx.fillStyle='#ffd27a';ctx.font='800 10px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L[0],e.x,top+sh/2-(L[1]?7:0));if(L[1])ctx.fillText(L[1],e.x,top+sh/2+8);ctx.globalAlpha=1;
+    ctx.fillStyle='#ffcc00';for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(e.x-sw/2+6+i*14,e.y);ctx.lineTo(e.x-sw/2+13+i*14,e.y);ctx.lineTo(e.x-sw/2+9+i*14,e.y+6);ctx.closePath();ctx.fill();}}
+  else if(e.k==='candle'){const top=e.y-e.h/2,w=e.w,g=ctx.createLinearGradient(e.x-w/2,0,e.x+w/2,0);g.addColorStop(0,'#8a0f2a');g.addColorStop(.45,'#ff3b5c');g.addColorStop(1,'#7a0a22');
+    ctx.strokeStyle='#ff9aae';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x,top-16);ctx.lineTo(e.x,GY);ctx.stroke();
+    ctx.shadowColor='#ff3b5c';ctx.shadowBlur=22;ctx.fillStyle=g;rr(e.x-w/2,top,w,e.h-6,5);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.25)';rr(e.x-w/2+4,top+4,4,e.h-16,2);ctx.fill();
+    ctx.save();ctx.translate(e.x,top+e.h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.font='800 11px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.label,0,1);ctx.restore();
+    ctx.fillStyle='#ff3b5c';ctx.beginPath();ctx.moveTo(e.x-7,top-26);ctx.lineTo(e.x+7,top-26);ctx.lineTo(e.x,top-18);ctx.closePath();ctx.fill();}
+  else if(e.k==='gap'){const x=e.x,w=e.w,gg=ctx.createLinearGradient(0,GY,0,H);gg.addColorStop(0,'#000');gg.addColorStop(1,'#04140f');ctx.fillStyle=gg;ctx.fillRect(x,GY-1,w,H-GY+1);
+    ctx.shadowColor='#00ffc8';ctx.shadowBlur=16;ctx.fillStyle='#00ffc8';ctx.fillRect(x-2,GY-1,3,H-GY);ctx.fillRect(x+w-1,GY-1,3,H-GY);ctx.shadowBlur=0;
+    ctx.globalAlpha=.6+.4*Math.abs(Math.sin(T*8));ctx.fillStyle='#ff3bd4';ctx.font='800 11px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.label,x+w/2,GY-14);ctx.globalAlpha=1;
+    ctx.strokeStyle='rgba(255,59,212,.6)';ctx.lineWidth=2;for(let i=0;i<3;i++){const yy=GY+18+i*22;ctx.beginPath();ctx.moveTo(x+8,yy);ctx.lineTo(x+w-8,yy+((i%2)?6:-6));ctx.stroke();}}}
+function drawEnt(e){if(e.k==='bar'||e.k==='candle'||e.k==='gap')return drawSig(e);
   if(e.k==='coin'){const sx=Math.abs(Math.cos(T*6+e.x*.05));ctx.save();ctx.translate(e.x,e.y);ctx.scale(.35+sx*.65,1);ctx.shadowColor='#ffc233';ctx.shadowBlur=12;ctx.fillStyle='#ffc233';ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#e0a512';ctx.beginPath();ctx.arc(0,0,7.5,0,7);ctx.fill();ctx.fillStyle='#fff3c4';ctx.font='800 11px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('€',0,1);ctx.restore();}
   else if(e.k==='pup')drawPup(e);
   else if(e.k==='pig'){const y=e.y+Math.sin(T*4)*6;ctx.shadowColor='#ff8fb8';ctx.shadowBlur=24;ctx.fillStyle='#ff8fb8';ctx.beginPath();ctx.arc(e.x,y,17,0,7);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(e.x-10,y-12);ctx.lineTo(e.x-4,y-23);ctx.lineTo(e.x,y-13);ctx.fill();ctx.fillStyle='#1b1f5e';ctx.font='800 15px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('%',e.x,y+1);ctx.strokeStyle='rgba(255,143,184,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,y,24+Math.sin(T*6)*3,0,7);ctx.stroke();}
@@ -477,11 +543,16 @@ $('bShopBack').addEventListener('click',e=>{e.stopPropagation();$('ovShop').hidd
 $('bMute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;$('bMute').textContent=muted?tt('Son : coupé'):tt('Son : activé');$('bMute').setAttribute('aria-pressed',String(!muted));LS.set('kashyrun_mute',muted?'1':'0');if(!muted)audio();});
 $('bMute').textContent=muted?tt('Son : coupé'):tt('Son : activé');
 $('bPause').addEventListener('click',e=>{e.stopPropagation();pause();});
+$('bShare').addEventListener('click',e=>{e.stopPropagation();const sc=G?Math.floor(G.score):0,url=location.origin+location.pathname+'?defi='+sc,txt=tt("J'ai fait §1 points sur Kashy Run (niveau §2). Tu me bats ?",nf(sc),G?G.lvl:1);
+  if(navigator.share){navigator.share({title:'Kashy Run',text:txt,url}).catch(()=>{});}else{const t=txt+' '+url;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say(tt('Lien copié : envoie-le à un ami !'))).catch(()=>{prompt(tt('Copie ce lien et envoie-le à un ami :'),t);});}});
 $('bResume').addEventListener('click',e=>{e.stopPropagation();resume();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.ov,button,a'))return;e.preventDefault();jump();});
-window.addEventListener('keydown',e=>{if((e.code==='Escape'||e.code==='KeyP')&&G&&!G.over){e.preventDefault();paused?resume():pause();return;}if((e.code==='Space'||e.code==='ArrowUp')&&G&&!G.over&&!paused){e.preventDefault();jump();}});
-if(location.hash==='#debug')window.KR={get G(){return G}};
+let PD=null;
+$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('.ov,button,a'))return;e.preventDefault();PD={x:e.clientX,y:e.clientY,t:performance.now(),j:!!(G&&!G.over&&G.jumps===0)};jump();try{$('stage').setPointerCapture(e.pointerId)}catch(_){}});
+$('stage').addEventListener('pointermove',e=>{if(!PD)return;const dy=e.clientY-PD.y,dx=Math.abs(e.clientX-PD.x);if(dy>22&&dy>dx){const fresh=PD.j&&performance.now()-PD.t<180;PD=null;down(fresh);}});
+$('stage').addEventListener('pointerup',()=>{PD=null;});$('stage').addEventListener('pointercancel',()=>{PD=null;});
+window.addEventListener('keydown',e=>{if((e.code==='Escape'||e.code==='KeyP')&&G&&!G.over){e.preventDefault();paused?resume():pause();return;}if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&G&&!G.over&&!paused){e.preventDefault();jump();}if((e.code==='ArrowDown'||e.code==='KeyS')&&G&&!G.over&&!paused){e.preventDefault();down(false);}});
+if(location.hash==='#debug')window.KR={get G(){return G},get GY(){return GY},R,sig:x=>sigAt(x)};
 trStatic();startInfo();tixInfo();size();hud();requestAnimationFrame(idle);
 }
 </script>
