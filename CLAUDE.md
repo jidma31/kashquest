@@ -34,6 +34,8 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Pass Saison gratuit : il s'ouvre après 10 leçons réussies (`PASS_N`, `lessonsDone`, `passOn`), ou en Mode démo. Il n'y a plus de prix ni de faux paiement. `G.pass` sert seulement à n'afficher qu'une fois le message de déblocage.
 - Rappel de sauvegarde sur l'accueil (`bkBanner`, `bkDue`) : après 3 leçons, puis chaque semaine s'il y a du nouveau. « Plus tard » le cache 3 jours (`G.bkLater`).
 - Typographie : `nbFix` met une espace insécable avant : ; ? ! » % € et après «, et colle un petit nombre de fin de ligne à son mot. Elle passe après `lngTx`, à chaque rendu. Les jeux ont la même règle dans `tt` (`nb`).
+- Icônes : jeu d'icônes au trait `ICP` et `IC(nom)` (24 px, trait 2). `icoFix` remplace à chaque rendu les émojis d'interface 🎬 🔒 ⏱ ★ par ces icônes, sans toucher les clés de traduction. Les icônes des onglets (`TI`) viennent aussi de `IC`. Ne pas remettre d'émoji dans l'interface.
+- Rangs (`TIERS`) : Stagiaire, Analyste, Trader, Gérant, Directeur, Associé, Légende (même logique de paliers qu'avant). Missions : une seule couleur, l'année en médaille (`.myear`).
 - Messages en haut de l'écran : 3 au plus à la fois (le « +1 partie d'arcade » saute en premier).
 - Accessibilité : contrôle avec axe-core (`npm i axe-core`), niveau WCAG AA, thèmes clair et sombre. Aucune erreur au 5 décembre 2026.
 - Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif, vidéos comprises.
