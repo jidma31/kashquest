@@ -77,6 +77,7 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
   python3 render.py <id> --timing --jobs 3
   python3 audio.py mux <id> <voix.mp3> lofi   # donne out/<id>_lofi.mp4 (environ 1 min 30)
   ```
+- Kashy dans les vidéos : `engine/k2_<tenue>/<humeur>.png` (happy, think, worried, celebrate), dessinés depuis l'app avec `mascot(humeur, 600, '', 'or', tenue)` sur une page sans feuille de style (sinon un halo violet apparaît dans les coins). `render.py <id> --mascot k2_<tenue>` choisit la tenue. Tenues : trader (Bourse, placements, change, bénéfice, financer), detective (arnaques, pub, abonnements, comparer, crédit, coûts), student (budget, bases, salaire, études, louer), professor (impôts, retraite, économie, assurances), reporter (inflation), explorer (panique), champion (micro-entreprise). Script par lots : `batch_kashy.py`.
 - Si une coupe de scène tombe mal (ElevenLabs enchaîne deux paragraphes sans pause), on la force dans `cuts/<id>.json`, par exemple `{"0": 4.36}` (fin de la scène 0, en secondes dans la voix d'origine). Contrôle : environ 16 à 22 caractères par seconde dans chaque scène.
 
 ## Voix ElevenLabs
