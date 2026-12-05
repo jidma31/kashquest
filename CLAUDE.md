@@ -113,6 +113,7 @@ L'outil n'est pas dans ce dépôt. Une copie est dans l'iCloud de Majid : `Finan
 - Le jeu garde ses propres clés : `kashyrun_best`, `kashyrun_bank` (cagnotte pour les skins), `kashyrun_owned`, `kashyrun_skin`, `kashyrun_mute`.
 - Contenu : 3 mondes (Ville, Bourse, Crypto-land), arnaques à sauter, envies à éviter, tirelires (intérêts composés), bonus Bouclier, Aimant, x2, 3 mini-objectifs par partie, boutique de 6 skins.
 - Mondes à débloquer : la Ville est libre. La Bourse s'ouvre avec la leçon 0 (`quiz:0`, « C'est quoi la Bourse ? »), Crypto-land avec la leçon 2 (`quiz:2`, « Risque et rendement »). Le jeu lit `kq_v1` (`done`, `openAll` du Mode démo). Sans `kq_v1` (jeu ouvert seul), tout est ouvert (`UNL`).
+- Tickets : 1 leçon terminée = 1 partie (`award` sur une clé `quiz:`, `daily:` ou `chest:` appelle `arcTixAdd`), 5 parties au plus par jour, première partie offerte. Toutes les leçons faites (`arcAll`, clé `kq_arc_all`) : 5 parties par jour sans ticket. Clés partagées : `kq_arc_tix` (parties en réserve) et `kq_arc_day` (`{d, n}`, parties du jour). Le jeu les vérifie avant chaque partie (`canPlay`, `useTicket`). Le Mode démo (`openAll`) donne des parties illimitées.
 - Premier essai guidé de 15 s (`TSTEPS`, clé `kashyrun_tuto`), bouton pause (et Échap ou P, pause auto si l'onglet passe en arrière-plan).
 - Défi du jour (`DPOOL`, tiré selon la date, clé `kashyrun_daily`) : +30 XP et +50 € de cagnotte, une fois par jour.
 - Fin de partie : explication des arnaques touchées (`EX`, par monde) et de la plus grosse envie achetée.
