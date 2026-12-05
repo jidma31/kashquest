@@ -588,7 +588,7 @@ const JDP=[{k:'wave',t:4,l:'Atteins la vague §1'},{k:'combo',t:6,l:'Fais un com
 const JDAILY=(()=>{let h=11;for(const c of TODAY)h=(h*31+c.charCodeAt(0))%9973;return JDP[h%JDP.length];})();
 const jdDone=()=>LS.get('kq_jet_daily')===TODAY;
 const jdVal=()=>G?{wave:G.stage,combo:G.maxMult,kills:G.kills,score:G.score,special:G.spec,clean:G.cleanBoss}[JDAILY.k]||0:0;
-const jdTxt=()=>tt('Défi du jour')+' : '+tt(JDAILY.l,JDAILY.k==='score'?nf(JDAILY.t):JDAILY.t);
+const jdTxt=()=>tt('Défi du jour')+(LANG==='fr'?' : ':': ')+tt(JDAILY.l,JDAILY.k==='score'?nf(JDAILY.t):JDAILY.t);
 function jdCheck(){if(!G||jdDone()||G.jdWon)return;if(jdVal()>=JDAILY.t){G.jdWon=1;LS.set('kq_jet_daily',TODAY);LS.set('kq_jet_dailyn',String((+LS.get('kq_jet_dailyn')||0)+1));LS.set('kq_arcade_xp',String((+LS.get('kq_arcade_xp')||0)+30));setTimeout(()=>{if(G&&!G.over){banner(tt('Défi du jour réussi !'),'+30 XP','gold');SFX.win();}},300);}}
 function special(){if(!G||G.over||paused||G.hold||G.dead||G.charge<1)return;G.charge=0;G.spec++;G.inv=Math.max(G.inv,1.1);G.slow=.35;
   flash('snow');trauma=Math.min(1,trauma+.7);SFX.snow();ring(G.x,G.y,'#FFFFFF',10,Math.max(W,H)*1.1,.75);ring(G.x,G.y,'#BFE9FF',10,Math.max(W,H)*.8,.6);spark(G.x,G.y,'#FFFFFF',40,520);
