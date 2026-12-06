@@ -3862,7 +3862,7 @@ function v5Home(){
   const dn = [activeToday() && n > 0, !!a, qs.done >= qs.total].filter(Boolean).length;
   const row = (ok, ic, t, sub, attr) => `<button class="v5day ${ok ? "ok" : ""}" ${attr}><span class="v5dc" aria-hidden="true">${ok ? PNI.ok : ""}</span><span class="v5di" aria-hidden="true">${ic}</span><span class="v5dt"><b>${t}</b><small>${sub}</small></span><span class="v5dg" aria-hidden="true">›</span></button>`;
   const today = `<div class="v5sec"><h2>Ta journée</h2><span>${dn} sur 3</span></div><div class="v5days">
-    ${row(activeToday() && n > 0, flameSVG(on, 26, n), "Garde ta flamme", activeToday() && n > 0 ? `Série de ${n} jour${n > 1 ? "s" : ""}` : "Fais un épisode aujourd'hui", cur ? `data-pgo="${cur.go}"` : `data-gotab="jeux"`)}
+    ${row(activeToday() && n > 0, flameSVG(on, 26, n), "Garde ta flamme", activeToday() && n > 0 ? `Série de ${n} jour${n > 1 ? "s" : ""}` : "Fais un épisode aujourd'hui", activeToday() && n > 0 ? 'data-dsheet="1"' : cur ? `data-pgo="${cur.go}"` : `data-gotab="jeux"`)}
     ${row(!!a, PNI.r, "Défi du jour", a ? "Fait" : "Une question, 30 secondes", 'data-dsheet="1"')}
     ${row(qs.done >= qs.total, `<span class="mring" style="--p:${qp}"><i>${qs.done}/${qs.total}</i></span>`, "Quêtes du jour", qs.done >= qs.total ? "Coffre prêt" : "Gagne le coffre du jour", 'data-gotab="recompenses"')}
   </div><button class="v5train" data-trsheet="1">${PNI.r}<span>Entraînement rapide</span><small>${l.name}</small></button>`;
