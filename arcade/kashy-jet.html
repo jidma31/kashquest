@@ -281,9 +281,9 @@ const D={
 "Une bulle, c'est un prix qui monte bien plus vite que la valeur réelle. Quand elle éclate, ça fait mal.":["A bubble is a price rising much faster than the real value. When it bursts, it hurts.","Una burbuja es un precio que sube mucho más rápido que el valor real. Cuando estalla, duele."],
 "Vendre dans la panique, c'est souvent vendre au plus bas. Garde ton calme et ton plan.":["Selling in a panic often means selling at the bottom. Keep calm and stick to your plan.","Vender con pánico suele ser vender en el peor momento. Mantén la calma y tu plan."],
 "Diversifier et rester patient, ça protège ton argent.":["Diversifying and staying patient protects your money.","Diversificar y ser paciente protege tu dinero."],
-"Pour ouvrir « §1 », termine la leçon « §2 » dans Kash Quest.":["To open “§1”, finish the lesson “§2” in Kash Quest.","Para abrir «§1», termina la lección «§2» en Kash Quest."],
-"Se débloque avec la leçon « §1 »":["Unlocks with the lesson “§1”","Se desbloquea con la lección «§1»"],
-"Kashy Jet est verrouillé. Pour le débloquer, termine la leçon « §1 » dans Kash Quest.":["Kashy Jet is locked. To unlock it, finish the lesson “§1” in Kash Quest.","Kashy Jet está bloqueado. Para desbloquearlo, termina la lección «§1» en Kash Quest."],
+"Pour ouvrir « §1 », réussis §2 leçons dans Kash Quest.":["To open “§1”, pass §2 lessons in Kash Quest.","Para abrir «§1», aprueba §2 lecciones en Kash Quest."],
+"Se débloque après §1 leçons réussies":["Unlocks after §1 lessons passed","Se desbloquea tras aprobar §1 lecciones"],
+"Kashy Jet est verrouillé. Il s'ouvre après §1 leçons réussies dans Kash Quest. Tu en as §2.":["Kashy Jet is locked. It opens after §1 lessons passed in Kash Quest. You have §2.","Kashy Jet está bloqueado. Se abre tras aprobar §1 lecciones en Kash Quest. Llevas §2."],
 "Les arnaques en ligne":["Online scams","Las estafas en internet"],"C'est quoi la Bourse ?":["What is the stock market?","¿Qué es la Bolsa?"],"Risque et rendement":["Risk and return","Riesgo y rentabilidad"],
 "Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !":["You played §1 games today. Come back tomorrow, and keep up your lessons in the meantime!","Has jugado §1 partidas hoy. Vuelve mañana y, mientras tanto, sigue con tus lecciones."],
 "Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.":["No games left. Finish a lesson in Kash Quest to earn one.","No te quedan partidas. Termina una lección en Kash Quest para ganar una."],
@@ -299,9 +299,10 @@ function trStatic(){if(LANG==='fr'){const w=document.createTreeWalker(document.b
   for(const a of['aria-label','title'])for(const el of document.querySelectorAll('['+a+']')){const t=el.getAttribute(a);if(D[t])el.setAttribute(a,tt(t));}}
 /* ---------- verrous : le jeu s'ouvre avec une leçon, et chaque niveau suivant aussi ---------- */
 const KQ=(()=>{try{return JSON.parse(localStorage.getItem('kq_v1')||'null')}catch(e){return null}})();
-const FREE=!!(KQ&&KQ.openAll),LT={17:'Les arnaques en ligne',0:"C'est quoi la Bourse ?",2:'Risque et rendement'};
-const kdone=i=>!KQ||FREE||!!(KQ.done&&KQ.done['quiz:'+i]);
-const LOCK=!kdone(17),UNK=[null,0,2],UNL=[true,kdone(0),kdone(2)];
+/* Verrous au nombre de leçons réussies (mêmes seuils que ARC_N dans index.html) : jeu 20, Bourse 8, Crypto-land 14. */
+const FREE=!!(KQ&&KQ.openAll),OPEN=!KQ||FREE,NLES=KQ&&KQ.done?Object.keys(KQ.done).filter(k=>/^quiz:\d+$/.test(k)).length:0;
+const NJET=20,UNK=[0,8,14],kok=n=>OPEN||NLES>=n;
+const LOCK=!kok(NJET),UNL=UNK.map(kok);
 
 const PS=.95; // échelle du jet
 
@@ -444,7 +445,7 @@ const TIX_MAX=5,ALL=LS.get('kq_arc_all')==='1';
 if(LS.get('kq_arc_tix')===null)LS.set('kq_arc_tix','1');
 const tix=()=>Math.max(0,+LS.get('kq_arc_tix')||0);
 const dayN=()=>{try{const o=JSON.parse(LS.get('kq_arc_day')||'{}');return o.d===TODAY?(+o.n||0):0}catch(e){return 0}};
-function canPlay(){if(LOCK)return tt('Kashy Jet est verrouillé. Pour le débloquer, termine la leçon « §1 » dans Kash Quest.',tt(LT[17]));if(FREE)return '';
+function canPlay(){if(LOCK)return tt('Kashy Jet est verrouillé. Il s\'ouvre après §1 leçons réussies dans Kash Quest. Tu en as §2.',NJET,NLES);if(FREE)return '';
   if(dayN()>=TIX_MAX)return tt("Tu as joué §1 parties aujourd'hui. Reviens demain, et d'ici là, continue tes leçons !",TIX_MAX);
   if(!ALL&&tix()<1)return tt('Plus de partie. Termine une leçon dans Kash Quest pour en gagner une.');return '';}
 function useTicket(){if(FREE)return;if(!ALL)LS.set('kq_arc_tix',String(tix()-1));LS.set('kq_arc_day',JSON.stringify({d:TODAY,n:dayN()+1}));}
@@ -453,8 +454,8 @@ function tixInfo(){const no=canPlay(),t=FREE?tt('Mode démo : parties illimitée
   for(const id of['bStart','bAgain'])$(id).classList.toggle('off',!!no);}
 function tryStart(){au();if(canPlay()){tixInfo();return;}useTicket();start();}
 function worldsInfo(){for(let i=0;i<3;i++){const li=$('w'+i),lk=!UNL[i];li.classList.toggle('lk',lk);
-    if(lk){li.querySelector('span').textContent=tt('Se débloque avec la leçon « §1 »',tt(LT[UNK[i]]));if(!li.querySelector('.lki')){const k=document.createElement('i');k.className='lki';k.textContent='🔒';li.append(k);}}}
-  if(LOCK){$('sLead').textContent=tt('Kashy Jet est verrouillé. Pour le débloquer, termine la leçon « §1 » dans Kash Quest.',tt(LT[17]));$('bStart').hidden=true;$('sHint').hidden=true;$('sBack').hidden=false;}}
+    if(lk){li.querySelector('span').textContent=tt('Se débloque après §1 leçons réussies',UNK[i]);if(!li.querySelector('.lki')){const k=document.createElement('i');k.className='lki';k.textContent='🔒';li.append(k);}}}
+  if(LOCK){$('sLead').textContent=tt('Kashy Jet est verrouillé. Il s\'ouvre après §1 leçons réussies dans Kash Quest. Tu en as §2.',NJET,NLES);$('bStart').hidden=true;$('sHint').hidden=true;$('sBack').hidden=false;}}
 
 /* ---------- sprites ---------- */
 function mkShip(P){return mk(100,112,x=>{x.translate(50,54);
@@ -600,7 +601,7 @@ const DF=()=>G?G.stage-1:0;
 function startLevel(){MUS.tempo=1+Math.min(.24,DF()*.04);musLevel(G.lv);Object.assign(G,{t:0,spawn:1.4,boss:null,warn:0,bossDue:26+Math.min(G.stage,6)*2,foes:[],eb:[],bul:[],tg:[],hold:0});
   banner(tt('Vague §1',G.stage),tt(LV[G.lv].n));if(G.stage>1){flash('white');setTimeout(()=>{if(G&&!G.over)toast(tt('Ça accélère ! Danger ×§1',(1+DF()*.25).toFixed(2).replace(/\.?0+$/,'').replace('.',LANG==='en'?'.':',')),'#FF9A2E');},900);}}
 function chargeAdd(v){if(!G||G.charge>=1)return;G.charge=Math.min(1,G.charge+v);if(G.charge>=1){SFX.ready();if(!G.specTip&&LS.get('kq_jet_spectip')!=='1'){G.specTip=1;LS.set('kq_jet_spectip','1');toast(tt('Boule de neige prête : touche le bouton !'),'#BFE9FF');}}}
-function nextWorld(){for(let i=1;i<=3;i++){const n=(G.lv+i)%3;if(UNL[n])return n;if(!G.lockSaid){G.lockSaid=1;setTimeout(()=>{if(G&&!G.over)toast(tt('Pour ouvrir « §1 », termine la leçon « §2 » dans Kash Quest.',tt(LV[n].n),tt(LT[UNK[n]])),'#F2DC8A');},2600);}}return 0;}
+function nextWorld(){for(let i=1;i<=3;i++){const n=(G.lv+i)%3;if(UNL[n])return n;if(!G.lockSaid){G.lockSaid=1;setTimeout(()=>{if(G&&!G.over)toast(tt('Pour ouvrir « §1 », réussis §2 leçons dans Kash Quest.',tt(LV[n].n),UNK[n]),'#F2DC8A');},2600);}}return 0;}
 function nextStage(){G.stage++;jdCheck();G.lv=nextWorld();if(G.lives<3){G.lives++;setTimeout(()=>{if(G&&!G.over)toast(tt('Vie bonus !'),'#3DDC97');},1600);}startLevel();SFX.lv();}
 function addScore(v,x,y){const g=Math.round(v*G.mult);G.score+=g;jdCheck();if(DEF&&!G.defBeat&&G.score>DEF){G.defBeat=1;setTimeout(()=>{if(G&&!G.over){banner(tt('Défi relevé !'),tt('Tu as battu ton ami'),'gold');SFX.win();}},200);}if(x!=null)popTxt(x,y,'+'+g,G.mult>1?'#FFD54A':'#F2DC8A');
   if(!G.rec&&BEST0>0&&G.score>BEST0){G.rec=1;banner(tt('Nouveau record !'),nf(G.score),'gold');SFX.win();flash('white');}}
@@ -708,7 +709,7 @@ function gameOver(win){if(G.over)return;G.over=1;musHalt(win?.4:.8);document.bod
   $('eSub').textContent=G.score>prev&&G.score>0?tt('Ancien record : §1',nf(prev)):tt('Record : §1',nf(best));
   $('eXp').textContent=tt('+§1 XP pour Kash Quest',xp);
   const top=Object.entries(G.hitBy).sort((a,b)=>b[1]-a[1])[0];
-  $('eTip').textContent=win==='part'?tt(LV[G.lv].tip)+' '+tt('Pour ouvrir « §1 », termine la leçon « §2 » dans Kash Quest.',tt(LV[G.lv+1].n),tt(LT[UNK[G.lv+1]])):win?tt(LV[2].tip):top?tt('Tu as surtout été touché par « §1 ».',tt(top[0]))+' '+tt(lesson(top[0])):tt(LV[G.lv].tip);
+  $('eTip').textContent=win==='part'?tt(LV[G.lv].tip)+' '+tt('Pour ouvrir « §1 », réussis §2 leçons dans Kash Quest.',tt(LV[G.lv+1].n),UNK[G.lv+1]):win?tt(LV[2].tip):top?tt('Tu as surtout été touché par « §1 ».',tt(top[0]))+' '+tt(lesson(top[0])):tt(LV[G.lv].tip);
   tixInfo();
   $('eDaily').textContent=G.jdWon?tt('Défi du jour réussi ! +30 XP'):jdDone()?tt('Défi du jour déjà réussi. Reviens demain !'):jdTxt()+' ('+nf(Math.min(jdVal(),JDAILY.t))+' / '+nf(JDAILY.t)+')';
   if(DEF){$('eDefi').hidden=false;$('eDefi').textContent=G.score>DEF?tt('Défi relevé : tu as battu ton ami !'):tt('Encore §1 points pour battre ton ami.',nf(DEF-G.score));}
