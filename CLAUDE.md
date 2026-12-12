@@ -40,6 +40,7 @@ Un seul fichier d'app : `index.html` (HTML, CSS et JavaScript, environ 800 Ko). 
 - Coffres : dessin réaliste en SVG `chestArt(état, taille[, anim])` (états `locked`, `ready`, `open`), utilisé dans Moi (`chestSVG`), sur l'accueil quand l'épisode en cours est un coffre, sur la page d'un monde et dans la galerie. Ouverture : `chestOpen(titre, xp, texte)` remplit `V.chestFx`, et `chestModalHTML` affiche la fenêtre animée (chute, secousses, couvercle, pièces, rayons). Les délais CSS partent de `--d` (temps déjà écoulé), donc un nouveau rendu ne relance pas l'animation. Pas de « +XP » volant pour les clés `chest:` et `unit:` (le coffre affiche déjà les XP).
 - Une leçon sans vidéo s'ouvre directement sur le texte (`lessonSheet` remet `V.sph` à 0) : jamais d'écran « vidéo bientôt disponible ».
 - Rangs (`TIERS`) : Stagiaire, Analyste, Trader, Gérant, Directeur, Associé, Légende (même logique de paliers qu'avant). Missions : une seule couleur, l'année en médaille (`.myear`).
+- Guide en direct (`GUIDES`, `gdStart`, `gdHTML`, `gdPlace`) : l'écran s'assombrit sauf le vrai bouton expliqué, avec une bulle de Kashy. Visite principale `main` (10 étapes sur l'accueil), puis mini-guides `apprendre`, `jeux`, `moi` à la première ouverture de ces onglets (`GD_AUTO`, `gdAuto` au début de `render`). Bouton « ? » dans l'en-tête (`data-gdhelp`, guide de l'onglet en cours via `GD_OF`) et « Revoir la visite guidée » dans Réglages. Guides vus : `G.gds` (`{all:1}` = tous vus, utile pour les tests). Une étape = `{tab, sel, t, d}` : si le sélecteur ne trouve rien, la bulle s'affiche au centre. L'ancienne visite en 3 cartes (`TOUR`) n'est plus lancée.
 - Messages en haut de l'écran : 3 au plus à la fois (le « +1 partie d'arcade » saute en premier).
 - Accessibilité : contrôle avec axe-core (`npm i axe-core`), niveau WCAG AA, thèmes clair et sombre. Aucune erreur au 5 décembre 2026.
 - Les leçons sur la fiscalité, le crédit, les assurances, le logement, la retraite et la création d'entreprise (leçons 18 à 21 et 31 à 55) n'ont pas été relues par un professionnel. Les leçons 31 à 55 sont traduites en anglais et espagnol, mais sans relecture par un natif, vidéos comprises.
@@ -54,7 +55,7 @@ Un double-clic sur le fichier ne suffit pas (vidéos et hors ligne). Test automa
 
 ```js
 V.tour=null; V.sheet=null; V.dsheet=null; V.tab='parcours'; V.pfull=true;
-G.startSet=true; G.start=0; save(); render()
+G.startSet=true; G.start=0; G.gds={all:1}; save(); render()
 ```
 
 Attendre environ 2,5 s après le chargement : un écran de lancement masque l'app au début. Vérifier aussi qu'il n'y a aucune erreur JavaScript (`page.on("pageerror")`).
