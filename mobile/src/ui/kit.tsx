@@ -33,11 +33,11 @@ export function useT() {
   return (phrase: string, ...n: (string | number)[]) => typo(traduire(phrase, j.langue, ...n));
 }
 
-export function Ecran({ children, haut, pied, dessus = false }: { children: ReactNode; haut?: ReactNode; pied?: ReactNode; dessus?: boolean }) {
+export function Ecran({ children, haut, pied, dessus = false, centre = false }: { children: ReactNode; haut?: ReactNode; pied?: ReactNode; dessus?: boolean; centre?: boolean }) {
   return (
     <SafeAreaView style={s.ecran} edges={dessus ? ["top", "bottom"] : []}>
       {haut}
-      <ScrollView contentContainerStyle={s.contenu}>{children}</ScrollView>
+      <ScrollView contentContainerStyle={[s.contenu, centre && { flexGrow: 1, justifyContent: "center" }]}>{children}</ScrollView>
       {pied}
     </SafeAreaView>
   );

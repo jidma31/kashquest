@@ -49,6 +49,7 @@ export default function Lecon() {
   return (
     <Ecran
       dessus
+      centre={etape === "video"}
       haut={
         <View style={st.haut}>
           <Pressable accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={() => router.back()} style={st.fermer}>
@@ -74,7 +75,22 @@ export default function Lecon() {
         </View>
       ) : null}
 
-      {etape === "video" && video ? <LectureVideo url={video.url} onFin={finVideo} /> : null}
+      {etape === "video" && video ? (
+        <>
+          <LectureVideo url={video.url} onFin={finVideo} />
+          <View style={st.kk}>
+            <Kashy humeur="eleve" taille={70} style={{ alignSelf: "flex-end" }} />
+            <View style={st.bulle}>
+              <Text style={st.qui}>KASHY</Text>
+              <Text style={st.bulleTx}>
+                {videoVue
+                  ? t("Bien joué ! Passe maintenant à la leçon, puis à la question.")
+                  : t("Regarde la vidéo jusqu'au bout pour gagner +§1 XP. Touche le plein écran pour la voir en grand.", video.info?.xp ?? 15)}
+              </Text>
+            </View>
+          </View>
+        </>
+      ) : null}
 
       {etape === "texte" ? (
         <>
