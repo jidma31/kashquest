@@ -1,0 +1,35 @@
+// Point de départ de l'appli : polices, état du joueur, et la pile d'écrans.
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { View, ActivityIndicator } from "react-native";
+import { JoueurProvider, useJoueur } from "@/etat/joueur";
+import { C } from "@/ui/kit";
+
+function Pile() {
+  const { pret } = useJoueur();
+  if (!pret) return <View style={{ flex: 1, backgroundColor: C.fond, justifyContent: "center" }}><ActivityIndicator color={C.or} /></View>;
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.fond } }}>
+      <Stack.Screen name="(onglets)" />
+      <Stack.Screen name="lecon/[k]" options={{ presentation: "modal" }} />
+      <Stack.Screen name="bienvenue" options={{ gestureEnabled: false }} />
+    </Stack>
+  );
+}
+
+export default function Racine() {
+  const [polices] = useFonts({
+    Fraunces: require("../../assets/fonts/fraunces-latin-700-normal.ttf"),
+    Poppins: require("../../assets/fonts/poppins-latin-500-normal.ttf"),
+    PoppinsBold: require("../../assets/fonts/poppins-latin-700-normal.ttf"),
+    PoppinsBlack: require("../../assets/fonts/poppins-latin-800-normal.ttf"),
+  });
+  if (!polices) return <View style={{ flex: 1, backgroundColor: C.fond }} />;
+  return (
+    <JoueurProvider>
+      <StatusBar style="light" />
+      <Pile />
+    </JoueurProvider>
+  );
+}
