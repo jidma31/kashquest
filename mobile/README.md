@@ -29,12 +29,12 @@ Le script `scripts/extraire-contenu.mjs` recopie le contenu dans `src/contenu/*.
 ## Où est quoi
 
 - `src/app/` : les écrans. Chaque fichier est une page (Expo Router).
-  - `(onglets)/` : Accueil, Apprendre, Moi.
+  - `(onglets)/` : Accueil, Apprendre, Jouer (bientôt), Moi.
   - `lecon/[k].tsx` : une leçon (vidéo, texte, quiz).
   - `bienvenue.tsx` : le choix de la classe au premier lancement.
 - `src/etat/joueur.tsx` : l'état du joueur (XP, leçons réussies, langue), sauvegardé dans le téléphone.
 - `src/etat/langue.ts` et `phrases-appli.ts` : les traductions.
-- `src/ui/` : couleurs, boutons, cartes, icônes, lecteur vidéo.
+- `src/ui/` : couleurs et styles du site (thème Prestige clair), en-tête et barre d'onglets, icônes, lecteur vidéo, logo K et lignes dorées (`art.ts`).
 - `src/contenu/` : le contenu copié du site.
 
 ## Version 1
@@ -47,4 +47,4 @@ Les vidéos sont lues en direct depuis www.kashquest.fr.
 
 ## Polices
 
-Poppins et Fraunces, sous licence SIL Open Font License (`assets/fonts/`).
+Manrope et Fraunces, les polices du site, sous licence SIL Open Font License (`assets/fonts/LICENCES.txt`).

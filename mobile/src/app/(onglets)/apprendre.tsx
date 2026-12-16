@@ -1,67 +1,128 @@
-// Apprendre : les 4 cycles, leurs mondes et leurs leçons.
+// Apprendre, comme sur le site : la progression, puis chaque cycle avec ses mondes et ses leçons.
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { CYCLES, LECONS, MONDES, NUMERO, leconsDuMonde, videoDeLecon } from "@/contenu";
-import { cycleOuvert, leconFaite, leconVerrouillee, useJoueur } from "@/etat/joueur";
-import { C, Ecran, F, Petit, Titre, useT } from "@/ui/kit";
-import { IcCadenas, IcFilm, IcOk } from "@/ui/icones";
+import { CYCLES, LECONS, MONDES, NUMERO, VIDEO_DE_LECON, leconsDuMonde, mondeDeLecon } from "@/contenu";
+import { cycleOuvert, leconFaite, leconVerrouillee, leconsReussies, prochaineLecon, useJoueur } from "@/etat/joueur";
+import { Badge, Barre, C, Carte, Ecran, F, Petit, Texte, Titre, useT } from "@/ui/kit";
+import { IcCadenas, IcLecture, IcOk } from "@/ui/icones";
 
 export default function Apprendre() {
   const { j } = useJoueur();
   const t = useT();
   const ouvert = cycleOuvert(j);
+  const suivante = prochaineLecon(j);
+  const [deplies, setDeplies] = useState<Record<number, boolean>>({ [mondeDeLecon(suivante ?? 0)?.lv ?? 0]: true });
+  const vues = Object.keys(j.fait).filter(c => c.startsWith("vid:")).length;
+  const nbVideos = new Set(Object.values(VIDEO_DE_LECON)).size;
 
   return (
     <Ecran>
       <Titre>{t("Apprendre la finance")}</Titre>
-      {CYCLES.map((cy, c) => (
-        <View key={cy.n} style={{ gap: 10 }}>
-          <View style={st.cycle}>
-            <Text style={st.cycleNom}>{t("Cycle §1", c + 1)} · {t(cy.n)}</Text>
-            {c > ouvert ? <IcCadenas couleur={C.doux} /> : null}
-          </View>
-          {c > ouvert ? <Petit>{t("Réussis les leçons du cycle précédent pour l'ouvrir.")}</Petit> : null}
-          {MONDES.filter(m => m.lv === c).map(m => (
-            <View key={m.id} style={[st.monde, { borderLeftColor: m.c }]}>
-              <Text style={st.mondeNom}>{t(m.t)}</Text>
-              {leconsDuMonde(m).map(k => {
-                const verrou = leconVerrouillee(j, k);
-                const fait = leconFaite(j, k);
-                return (
-                  <Pressable
-                    key={k}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: verrou }}
-                    disabled={verrou}
-                    onPress={() => router.push({ pathname: "/lecon/[k]", params: { k: String(k) } })}
-                    style={({ pressed }) => [st.lecon, pressed && { opacity: 0.7 }, verrou && { opacity: 0.45 }]}
-                  >
-                    <View style={[st.num, fait && { backgroundColor: C.vert }]}>
-                      {fait ? <IcOk couleur={C.encre} taille={16} /> : <Text style={st.numTxt}>{NUMERO[k]}</Text>}
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={st.leconTxt}>{t(LECONS[k].t)}</Text>
-                      <Petit>+10 XP{videoDeLecon(k, "fr") ? " · " : ""}{videoDeLecon(k, "fr") ? t("vidéo") : ""}</Petit>
-                    </View>
-                    {verrou ? <IcCadenas couleur={C.doux} /> : videoDeLecon(k, "fr") ? <IcFilm couleur={C.doux} /> : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
+
+      <Carte style={{ borderColor: C.encre, gap: 8 }}>
+        <View style={st.ligne}>
+          <Texte style={{ fontFamily: F.gras }}>{t("Ta progression")}</Texte>
+          <Badge>{t("§1 / §2 leçons", leconsReussies(j), LECONS.length)}</Badge>
         </View>
-      ))}
+        <Barre part={leconsReussies(j) / LECONS.length} />
+        <Text style={st.aide}>
+          {t("Lis la leçon, puis réponds à la question : +10 XP si tu réussis.")} {t("§1 / §2 vidéos vues.", vues, nbVideos)}
+        </Text>
+      </Carte>
+
+      {CYCLES.map((cy, c) => {
+        const ferme = c > ouvert;
+        const lecons = MONDES.filter(m => m.lv === c).flatMap(leconsDuMonde);
+        const ouvre = !ferme && !!deplies[c];
+        return (
+          <View key={cy.n} style={[st.cycle, ferme && { opacity: 0.75 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: ouvre, disabled: ferme }}
+              disabled={ferme}
+              onPress={() => setDeplies(d => ({ ...d, [c]: !d[c] }))}
+              style={st.tete}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={st.qui}>{t("Cycle §1", c + 1)} · {t(cy.who)}</Text>
+                <Text style={st.nom}>{t(cy.n)}</Text>
+              </View>
+              <Badge>{lecons.filter(k => leconFaite(j, k)).length} / {lecons.length}</Badge>
+              <View style={st.rond}>
+                {ferme ? <IcCadenas couleur={C.bleu} taille={15} /> : <Text style={st.rondTx}>{ouvre ? "−" : "+"}</Text>}
+              </View>
+            </Pressable>
+            {ferme ? <Petit>{t("Réussis les leçons du cycle précédent pour l'ouvrir.")}</Petit> : null}
+
+            {ouvre ? MONDES.filter(m => m.lv === c).map(m => {
+              const ks = leconsDuMonde(m);
+              return (
+                <View key={m.id} style={{ gap: 8, marginTop: 6 }}>
+                  <View style={st.ligne}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
+                      <View style={[st.point, { backgroundColor: m.c }]} />
+                      <Text style={st.monde}>{t(m.t)}</Text>
+                    </View>
+                    <Text style={st.compte}>{ks.filter(k => leconFaite(j, k)).length} / {ks.length}</Text>
+                  </View>
+                  {ks.map(k => {
+                    const fait = leconFaite(j, k), verrou = leconVerrouillee(j, k), next = k === suivante;
+                    const video = !!VIDEO_DE_LECON[String(k)];
+                    return (
+                      <Pressable
+                        key={k}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${t("Leçon §1", NUMERO[k])} : ${t(LECONS[k].t)}`}
+                        disabled={verrou}
+                        onPress={() => router.push({ pathname: "/lecon/[k]", params: { k: String(k) } })}
+                        style={({ pressed }) => [st.lecon, next && st.leconNext, pressed && { opacity: 0.8 }]}
+                      >
+                        <View style={[st.num, fait ? st.numFait : next ? st.numNext : null]}>
+                          {fait ? <IcOk couleur="#5B3B00" taille={18} /> : <Text style={[st.numTx, next && { color: C.encre }]}>{NUMERO[k]}</Text>}
+                        </View>
+                        <View style={{ flex: 1, gap: 1 }}>
+                          <Text style={st.titreLecon}>{t(LECONS[k].t)}</Text>
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                            <Text style={st.statut}>{fait ? t("Réussie") : next ? t("À faire maintenant") : "+10 XP"}</Text>
+                            {video ? <IcLecture couleur={C.doux} taille={13} /> : null}
+                          </View>
+                        </View>
+                        <View style={st.plus}><Text style={st.plusTx}>+</Text></View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              );
+            }) : null}
+          </View>
+        );
+      })}
     </Ecran>
   );
 }
 
+const ombre = { shadowColor: "#1B1F5E", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 2 };
 const st = StyleSheet.create({
-  cycle: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 8 },
-  cycleNom: { fontFamily: F.titre, color: C.or, fontSize: 21 },
-  monde: { backgroundColor: C.carte, borderRadius: 18, padding: 12, gap: 6, borderLeftWidth: 5 },
-  mondeNom: { fontFamily: F.gras, color: C.texte, fontSize: 16, marginBottom: 2 },
-  lecon: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, minHeight: 48 },
-  num: { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
-  numTxt: { fontFamily: F.gras, color: C.texte, fontSize: 14 },
-  leconTxt: { fontFamily: F.gras, color: C.texte, fontSize: 15, lineHeight: 20 },
+  ligne: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  aide: { fontFamily: F.corps, fontSize: 14, lineHeight: 21, color: C.doux },
+  cycle: { backgroundColor: C.carte, borderRadius: 20, borderWidth: 1, borderColor: C.ligne, paddingHorizontal: 16, paddingVertical: 14, gap: 4, ...ombre },
+  tete: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
+  qui: { fontFamily: F.noir, fontSize: 11.5, letterSpacing: 0.6, color: C.bleu, textTransform: "uppercase" },
+  nom: { fontFamily: F.gras, fontSize: 17.5, color: C.doux },
+  rond: { width: 26, height: 26, borderRadius: 13, backgroundColor: C.pale, alignItems: "center", justifyContent: "center" },
+  rondTx: { fontFamily: F.noir, fontSize: 15, color: C.bleu, marginTop: -1 },
+  point: { width: 10, height: 10, borderRadius: 5 },
+  monde: { fontFamily: F.gras, fontSize: 16.5, color: C.encre },
+  compte: { fontFamily: F.demi, fontSize: 14, color: C.doux },
+  lecon: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.carte, borderRadius: 16, borderWidth: 1, borderColor: C.ligne, paddingHorizontal: 14, paddingVertical: 12, minHeight: 68, ...ombre },
+  leconNext: { borderColor: C.or, borderWidth: 2, shadowColor: C.or, shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  num: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.bleu, alignItems: "center", justifyContent: "center" },
+  numFait: { backgroundColor: "#F5AE12", borderWidth: 2, borderColor: "#FFD45E" },
+  numNext: { backgroundColor: C.or },
+  numTx: { fontFamily: F.noir, fontSize: 14, color: "#fff" },
+  titreLecon: { fontFamily: F.gras, fontSize: 16, lineHeight: 21, color: C.encre },
+  statut: { fontFamily: F.demi, fontSize: 12, color: C.doux },
+  plus: { width: 26, height: 26, borderRadius: 13, backgroundColor: C.pale, alignItems: "center", justifyContent: "center" },
+  plusTx: { fontFamily: F.noir, fontSize: 14, color: C.bleu, marginTop: -1 },
 });

@@ -1,14 +1,14 @@
-// Une leçon : vidéo (s'il y en a une), puis le texte, puis le quiz.
+// Une leçon, comme la fiche du site : vidéo (s'il y en a une), texte avec la bulle de Kashy, puis la question.
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { DESCRIPTIONS, LECONS, NUMERO, niveau, videoDeLecon } from "@/contenu";
-import { leconFaite, useJoueur } from "@/etat/joueur";
-import { Barre, Bouton, C, Carte, Ecran, F, Kashy, Petit, Texte, Titre, useT } from "@/ui/kit";
-import { IcFermer } from "@/ui/icones";
+import { useJoueur } from "@/etat/joueur";
+import { Barre, Bouton, C, Ecran, F, Kashy, Texte, useT } from "@/ui/kit";
+import { IcFermer, IcLecture } from "@/ui/icones";
 import { LectureVideo } from "@/ui/LectureVideo";
 
-type Etape = "video" | "texte" | "quiz" | "fin";
+type Etape = "video" | "texte" | "quiz";
 
 export default function Lecon() {
   const k = Number(useLocalSearchParams<{ k: string }>().k);
@@ -16,106 +16,147 @@ export default function Lecon() {
   const { j, gagner } = useJoueur();
   const t = useT();
   const video = videoDeLecon(k, j.langue);
-  const etapes: Etape[] = video ? ["video", "texte", "quiz", "fin"] : ["texte", "quiz", "fin"];
+  const etapes: Etape[] = video ? ["video", "texte", "quiz"] : ["texte", "quiz"];
   const [etape, setEtape] = useState<Etape>(etapes[0]);
   const [videoVue, setVideoVue] = useState(!!(video?.info && j.fait["vid:" + video.info.id]));
   const [choix, setChoix] = useState<number | null>(null);
-  const [gain, setGain] = useState(0);
-  const [niveauMonte, setNiveauMonte] = useState<number | null>(null);
-  const dejaFaite = leconFaite(j, k);
+  const [nouveauNiveau, setNouveauNiveau] = useState<number | null>(null);
 
-  if (!l) return <Ecran><Texte>{t("Leçon introuvable.")}</Texte></Ecran>;
+  if (!l) return <Ecran dessus><Texte>{t("Leçon introuvable.")}</Texte></Ecran>;
 
-  const suivante = () => setEtape(etapes[etapes.indexOf(etape) + 1]);
+  const xpMax = 10 + (video?.info?.xp ?? 0);
+  const avancement = etape === "quiz" ? (choix === l.g ? 1 : 0.75) : (etapes.indexOf(etape) + 1) / (etapes.length + 1);
+
   const finVideo = () => {
     setVideoVue(true);
-    if (video?.info) { const r = gagner("vid:" + video.info.id, video.info.xp); if (r) setGain(g => g + video.info!.xp); }
+    if (video?.info) gagner("vid:" + video.info.id, video.info.xp);
   };
   const repondre = (i: number) => {
-    if (choix === l.g) return;
+    if (choix !== null) return;
     setChoix(i);
     if (i === l.g) {
       const r = gagner("quiz:" + k, 10);
-      if (r) { setGain(g => g + 10); if (r.niveauApres > r.niveauAvant) setNiveauMonte(r.niveauApres); }
+      if (r && r.niveauApres > r.niveauAvant) setNouveauNiveau(r.niveauApres);
     }
   };
 
+  // Le bouton du bas change selon l'étape, comme .sh-foot sur le site.
+  let pied: { titre: string; action: () => void } | null = null;
+  if (etape === "video") pied = videoVue ? { titre: t("Lire la leçon"), action: () => setEtape("texte") } : null;
+  if (etape === "texte") pied = { titre: t("Passer à la question"), action: () => setEtape("quiz") };
+  if (etape === "quiz" && choix !== null) pied = choix === l.g ? { titre: t("Continuer"), action: () => router.back() } : { titre: t("Réessayer"), action: () => setChoix(null) };
+
   return (
-    <Ecran>
-      <View style={st.haut}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={() => router.back()} style={st.fermer}>
-          <IcFermer couleur={C.texte} />
-        </Pressable>
-        <View style={{ flex: 1 }}><Barre part={(etapes.indexOf(etape) + 1) / etapes.length} /></View>
-      </View>
-
-      <Petit style={{ color: C.or, fontFamily: F.gras }}>{t("Leçon §1", NUMERO[k])}</Petit>
-      <Titre>{t(l.t)}</Titre>
-
-      {etape === "video" && video ? (
-        <>
-          <LectureVideo url={video.url} onFin={finVideo} />
-          {videoVue
-            ? <Bouton titre={t("Continuer")} onPress={suivante} />
-            : <Bouton type="simple" titre={t("Passer la vidéo")} onPress={suivante} />}
-        </>
+    <Ecran
+      dessus
+      haut={
+        <View style={st.haut}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={() => router.back()} style={st.fermer}>
+            <IcFermer couleur={C.encre} taille={20} />
+          </Pressable>
+          <View style={{ flex: 1 }}><Barre part={avancement} h={10} /></View>
+          <Text style={st.xp}>+{xpMax} XP</Text>
+        </View>
+      }
+      pied={
+        pied || etape === "video" ? (
+          <View style={st.pied}>
+            {pied ? <Bouton titre={pied.titre} onPress={pied.action} /> : null}
+            {etape === "video" && !videoVue ? <Bouton type="lien" titre={t("Passer la vidéo")} onPress={() => setEtape("texte")} /> : null}
+          </View>
+        ) : undefined
+      }
+    >
+      {etape !== "quiz" ? (
+        <View style={{ gap: 2 }}>
+          <Text style={st.tag}>{t("Leçon §1", NUMERO[k])}</Text>
+          <Text style={st.h1}>{t(l.t)}</Text>
+        </View>
       ) : null}
+
+      {etape === "video" && video ? <LectureVideo url={video.url} onFin={finVideo} /> : null}
 
       {etape === "texte" ? (
         <>
-          <Carte style={st.kashy}>
-            <Kashy humeur="think" taille={64} />
-            <Petit style={{ flex: 1, color: C.texte }}>{t(DESCRIPTIONS[k] ?? "")}</Petit>
-          </Carte>
-          <Texte style={{ fontSize: 17, lineHeight: 27 }}>{t(l.body)}</Texte>
-          <Bouton titre={t("Je passe au quiz")} onPress={suivante} />
+          <View style={st.kk}>
+            <Kashy humeur="elevePense" taille={70} style={{ alignSelf: "flex-end" }} />
+            <View style={st.bulle}>
+              <Text style={st.qui}>KASHY</Text>
+              <Text style={st.bulleTx}>{t(DESCRIPTIONS[k] ?? "")}</Text>
+            </View>
+          </View>
+          <Text style={st.corps}>{t(l.body)}</Text>
+          {video ? (
+            <Pressable accessibilityRole="button" onPress={() => setEtape("video")} style={st.revoir}>
+              <IcLecture couleur={C.bleu} />
+              <Text style={st.revoirTx}>{t("Revoir la vidéo")}</Text>
+            </Pressable>
+          ) : null}
         </>
       ) : null}
 
       {etape === "quiz" ? (
         <>
-          <Texte style={{ fontFamily: F.gras, fontSize: 18 }}>{t(l.q)}</Texte>
+          <View style={{ gap: 4 }}>
+            <Text style={st.tag}>{t("Question")}</Text>
+            <Text style={st.h1}>{t(l.q)}</Text>
+          </View>
           {l.o.map((o, i) => {
-            const bon = choix !== null && i === l.g && choix === l.g;
-            const faux = choix === i && i !== l.g;
+            const ok = choix !== null && i === l.g && choix === l.g;
+            const ko = choix === i && i !== l.g;
             return (
-              <Pressable key={i} accessibilityRole="button" onPress={() => repondre(i)} style={[st.option, bon && st.bon, faux && st.faux]}>
-                <Text style={[st.optionTxt, (bon || faux) && { color: C.encre }]}>{t(o)}</Text>
+              <Pressable key={i} accessibilityRole="button" disabled={choix !== null} onPress={() => repondre(i)} style={[st.option, ok && st.ok, ko && st.ko]}>
+                <Text style={[st.optionTx, ok && { color: C.okTexte }, ko && { color: C.koTexte }]}>{t(o)}</Text>
               </Pressable>
             );
           })}
           {choix !== null ? (
-            <Carte>
-              <Text style={[st.verdict, { color: choix === l.g ? C.vert : C.rouge }]}>{choix === l.g ? t("Bonne réponse !") : t("Pas tout à fait.")}</Text>
-              <Texte>{t(l.why)}</Texte>
-            </Carte>
+            <View style={{ gap: 4 }}>
+              <Text style={[st.verdict, { color: choix === l.g ? C.okTexte : C.koTexte }]}>{choix === l.g ? t("Bonne réponse.") : t("Pas tout à fait.")}</Text>
+              <Text style={st.why}>{t(l.why)}</Text>
+            </View>
           ) : null}
-          {choix === l.g ? <Bouton titre={t("Continuer")} onPress={suivante} /> : null}
-          {choix !== null && choix !== l.g ? <Bouton type="simple" titre={t("Réessayer")} onPress={() => setChoix(null)} /> : null}
         </>
       ) : null}
 
-      {etape === "fin" ? (
-        <View style={{ alignItems: "center", gap: 10, marginTop: 10 }}>
-          <Kashy humeur="celebrate" taille={150} />
-          <Titre style={{ textAlign: "center" }}>{t("Leçon réussie !")}</Titre>
-          <Text style={st.gain}>{gain > 0 ? `+${gain} XP` : dejaFaite ? t("Déjà réussie") : ""}</Text>
-          {niveauMonte ? <Texte style={{ textAlign: "center" }}>{t("Niveau §1", niveauMonte)} · {t(niveau(j.xp).rang)}</Texte> : null}
-          <View style={{ alignSelf: "stretch" }}><Bouton titre={t("Continuer")} onPress={() => router.back()} /></View>
+      <Modal transparent visible={nouveauNiveau !== null} animationType="fade" onRequestClose={() => setNouveauNiveau(null)}>
+        <View style={st.voile}>
+          <View style={st.modale}>
+            <Kashy humeur="champion" taille={130} style={{ marginTop: -70 }} />
+            <Text style={st.niv}>{t("Niveau §1", nouveauNiveau ?? 0)}</Text>
+            <Text style={st.nivRang}>{t(niveau(j.xp).rang)}</Text>
+            <Text style={st.nivTx}>{t("Continue comme ça !")}</Text>
+            <View style={{ alignSelf: "stretch" }}><Bouton titre={t("Continuer")} onPress={() => setNouveauNiveau(null)} /></View>
+          </View>
         </View>
-      ) : null}
+      </Modal>
     </Ecran>
   );
 }
 
 const st = StyleSheet.create({
-  haut: { flexDirection: "row", alignItems: "center", gap: 12 },
-  fermer: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.carte, alignItems: "center", justifyContent: "center" },
-  kashy: { flexDirection: "row", alignItems: "center", gap: 10 },
-  option: { borderRadius: 16, borderWidth: 1, borderColor: C.bord, backgroundColor: C.carte, padding: 16, minHeight: 52, justifyContent: "center" },
-  optionTxt: { fontFamily: F.gras, color: C.texte, fontSize: 15 },
-  bon: { backgroundColor: C.vert, borderColor: C.vert },
-  faux: { backgroundColor: C.rouge, borderColor: C.rouge },
-  verdict: { fontFamily: F.noir, fontSize: 18 },
-  gain: { fontFamily: F.noir, color: C.or, fontSize: 28 },
+  haut: { flexDirection: "row", alignItems: "center", gap: 12, width: "100%", maxWidth: 640, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
+  fermer: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.carte, borderWidth: 1, borderColor: C.encre, borderBottomWidth: 3, alignItems: "center", justifyContent: "center" },
+  xp: { fontFamily: F.noir, fontSize: 13.6, color: C.orTexte },
+  tag: { fontFamily: F.noir, fontSize: 13, color: C.bleu },
+  h1: { fontFamily: F.titre, fontSize: 28, lineHeight: 32, letterSpacing: -0.4, color: C.encre },
+  kk: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
+  bulle: { flex: 1, backgroundColor: C.pale, borderWidth: 1, borderColor: C.encre, borderBottomWidth: 3, borderRadius: 16, borderBottomLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
+  qui: { fontFamily: F.gras, fontSize: 12.5, letterSpacing: 0.8, color: C.bleu },
+  bulleTx: { fontFamily: F.corps, fontSize: 15.2, lineHeight: 22, color: C.encre },
+  corps: { fontFamily: F.corps, fontSize: 17, lineHeight: 27, color: C.encre },
+  revoir: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44 },
+  revoirTx: { fontFamily: F.noir, fontSize: 15, color: C.bleu, textDecorationLine: "underline" },
+  pied: { backgroundColor: C.fond, borderTopWidth: 2, borderTopColor: C.ligne, paddingHorizontal: Platform.OS === "web" ? "max(18px, calc(50% - 302px))" as any : 18, paddingTop: 14, paddingBottom: 12, gap: 2 },
+  option: { backgroundColor: C.carte, borderWidth: 2, borderColor: C.ligne, borderBottomWidth: 5, borderRadius: 16, padding: 16, minHeight: 56, justifyContent: "center" },
+  ok: { backgroundColor: C.okFond, borderColor: C.ok },
+  ko: { backgroundColor: C.koFond, borderColor: C.ko },
+  optionTx: { fontFamily: F.gras, fontSize: 16.6, color: C.encre },
+  verdict: { fontFamily: F.titre, fontSize: 20 },
+  why: { fontFamily: F.corps, fontSize: 15.5, lineHeight: 23, color: C.doux },
+  voile: { flex: 1, backgroundColor: "rgba(12,27,58,0.55)", alignItems: "center", justifyContent: "center", padding: 24 },
+  modale: { width: "100%", maxWidth: 360, backgroundColor: C.carte, borderRadius: 24, borderWidth: 1, borderColor: C.encre, padding: 22, alignItems: "center", gap: 4, marginTop: 60 },
+  niv: { fontFamily: F.noir, fontSize: 50, lineHeight: 56, color: C.encre },
+  nivRang: { fontFamily: F.titre, fontSize: 22, color: C.encre },
+  nivTx: { fontFamily: F.corps, fontSize: 16, color: C.doux, marginBottom: 12 },
 });

@@ -1,0 +1,4 @@
+Polices du site, sous licence SIL Open Font License 1.1 :
+- Manrope (Mikhail Sharanda)
+- Fraunces (Undercase Type)
+Licence : https://openfontlicense.org

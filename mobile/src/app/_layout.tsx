@@ -20,15 +20,16 @@ function Pile() {
 
 export default function Racine() {
   const [polices] = useFonts({
-    Fraunces: require("../../assets/fonts/fraunces-latin-700-normal.ttf"),
-    Poppins: require("../../assets/fonts/poppins-latin-500-normal.ttf"),
-    PoppinsBold: require("../../assets/fonts/poppins-latin-700-normal.ttf"),
-    PoppinsBlack: require("../../assets/fonts/poppins-latin-800-normal.ttf"),
+    Fraunces: require("../../assets/fonts/fraunces-latin-600-normal.ttf"),
+    Manrope: require("../../assets/fonts/manrope-latin-500-normal.ttf"),
+    ManropeSemi: require("../../assets/fonts/manrope-latin-600-normal.ttf"),
+    ManropeBold: require("../../assets/fonts/manrope-latin-700-normal.ttf"),
+    ManropeBlack: require("../../assets/fonts/manrope-latin-800-normal.ttf"),
   });
   if (!polices) return <View style={{ flex: 1, backgroundColor: C.fond }} />;
   return (
     <JoueurProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Pile />
     </JoueurProvider>
   );

@@ -28,3 +28,15 @@ export const IcFlamme = ({ couleur, taille = 18 }: P) => (
 export const IcFermer = ({ couleur, taille = 22 }: P) => (
   <Svg {...base(taille, couleur)}><Path d="M6 6l12 12M18 6 6 18" /></Svg>
 );
+export const IcEclair = ({ couleur, taille = 24 }: P) => (
+  <Svg {...base(taille, couleur)}><Path d="M13 2 4 14h7l-1 8 9-12h-7z" /></Svg>
+);
+export const IcLecture = ({ couleur, taille = 16 }: P) => (
+  <Svg {...base(taille, couleur)}><Circle cx="12" cy="12" r="9" /><Path d="M10 8.6l5.2 3.4-5.2 3.4z" fill={couleur} /></Svg>
+);
+export const IcEtoile = ({ couleur, taille = 14 }: P) => (
+  <Svg {...base(taille, couleur)}><Path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></Svg>
+);
+export const IcHorloge = ({ couleur, taille = 14 }: P) => (
+  <Svg {...base(taille, couleur)}><Circle cx="12" cy="12" r="9" /><Path d="M12 7v5l3 2" /></Svg>
+);
