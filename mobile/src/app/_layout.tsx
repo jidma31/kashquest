@@ -16,6 +16,7 @@ function Pile() {
       <Stack.Screen name="lecon/[k]" options={{ presentation: "modal" }} />
       <Stack.Screen name="bienvenue" options={{ gestureEnabled: false }} />
       <Stack.Screen name="jour" options={{ presentation: "modal" }} />
+      <Stack.Screen name="mission/[id]" options={{ presentation: "modal" }} />
     </Stack>
   );
 }

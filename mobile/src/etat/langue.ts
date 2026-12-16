@@ -25,6 +25,13 @@ export function traduire(phrase: string, langue: Langue, ...nombres: (string | n
 // Les traductions déjà calculées, pour ne pas refaire le découpage à chaque affichage.
 const memoire = new Map<string, string>();
 
+// Un texte que le site affiche avec des balises (<b>, <br>) : on le traduit en entier,
+// puis on enlève les balises (<br> devient un retour à la ligne).
+export function traduireHtml(html: string, langue: Langue) {
+  const r = langue === "fr" ? html : trHtml(html, langue) ?? html;
+  return r.replace(/\s*<br>\s*/g, "\n").replace(/<[^>]+>/g, "");
+}
+
 // Une phrase précédée d'un titre en gras sur le site (« <b>Les risques.</b> … ») :
 // on traduit le tout, puis on sépare le titre et le texte.
 export function traduireAvecTitre(titre: string, texte: string, langue: Langue): [string, string] {

@@ -1,6 +1,23 @@
 // Phrases propres à l'appli (absentes du site), avec leur traduction.
 // Format : "phrase française": ["anglais", "espagnol"].
 export const PHRASES_APPLI: Record<string, [string, string]> = {
+  "Étape §1 / §2": ["Step §1 / §2", "Etapa §1 / §2"],
+  "depuis ton départ": ["since you started", "desde tu inicio"],
+  "Je réinvestis mes liquidités (§1).": ["I reinvest my cash (§1).", "Reinvierto mi liquidez (§1)."],
+  "Investi": ["Invested", "Invertido"],
+  "Partie en cours": ["Game in progress", "Partida en curso"],
+  "Reprendre": ["Resume", "Continuar"],
+  "Missions": ["Missions", "Misiones"],
+  "Mission": ["Mission", "Misión"],
+  "Voyage dans le temps : investis 1 000 € virtuels au début d'une crise, puis décide à chaque étape.": ["Time travel: invest €1,000 of virtual money at the start of a crisis, then decide at each step.", "Viaje en el tiempo: invierte 1.000 € virtuales al inicio de una crisis y decide en cada etapa."],
+  "Réussis §1 leçons pour débloquer 2 missions bonus.": ["Pass §1 lessons to unlock 2 bonus missions.", "Supera §1 lecciones para desbloquear 2 misiones extra."],
+  "Terminée": ["Completed", "Terminada"],
+  "Bientôt dans l'appli": ["Coming soon to the app", "Muy pronto en la app"],
+  "Ouvert": ["Opened", "Abierto"],
+  "Termine le monde pour l'ouvrir.": ["Finish the world to open it.", "Termina el mundo para abrirlo."],
+  "Touche pour l'ouvrir : +25 XP": ["Tap to open it: +25 XP", "Toca para abrirlo: +25 XP"],
+  "Termine le cycle §1 pour ouvrir ce monde.": ["Finish stage §1 to open this world.", "Termina la etapa §1 para abrir este mundo."],
+  "Mission introuvable.": ["Mission not found.", "Misión no encontrada."],
   "Bonne réponse.": ["Correct answer.", "Respuesta correcta."],
   "Chaque leçon réussie te rapporte des XP. Fais-en une par jour pour garder ta flamme.": ["Every lesson you pass earns XP. Do one a day to keep your flame going.", "Cada lección superada te da XP. Haz una al día para mantener tu llama."],
   "Ensuite :": ["Next:", "Después:"],

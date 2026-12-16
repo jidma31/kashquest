@@ -3,7 +3,9 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CYCLES, LECONS, MONDES, NUMERO, VIDEO_DE_LECON, leconsDuMonde, mondeDeLecon } from "@/contenu";
-import { cycleOuvert, leconFaite, leconVerrouillee, leconsReussies, prochaineLecon, useJoueur } from "@/etat/joueur";
+import { cycleOuvert, leconFaite, leconVerrouillee, leconsReussies, mondeFini, prochaineLecon, useJoueur } from "@/etat/joueur";
+import { mission } from "@/etat/missions";
+import { Coffre } from "@/ui/dessin";
 import { Badge, Barre, C, Carte, Ecran, F, Petit, Texte, Titre, useT } from "@/ui/kit";
 import { IcCadenas, IcLecture, IcOk } from "@/ui/icones";
 import { Dictionnaire, Fiches, Journal } from "@/ui/explorer";
@@ -26,6 +28,23 @@ export default function Apprendre() {
       </ScrollView>
       {vue === "lecons" ? <><Titre>{t("Apprendre la finance")}</Titre><Parcours /></> : vue === "dico" ? <Dictionnaire /> : vue === "fiches" ? <Fiches /> : <Journal />}
     </Ecran>
+  );
+}
+
+// Le coffre d'un monde : +25 XP quand toutes ses étapes sont faites.
+function CoffreMonde({ id, pret, ouvert }: { id: string; pret: boolean; ouvert: boolean }) {
+  const { ouvrirCoffreMonde } = useJoueur();
+  const t = useT();
+  return (
+    <Pressable disabled={!pret || ouvert} onPress={() => ouvrirCoffreMonde(id)} accessibilityRole="button" accessibilityState={{ disabled: !pret || ouvert }}
+      accessibilityLabel={`${t("Coffre de l'unité")}. ${ouvert ? t("Ouvert") : pret ? "+25 XP" : t("Termine le monde pour l'ouvrir.")}`}
+      style={[st.lecon, pret && !ouvert && st.leconNext, { paddingVertical: 6 }]}>
+      <Coffre etat={ouvert ? "open" : pret ? "ready" : "locked"} taille={52} />
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text style={st.titreLecon}>{t("Coffre de l'unité")}</Text>
+        <Text style={st.statut}>{ouvert ? t("Ouvert") : pret ? t("Touche pour l'ouvrir : +25 XP") : t("Termine le monde pour l'ouvrir.")}</Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -74,7 +93,7 @@ function Parcours() {
                 {ferme ? <IcCadenas couleur={C.bleu} taille={15} /> : <Text style={st.rondTx}>{ouvre ? "−" : "+"}</Text>}
               </View>
             </Pressable>
-            {ferme ? <Petit>{t("Réussis les leçons du cycle précédent pour l'ouvrir.")}</Petit> : null}
+            {ferme ? <Petit>{t("Termine le cycle §1 pour ouvrir ce monde.", c)}</Petit> : null}
 
             {ouvre ? MONDES.filter(m => m.lv === c).map(m => {
               const ks = leconsDuMonde(m);
@@ -113,6 +132,25 @@ function Parcours() {
                       </Pressable>
                     );
                   })}
+                  {m.nodes.filter(n => n[0] === "m").map(n => {
+                    const mi = mission(String(n[1]));
+                    if (!mi) return null;
+                    const fait = !!j.fait["sc:" + mi.id];
+                    return (
+                      <Pressable key={mi.id} accessibilityRole="button" accessibilityLabel={`${t("Mission")} : ${t(mi.title)}`}
+                        onPress={() => router.push({ pathname: "/mission/[id]", params: { id: mi.id } })} style={({ pressed }) => [st.lecon, pressed && { opacity: 0.8 }]}>
+                        <View style={[st.num, fait ? st.numFait : { backgroundColor: C.encre }]}>
+                          {fait ? <IcOk couleur="#5B3B00" taille={18} /> : <Text style={[st.numTx, { color: C.or2, fontSize: 11 }]}>{/^\d+$/.test(mi.id) ? mi.id : "₿"}</Text>}
+                        </View>
+                        <View style={{ flex: 1, gap: 1 }}>
+                          <Text style={st.titreLecon}>{t(mi.title)}</Text>
+                          <Text style={st.statut}>{t("Mission")} · {fait ? t("Terminée") : "+20 XP"}</Text>
+                        </View>
+                        <View style={st.plus}><Text style={st.plusTx}>+</Text></View>
+                      </Pressable>
+                    );
+                  })}
+                  <CoffreMonde id={m.id} pret={mondeFini(j, m)} ouvert={!!j.fait["unit:" + m.id]} />
                 </View>
               );
             }) : null}

@@ -21,9 +21,12 @@ export function rngS(graine: number) {
 
 const compte = (j: Joueur, prefixe: string) => Object.keys(j.fait).filter(k => k.startsWith(prefixe)).length;
 export const leconsFaites = (j: Joueur) => LECONS.filter(l => j.fait["quiz:" + l.k]).length;
+// Pass Saison gratuit : 10 leçons réussies (ou le Mode démo) ouvrent les missions bonus.
+export const PASS_N = 10;
+export const passOuvert = (j: Joueur) => j.toutOuvert || leconsFaites(j) >= PASS_N;
 
 // ---- Compteurs du jour (qday) ----
-export type Jour = { d: string; acts: number; reads: number; xp: number; les: number; claimed: number };
+export type Jour = { d: string; acts: number; reads: number; xp: number; les: number; claimed: number; pxp?: number };
 export function qday(j: Joueur): Jour {
   const d = dstr(0);
   if (!j.q || j.q.d !== d) j.q = { d, acts: 0, reads: 0, xp: 0, les: 0, claimed: 0 };
@@ -70,8 +73,8 @@ export function defiDuJour(j: Joueur, niveauN: number): Question {
 export const defiFait = (j: Joueur) => !!(j.daily && j.daily.d === dstr(0));
 
 // ---- Quêtes du jour ----
-// Tant que l'appli n'a pas de jeu à décisions (missions, simulateur), la quête « 6 décisions » est retirée.
-export const JEUX_A_DECISIONS = false;
+// La quête « 6 décisions » compte les décisions prises dans les missions.
+export const JEUX_A_DECISIONS = true;
 type Quete = { id: string; t: string; need: number; get: (j: Joueur, q: Jour) => number; unite?: string; ok?: (j: Joueur) => boolean };
 const QPOOL: Quete[] = [
   { id: "les1", t: "Réussis une nouvelle leçon", need: 1, get: (_, q) => q.les || 0, ok: j => leconsFaites(j) < LECONS.length },

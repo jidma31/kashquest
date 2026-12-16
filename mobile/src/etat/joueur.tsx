@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau } from "@/contenu";
 import { coffreOuvert, defiDuJour, defiFait, dstr, figerPalier, qday, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
 import { lireCode, type Site } from "./sauvegarde";
+import { agir, bilan, finie, mission, nouvellePartie, type Action, type Partie } from "./missions";
 
 export type Langue = "fr" | "en" | "es";
 export type Joueur = {
@@ -29,13 +30,14 @@ export type Joueur = {
   acts: number;                 // décisions prises en jeu
   reads: number;                // fiches, articles et leçons lus
   dt: { d: string; t: number; s: number } | null; // palier du jour pour le défi
+  partie: Partie | null;        // mission en cours (S sur le site)
   site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
 const VIDE: Joueur = {
   xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
   xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
-  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, site: {},
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, site: {},
 };
 const CLE = "kq_app_v1";
 
@@ -69,6 +71,10 @@ type Actions = {
   ouvrirCoffre: () => boolean;
   compter: (quoi: "acts" | "reads") => void;
   importer: (code: string) => boolean;
+  commencerMission: (id: string) => void;
+  decider: (a: Action) => void;
+  quitterMission: () => void;
+  ouvrirCoffreMonde: (id: string) => boolean;
 };
 const Ctx = createContext<Actions | null>(null);
 
@@ -151,6 +157,43 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     enregistrer(n); annoncer(msg);
   };
 
+  // Missions : chaque décision compte pour la quête « 6 décisions » et donne 1 XP (20 au plus par jour, trainXP).
+  const commencerMission = (id: string) => {
+    const m = mission(id);
+    if (!m) return;
+    const n: Joueur = { ...ref.current, partie: nouvellePartie(m) }, msg: string[] = [];
+    toucherJour(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+  const decider = (a: Action) => {
+    const n: Joueur = { ...ref.current }, msg: string[] = [];
+    const m = n.partie && mission(n.partie.id);
+    if (!m || !n.partie || finie(m, n.partie)) return;
+    toucherJour(n, msg);
+    const q = { ...qday(n) };
+    n.q = q; q.acts += 1; n.acts = (n.acts || 0) + 1;
+    if ((q.pxp ?? 0) < 20) { q.pxp = (q.pxp ?? 0) + 1; n.xp += 1; n.xpTot = (n.xpTot || 0) + 1; }
+    n.partie = agir(m, n.partie, a);
+    // Fin de partie : +20 XP la première fois, et le drapeau « patient » si on n'a rien vendu.
+    if (finie(m, n.partie)) {
+      if (bilan(m, n.partie).patient) n.flags = { ...n.flags, patient: 1 };
+      gagnerDans(n, "sc:" + m.id, 20, msg);
+    }
+    verifier(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+  const quitterMission = () => enregistrer({ ...ref.current, partie: null });
+
+  // Coffre d'un monde : +25 XP quand tout le monde est fini (« Coffre de l'unité » sur le site).
+  const ouvrirCoffreMonde = (id: string) => {
+    const a = ref.current, m = MONDES.find(x => x.id === id);
+    if (!m || !mondeFini(a, m) || a.fait["unit:" + id]) return false;
+    const n: Joueur = { ...a }, msg: string[] = [];
+    gagnerDans(n, "unit:" + id, 25, msg);
+    enregistrer(n); annoncer(msg);
+    return true;
+  };
+
   const importer = (code: string) => {
     const n = lireCode(code, ref.current, VIDE);
     if (!n) return false;
@@ -159,7 +202,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer }}>
+    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde }}>
       {children}
     </Ctx.Provider>
   );
@@ -175,9 +218,18 @@ export function useJoueur() {
 export const leconFaite = (j: Joueur, k: number) => !!j.fait["quiz:" + k];
 export const leconsReussies = (j: Joueur) => LECONS.filter(l => leconFaite(j, l.k)).length;
 
-// Un cycle est fini quand toutes ses leçons sont réussies.
-// (Sur le site, il faut aussi les missions : elles arriveront dans l'appli plus tard.)
-const cycleFini = (j: Joueur, c: number) => MONDES.filter(m => m.lv === c).every(m => leconsDuMonde(m).every(k => leconFaite(j, k)));
+// Une étape d'un monde est-elle faite ? (pnode sur le site)
+// Le simulateur (« s ») et le rival (« r ») ne sont pas encore dans l'appli : on ne les compte pas.
+export function etapeFaite(j: Joueur, n: [string, string | number]) {
+  if (n[0] === "l") return !!j.fait["quiz:" + n[1]];
+  if (n[0] === "v") return !!j.fait["vid:" + n[1]];
+  if (n[0] === "m") return !!j.fait["sc:" + n[1]];
+  return true;
+}
+export const mondeFini = (j: Joueur, m: (typeof MONDES)[number]) => m.nodes.every(n => etapeFaite(j, n as [string, string | number]));
+
+// Un cycle est fini quand tous ses mondes sont finis : leçons et missions (lvDone).
+const cycleFini = (j: Joueur, c: number) => MONDES.filter(m => m.lv === c).every(m => mondeFini(j, m));
 
 export function cycleOuvert(j: Joueur) {
   if (j.toutOuvert) return 3;
