@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { View, ActivityIndicator } from "react-native";
 import { JoueurProvider, useJoueur } from "@/etat/joueur";
 import { C } from "@/ui/kit";
+import { Messages } from "@/ui/jour";
 
 function Pile() {
   const { pret } = useJoueur();
@@ -14,6 +15,7 @@ function Pile() {
       <Stack.Screen name="(onglets)" />
       <Stack.Screen name="lecon/[k]" options={{ presentation: "modal" }} />
       <Stack.Screen name="bienvenue" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="jour" options={{ presentation: "modal" }} />
     </Stack>
   );
 }
@@ -31,6 +33,7 @@ export default function Racine() {
     <JoueurProvider>
       <StatusBar style="dark" />
       <Pile />
+      <Messages />
     </JoueurProvider>
   );
 }

@@ -5,6 +5,7 @@ import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau, videoDeLecon, DESC
 import { leconFaite, leconsReussies, prochaineLecon, useJoueur } from "@/etat/joueur";
 import { Badge, Barre, Bouton, C, Carte, CarteNuit, Ecran, F, Kashy, Petit, Sous, Texte, Titre, useT } from "@/ui/kit";
 import { IcEtoile, IcHorloge } from "@/ui/icones";
+import { ResumeDuJour } from "@/ui/jour";
 
 export default function Accueil() {
   const { j } = useJoueur();
@@ -56,6 +57,8 @@ export default function Accueil() {
       ) : (
         <CarteNuit><Text style={st.h2}>{t("Bravo, tu as fini toutes les leçons ouvertes !")}</Text></CarteNuit>
       )}
+
+      <ResumeDuJour ouvrir={() => router.push("/jour")} />
 
       <Carte style={{ borderColor: C.encre }}>
         <View style={st.ligne}>

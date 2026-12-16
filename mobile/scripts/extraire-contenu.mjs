@@ -5,36 +5,29 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
+import * as acorn from "acorn";
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const site = readFileSync(join(ici, "..", "..", "index.html"), "utf8");
 const sortie = join(ici, "..", "src", "contenu");
 mkdirSync(sortie, { recursive: true });
 
-// Trouve « const NOM = [...] » ou « const NOM = {...} » et renvoie le texte du tableau ou de l'objet.
-function texteDe(nom) {
-  const debut = site.search(new RegExp("\\bconst " + nom + "\\s*=\\s*"));
-  if (debut < 0) throw new Error("Introuvable : " + nom);
-  let i = site.indexOf("=", debut) + 1;
-  while (/\s/.test(site[i])) i++;
-  const ouvre = site[i];
-  if (ouvre !== "[" && ouvre !== "{") throw new Error(nom + " n'est ni un tableau ni un objet");
-  // On compte les crochets en sautant les chaînes de caractères.
-  let profondeur = 0, chaine = null;
-  for (let j = i; j < site.length; j++) {
-    const c = site[j];
-    if (chaine) {
-      if (c === "\\") { j++; continue; }
-      if (c === chaine) chaine = null;
-      continue;
-    }
-    if (c === '"' || c === "'" || c === "`") { chaine = c; continue; }
-    if (c === "[" || c === "{") profondeur++;
-    if (c === "]" || c === "}") { profondeur--; if (profondeur === 0) return site.slice(i, j + 1); }
+// On lit le code JavaScript du site avec acorn (un analyseur de JavaScript),
+// puis on range chaque « const NOM = … » et chaque « function nom() {…} » par son nom.
+const scripts = [...site.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const consts = {}, fonctions = {};
+for (const code of scripts) {
+  let ast;
+  try { ast = acorn.parse(code, { ecmaVersion: "latest", sourceType: "script" }); } catch { continue; }
+  for (const n of ast.body) {
+    if (n.type === "FunctionDeclaration") fonctions[n.id.name] = code.slice(n.start, n.end);
+    if (n.type === "VariableDeclaration")
+      for (const d of n.declarations) if (d.id.type === "Identifier" && d.init) consts[d.id.name] = code.slice(d.init.start, d.init.end);
   }
-  throw new Error("Fin introuvable : " + nom);
 }
+function texteDe(nom) { if (!(nom in consts)) throw new Error("Introuvable : " + nom); return consts[nom]; }
 const lire = nom => vm.runInNewContext("(" + texteDe(nom) + ")");
+function fonctionDe(nom) { if (!(nom in fonctions)) throw new Error("Fonction introuvable : " + nom); return fonctions[nom]; }
 
 const lecons = lire("LESSONS").map((l, k) => ({ k, ...l }));
 const mondes = lire("PUNITS");
@@ -50,6 +43,35 @@ const bloc = site.match(/<script id="i18n">([\s\S]*?)<\/script>/);
 const ctx = {};
 vm.runInNewContext(bloc[1], ctx);
 const traductions = { cles: ctx.I18N_K, en: ctx.I18N_T.en, es: ctx.I18N_T.es };
+// Le site traduit les badges en bloc (« <b>★ Nom</b>Description ») : on sépare le nom et la description.
+const badgeBloc = /^<b>[☆★] (.+?)<\/b>(.+)$/;
+for (const [fr, i] of Object.entries({ ...traductions.cles })) {
+  const m = fr.match(badgeBloc), e = (traductions.en[i] || "").match(badgeBloc), s = (traductions.es[i] || "").match(badgeBloc);
+  if (!m || !e || !s) continue;
+  for (const k of [1, 2]) if (!(m[k] in traductions.cles)) {
+    traductions.cles[m[k]] = traductions.en.length;
+    traductions.en.push(e[k]); traductions.es.push(s[k]);
+  }
+}
+
+const skins = lire("SKINS").map(({ lock, ...k }) => k);
+const defis = lire("DAILY");
+const dico = lire("LEX");
+const articles = lire("ARTICLES");
+const missions = lire("SCENARIOS");
+
+// Les dessins de Kashy et du coffre : on recopie le code du site tel quel.
+const dessins = [
+  "// Fichier fabriqué par scripts/extraire-contenu.mjs à partir de index.html. Ne pas modifier.",
+  "/* eslint-disable */",
+  "let MGN = 0, CHN = 0;",
+  "export const ACCS = " + texteDe("ACCS") + ";",
+  "export const ACC_BACK = " + texteDe("ACC_BACK") + ";",
+  "export " + fonctionDe("kashyRole"),
+  "export " + fonctionDe("kashyDraw"),
+  "export " + fonctionDe("chestArt"),
+].join("\n\n");
+writeFileSync(join(sortie, "dessins.js"), dessins);
 
 const ecrire = (nom, data) => writeFileSync(join(sortie, nom + ".json"), JSON.stringify(data));
 ecrire("lecons", lecons);
@@ -60,5 +82,10 @@ ecrire("videos", { liste: videos, parLecon: videoDeLecon });
 ecrire("rangs", rangs);
 ecrire("categories", categories);
 ecrire("traductions", traductions);
+ecrire("skins", skins);
+ecrire("defis", defis);
+ecrire("dico", dico);
+ecrire("articles", articles);
+ecrire("missions", missions);
 
-console.log(`OK : ${lecons.length} leçons, ${mondes.length} mondes, ${Object.keys(videoDeLecon).length} vidéos, ${Object.keys(traductions.cles).length} phrases traduites.`);
+console.log(`OK : ${lecons.length} leçons, ${missions.length} missions, ${dico.length} mots, ${articles.length} fiches, ${mondes.length} mondes, ${Object.keys(videoDeLecon).length} vidéos, ${Object.keys(traductions.cles).length} phrases traduites.`);

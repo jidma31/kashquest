@@ -1,6 +1,6 @@
 // Une leçon, comme la fiche du site : vidéo (s'il y en a une), texte avec la bulle de Kashy, puis la question.
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { DESCRIPTIONS, LECONS, NUMERO, niveau, videoDeLecon } from "@/contenu";
 import { useJoueur } from "@/etat/joueur";
@@ -13,7 +13,7 @@ type Etape = "video" | "texte" | "quiz";
 export default function Lecon() {
   const k = Number(useLocalSearchParams<{ k: string }>().k);
   const l = LECONS[k];
-  const { j, gagner } = useJoueur();
+  const { j, gagner, compter } = useJoueur();
   const t = useT();
   const video = videoDeLecon(k, j.langue);
   const etapes: Etape[] = video ? ["video", "texte", "quiz"] : ["texte", "quiz"];
@@ -21,6 +21,10 @@ export default function Lecon() {
   const [videoVue, setVideoVue] = useState(!!(video?.info && j.fait["vid:" + video.info.id]));
   const [choix, setChoix] = useState<number | null>(null);
   const [nouveauNiveau, setNouveauNiveau] = useState<number | null>(null);
+
+  // Lire le texte de la leçon compte pour la quête « Lis 3 fiches, articles ou leçons ».
+  const lu = useRef(false);
+  useEffect(() => { if (etape === "texte" && !lu.current) { lu.current = true; compter("reads"); } }, [etape]);
 
   if (!l) return <Ecran dessus><Texte>{t("Leçon introuvable.")}</Texte></Ecran>;
 

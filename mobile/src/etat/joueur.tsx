@@ -3,6 +3,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau } from "@/contenu";
+import { coffreOuvert, defiDuJour, defiFait, dstr, figerPalier, qday, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
+import { lireCode, type Site } from "./sauvegarde";
 
 export type Langue = "fr" | "en" | "es";
 export type Joueur = {
@@ -11,20 +13,62 @@ export type Joueur = {
   depart: number | null;        // cycle de départ choisi selon la classe (0 à 3), null = pas encore choisi
   langue: Langue;
   toutOuvert: boolean;          // Mode démo : tous les cycles ouverts
-  jours: string[];              // jours où le joueur a joué (pour la série)
+  // La suite reprend les champs de G sur le site, avec les mêmes noms,
+  // pour pouvoir passer d'une progression à l'autre avec le code KQ1.
+  xpTot: number;                // XP gagnés au total
+  days: Record<string, 1>;      // jours où le joueur a joué
+  streak: { last: string; n: number; best: number };
+  jk: number;                   // jokers de série
+  q: Jour | null;               // compteurs du jour (quêtes)
+  daily: { d: string; pick: number; ok: boolean } | null;
+  badges: Record<string, 1>;
+  rw: Record<string, 1>;        // accessoires débloqués
+  acc: string;                  // accessoire porté par Kashy
+  skin: string;                 // couleur de Kashy
+  flags: Record<string, 1>;
+  acts: number;                 // décisions prises en jeu
+  reads: number;                // fiches, articles et leçons lus
+  dt: { d: string; t: number; s: number } | null; // palier du jour pour le défi
+  site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
-const VIDE: Joueur = { xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false, jours: [] };
+const VIDE: Joueur = {
+  xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
+  xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, site: {},
+};
 const CLE = "kq_app_v1";
 
-const aujourdhui = () => new Date().toISOString().slice(0, 10);
+// La version 1 gardait les jours dans un tableau « jours » : on la convertit.
+function migrer(o: any): Joueur {
+  const j: Joueur = { ...VIDE, ...o };
+  if (Array.isArray(o?.jours)) {
+    const jours: string[] = [...o.jours].sort();
+    j.days = Object.fromEntries(jours.map(d => [d, 1 as const]));
+    let n = 0, best = 0, avant = "";
+    for (const d of jours) {
+      const hier = new Date(d + "T12:00:00"); hier.setDate(hier.getDate() - 1);
+      n = avant === hier.toISOString().slice(0, 10) ? n + 1 : 1; best = Math.max(best, n); avant = d;
+    }
+    j.streak = { last: avant, n, best };
+    j.xpTot = j.xpTot || j.xp;
+    delete (j as any).jours;
+  }
+  return j;
+}
 
+export type Gain = { niveauAvant: number; niveauApres: number } | null;
 type Actions = {
   j: Joueur;
   pret: boolean;
-  gagner: (cle: string, xp: number) => { niveauAvant: number; niveauApres: number } | null;
+  messages: { id: number; texte: string }[];
+  gagner: (cle: string, xp: number) => Gain;
   changer: (modif: Partial<Joueur>) => void;
   remettreAZero: () => void;
+  repondreDefi: (choix: number) => void;
+  ouvrirCoffre: () => boolean;
+  compter: (quoi: "acts" | "reads") => void;
+  importer: (code: string) => boolean;
 };
 const Ctx = createContext<Actions | null>(null);
 
@@ -36,24 +80,86 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(CLE)
-      .then(txt => { if (txt) setJ({ ...VIDE, ...JSON.parse(txt) }); })
+      .then(txt => { if (txt) { const n = migrer(JSON.parse(txt)); setJ(n); ref.current = n; } })
       .finally(() => setPret(true));
   }, []);
 
+  const [messages, setMessages] = useState<{ id: number; texte: string }[]>([]);
+  const numero = useRef(0);
+
   const enregistrer = (n: Joueur) => { setJ(n); ref.current = n; AsyncStorage.setItem(CLE, JSON.stringify(n)); };
 
+  // Messages en haut de l'écran : 3 au plus à la fois, chacun reste 3,5 s.
+  const annoncer = (liste: string[]) => {
+    if (!liste.length) return;
+    const neufs = liste.map(texte => ({ id: ++numero.current, texte }));
+    setMessages(m => [...m, ...neufs].slice(-3));
+    for (const x of neufs) setTimeout(() => setMessages(m => m.filter(y => y.id !== x.id)), 3500);
+  };
+
   // Même règle que award() sur le site : une récompense ne se gagne qu'une fois.
-  const gagner = (cle: string, xp: number) => {
-    const a = ref.current;
-    if (a.fait[cle]) return null;
-    const d = aujourdhui();
-    const n: Joueur = { ...a, xp: a.xp + xp, fait: { ...a.fait, [cle]: 1 }, jours: a.jours.includes(d) ? a.jours : [...a.jours, d].slice(-60) };
-    enregistrer(n);
+  const gagnerDans = (n: Joueur, cle: string, xp: number, msg: string[]) => {
+    if (n.fait[cle]) return false;
+    figerPalier(n, niveau(n.xp).n);
+    toucherJour(n, msg);
+    const q = { ...qday(n) };
+    n.q = q;
+    n.fait = { ...n.fait, [cle]: 1 };
+    n.xp += xp; n.xpTot = (n.xpTot || 0) + xp; q.xp += xp;
+    if (cle.startsWith("quiz:")) q.les += 1;
+    verifier(n, msg);
+    return true;
+  };
+
+  const gagner = (cle: string, xp: number): Gain => {
+    const a = ref.current, n: Joueur = { ...a }, msg: string[] = [];
+    if (!gagnerDans(n, cle, xp, msg)) return null;
+    enregistrer(n); annoncer(msg);
     return { niveauAvant: niveau(a.xp).n, niveauApres: niveau(n.xp).n };
   };
 
+  // Défi du jour : bonne réponse = 10 XP, plus 2 XP par jour de série (au plus +10).
+  const repondreDefi = (choix: number) => {
+    const a = ref.current;
+    if (defiFait(a)) return;
+    const n: Joueur = { ...a }, msg: string[] = [], d = dstr(0);
+    figerPalier(n, niveau(n.xp).n);
+    toucherJour(n, msg);
+    const ok = choix === defiDuJour(n, niveau(n.xp).n).g;
+    n.daily = { d, pick: choix, ok };
+    if (ok) gagnerDans(n, "daily:" + d, 10 + Math.min(n.streak.n - 1, 5) * 2, msg);
+    verifier(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+
+  // Coffre du jour : s'ouvre quand les 3 quêtes sont faites, +30 XP.
+  const ouvrirCoffre = () => {
+    const a = ref.current;
+    if (coffreOuvert(a) || !quetes(a).every(x => x.done)) return false;
+    const n: Joueur = { ...a }, msg: string[] = [];
+    n.q = { ...qday(n), claimed: 1 };
+    gagnerDans(n, "chest:" + dstr(0), 30, msg);
+    enregistrer(n); annoncer(msg.filter(m => !m.startsWith("+")));
+    return true;
+  };
+
+  const compter = (quoi: "acts" | "reads") => {
+    const n: Joueur = { ...ref.current }, msg: string[] = [];
+    n.q = { ...qday(n), [quoi]: qday(n)[quoi] + 1 };
+    n[quoi] = (n[quoi] || 0) + 1;
+    verifier(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+
+  const importer = (code: string) => {
+    const n = lireCode(code, ref.current, VIDE);
+    if (!n) return false;
+    enregistrer(n); annoncer(["Progression récupérée !"]);
+    return true;
+  };
+
   return (
-    <Ctx.Provider value={{ j, pret, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE) }}>
+    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer }}>
       {children}
     </Ctx.Provider>
   );
@@ -92,12 +198,5 @@ export function prochaineLecon(j: Joueur) {
   return null;
 }
 
-// Série : nombre de jours d'affilée jusqu'à aujourd'hui (ou hier).
-export function serie(j: Joueur) {
-  const s = new Set(j.jours);
-  const d = new Date();
-  if (!s.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
-  let n = 0;
-  while (s.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
+// Série : nombre de jours d'affilée jusqu'à aujourd'hui (ou hier), comme streakNow.
+export const serie = (j: Joueur) => serieDuJour(j);

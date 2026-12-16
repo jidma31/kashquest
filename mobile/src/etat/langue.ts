@@ -6,12 +6,23 @@ import { PHRASES_APPLI } from "./phrases-appli";
 
 const T = table as { cles: Record<string, number>; en: string[]; es: string[] };
 
+const chercher = (phrase: string, langue: "en" | "es") => {
+  const a = PHRASES_APPLI[phrase];
+  const i = T.cles[phrase];
+  return a ? a[langue === "en" ? 0 : 1] : i === undefined ? undefined : T[langue][i];
+};
+
 export function traduire(phrase: string, langue: Langue, ...nombres: (string | number)[]) {
   let s = phrase;
   if (langue !== "fr") {
-    const a = PHRASES_APPLI[phrase];
-    const i = T.cles[phrase];
-    const t = a ? a[langue === "en" ? 0 : 1] : i === undefined ? undefined : T[langue][i];
+    let t = chercher(phrase, langue);
+    // Comme lngTx sur le site : « Gagne 40 XP » est rangé sous « Gagne §1 XP ».
+    if (!t && !nombres.length && /\d/.test(phrase)) {
+      const vus: string[] = [];
+      const modele = phrase.replace(/\d+(?:[.,]\d+)?/g, x => { vus.push(x); return "§" + vus.length; });
+      const u = chercher(modele, langue);
+      if (u) t = vus.reduce((acc, x, i) => acc.replace("§" + (i + 1), x), u);
+    }
     if (t) s = t;
   }
   // Les nombres sont notés §1, §2… dans la table, comme sur le site.

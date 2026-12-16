@@ -1,14 +1,30 @@
 // Moi, comme sur le site : deux onglets, Récompenses (le rang) et Réglages.
 import { useState } from "react";
-import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { CYCLES, LECONS, VIDEO_DE_LECON, niveau } from "@/contenu";
-import { leconsReussies, serie, useJoueur, type Langue } from "@/etat/joueur";
-import { Barre, Bouton, C, Carte, CarteNuit, Ecran, F, Kashy, Petit, Section, Texte, Titre, useT } from "@/ui/kit";
+import { leconsReussies, serie, useJoueur, type Joueur, type Langue } from "@/etat/joueur";
+import { BADGES, RECOMPENSES, SUCCES, leconsFaites } from "@/etat/regles";
+import { ecrireCode } from "@/etat/sauvegarde";
+import { KashyDessin, SKINS } from "@/ui/dessin";
+import { IcCadenas, IcOk } from "@/ui/icones";
+import { QuetesDuJour } from "@/ui/jour";
+import { Barre, Bouton, C, Carte, CarteNuit, Ecran, F, Petit, Section, Texte, Titre, useT } from "@/ui/kit";
+
+// Couleurs de Kashy : celles du Pass Saison s'ouvrent après 10 leçons réussies,
+// celles des événements et de la ligue seulement si le site les a déjà données.
+const couleurOuverte = (j: Joueur, k: (typeof SKINS)[number]) => {
+  if (j.toutOuvert || !k.how) return true;
+  if (k.pass) return leconsFaites(j) >= 10;
+  const ev = (j.site.evown ?? {}) as Record<string, unknown>;
+  return !!ev[k.id];
+};
 
 const LANGUES: [Langue, string, string][] = [["fr", "🇫🇷", "Français"], ["en", "🇬🇧", "English"], ["es", "🇪🇸", "Español"]];
 
 export default function Moi() {
-  const { j, changer, remettreAZero } = useJoueur();
+  const { j, changer, remettreAZero, importer } = useJoueur();
+  const [code, setCode] = useState("");
+  const [codeMsg, setCodeMsg] = useState("");
   const t = useT();
   const [vue, setVue] = useState<"rang" | "reglages">("rang");
   const nv = niveau(j.xp);
@@ -38,7 +54,7 @@ export default function Moi() {
         <>
           <CarteNuit style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <Kashy humeur="champion" taille={90} />
+              <KashyDessin humeur="happy" taille={92} accessoire={j.acc} skin={j.skin} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={st.tonRang}>{t("Ton rang")}</Text>
                 <Text style={st.rang}>{t("Niveau §1", nv.n)} · {t(nv.rang)}</Text>
@@ -52,7 +68,83 @@ export default function Moi() {
               ))}
             </View>
           </CarteNuit>
-          <Petit style={{ textAlign: "center" }}>{t("Quêtes, coffres et succès arrivent bientôt dans l'appli.")}</Petit>
+          <QuetesDuJour />
+
+          <Carte>
+            <Section titre={t("Accessoires de Kashy")} />
+            <Petit>{t("Touche un accessoire débloqué pour l'équiper.")}</Petit>
+            <View style={st.grille}>
+              {RECOMPENSES.map(r => {
+                const on = !!j.rw[r.id], porte = j.acc === r.id, [v, max, u] = r.prog(j);
+                return (
+                  <Pressable key={r.id} disabled={!on} onPress={() => changer({ acc: porte ? "" : r.id })} accessibilityRole="button"
+                    accessibilityState={{ disabled: !on, selected: porte }} style={[st.objet, porte && st.choixOn, !on && { opacity: 0.75 }]}>
+                    <KashyDessin humeur="happy" taille={64} accessoire={r.id} skin={j.skin} />
+                    <Text style={st.objetN}>{t(r.n)}</Text>
+                    {on ? <Text style={st.objetD}>{porte ? t("Équipé") : t("Débloqué")}</Text> : (
+                      <>
+                        <Text style={st.objetD}>{t(r.d)}</Text>
+                        <View style={{ alignSelf: "stretch" }}><Barre part={v / max} h={4} /></View>
+                        <Text style={st.objetD}>{v} / {max} {t(u)}</Text>
+                      </>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Carte>
+
+          <Carte>
+            <Section titre={t("Couleur de Kashy")} />
+            <View style={st.grille}>
+              {SKINS.map(k => {
+                const ok = couleurOuverte(j, k), on = j.skin === k.id;
+                return (
+                  <Pressable key={k.id} disabled={!ok} onPress={() => changer({ skin: k.id })} accessibilityRole="button"
+                    accessibilityLabel={t(k.n)} accessibilityState={{ disabled: !ok, selected: on }} style={[st.peau, on && st.choixOn]}>
+                    <View style={{ opacity: ok ? 1 : 0.45 }}><KashyDessin taille={52} skin={k.id} /></View>
+                    <Text style={st.objetN} numberOfLines={1}>{t(k.n)}</Text>
+                    {!ok ? <View style={st.verrou}><IcCadenas couleur={C.doux} taille={13} /><Text style={st.objetD} numberOfLines={1}>{t(k.how ?? "")}</Text></View> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Carte>
+
+          <Carte>
+            <Section titre={t("Succès")} />
+            {SUCCES.map(a => {
+              const v = a.get(j), palier = a.tiers.filter(x => v >= x).length, cible = a.tiers[Math.min(palier, 2)];
+              return (
+                <View key={a.n} style={st.succes}>
+                  <View style={{ flexDirection: "row", gap: 3 }}>
+                    {[0, 1, 2].map(i => <View key={i} style={[st.etoile, i < palier && { backgroundColor: C.or, borderColor: C.orFonce }]} />)}
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={st.succesN}>{t(a.n)}</Text>
+                    <Barre part={palier === 3 ? 1 : v / cible} h={4} couleur={palier === 3 ? C.orFonce : C.bleu} />
+                  </View>
+                  <Text style={st.objetD}>{palier === 3 ? t("Terminé") : `${v} / ${cible}`}</Text>
+                </View>
+              );
+            })}
+          </Carte>
+
+          <Carte>
+            <Section titre={t("Badges")} />
+            <View style={st.grille}>
+              {BADGES.map(b => {
+                const on = !!j.badges[b.id];
+                return (
+                  <View key={b.id} style={[st.badge, on && { borderColor: C.or, backgroundColor: "#FFF8E1" }]} accessible accessibilityLabel={`${t(b.n)}. ${t(b.d)}. ${on ? t("Débloqué") : ""}`}>
+                    <View style={[st.badgeRond, on && { backgroundColor: C.or, borderColor: C.orFonce }]}>{on ? <IcOk couleur={C.encre} taille={16} /> : <IcCadenas couleur={C.doux} taille={14} />}</View>
+                    <Text style={st.objetN}>{t(b.n)}</Text>
+                    <Text style={st.objetD}>{t(b.d)}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </Carte>
         </>
       ) : (
         <>
@@ -84,6 +176,19 @@ export default function Moi() {
               <Switch value={j.toutOuvert} onValueChange={v => changer({ toutOuvert: v })} trackColor={{ true: C.or, false: C.ligne }} thumbColor="#fff" accessibilityLabel={t("Mode démo")} />
             </View>
           </Carte>
+          <Carte>
+            <Section titre={t("Sauvegarde")} />
+            <Texte style={{ color: C.doux, fontSize: 15 }}>{t("Ton code garde toute ta progression. Il marche aussi sur kashquest.fr (Moi, Réglages).")}</Texte>
+            <Bouton titre={t("Partager mon code")} onPress={() => Share.share({ message: ecrireCode(j) })} />
+            <TextInput value={code} onChangeText={x => { setCode(x); setCodeMsg(""); }} placeholder="KQ1.…" placeholderTextColor={C.doux}
+              autoCapitalize="none" autoCorrect={false} multiline style={st.champ} accessibilityLabel={t("Colle ton code ici")} />
+            <Bouton type="or" titre={t("Reprendre ma progression")} desactive={!code.trim()} onPress={() => {
+              const ok = importer(code);
+              setCodeMsg(ok ? t("Progression récupérée !") : t("Ce code ne marche pas. Vérifie qu'il est complet."));
+              if (ok) setCode("");
+            }} />
+            {codeMsg ? <Petit style={{ fontFamily: F.gras }}>{codeMsg}</Petit> : null}
+          </Carte>
           <Bouton type="lien" titre={t("Remettre à zéro")} onPress={zero} />
           <Petit style={{ textAlign: "center" }}>Kash Quest · {t("créé par Kamil")} · kashquest.fr</Petit>
         </>
@@ -105,5 +210,16 @@ const st = StyleSheet.create({
   grille: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   choix: { flexGrow: 1, flexBasis: "45%", minHeight: 54, borderRadius: 12, borderWidth: 1.5, borderColor: C.encre, backgroundColor: C.carte, paddingHorizontal: 14, justifyContent: "center", borderBottomWidth: 3 },
   choixOn: { borderColor: C.or, borderWidth: 2.5, borderBottomWidth: 4 },
+  objet: { flexGrow: 1, flexBasis: "45%", alignItems: "center", gap: 4, padding: 10, borderRadius: 14, borderWidth: 1.5, borderColor: C.ligne, backgroundColor: C.carte },
+  objetN: { fontFamily: F.noir, fontSize: 13.5, color: C.encre, textAlign: "center" },
+  objetD: { fontFamily: F.demi, fontSize: 11.5, color: C.doux, textAlign: "center" },
+  peau: { flexBasis: "30%", flexGrow: 1, alignItems: "center", gap: 2, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1.5, borderColor: C.ligne, backgroundColor: C.carte },
+  verrou: { flexDirection: "row", alignItems: "center", gap: 3, maxWidth: "100%" },
+  succes: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
+  succesN: { fontFamily: F.gras, fontSize: 14.5, color: C.encre },
+  etoile: { width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: C.ligne },
+  badge: { flexBasis: "45%", flexGrow: 1, alignItems: "center", gap: 4, padding: 10, borderRadius: 14, borderWidth: 1.5, borderColor: C.ligne, backgroundColor: C.pale },
+  badgeRond: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: C.ligne, alignItems: "center", justifyContent: "center", backgroundColor: C.carte },
+  champ: { minHeight: 70, borderWidth: 1.5, borderColor: C.ligne, borderRadius: 12, padding: 12, fontFamily: F.corps, fontSize: 14, color: C.encre, backgroundColor: C.pale, textAlignVertical: "top" },
   choixTx: { fontFamily: F.gras, fontSize: 15.5, color: C.encre },
 });
