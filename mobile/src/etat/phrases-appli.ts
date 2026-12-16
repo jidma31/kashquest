@@ -21,6 +21,10 @@ export const PHRASES_APPLI: Record<string, [string, string]> = {
   "Pas tout à fait.": ["Not quite.", "No exactamente."],
   "Leçon réussie !": ["Lesson passed!", "¡Lección superada!"],
   "Déjà réussie": ["Already passed", "Ya superada"],
+  "Au programme": ["Coming up", "En el programa"],
+  "Regarder la vidéo": ["Watch the video", "Ver el vídeo"],
+  "Lire la leçon": ["Read the lesson", "Leer la lección"],
+  "Répondre à la question": ["Answer the question", "Responder la pregunta"],
   "Bien joué ! Passe maintenant à la leçon, puis à la question.": ["Well done! Now read the lesson, then answer the question.", "¡Bien hecho! Ahora lee la lección y luego responde la pregunta."],
-  "Regarde la vidéo jusqu'au bout pour gagner +§1 XP. Touche le plein écran pour la voir en grand.": ["Watch the video to the end to earn +§1 XP. Tap full screen to see it bigger.", "Mira el vídeo hasta el final para ganar +§1 XP. Toca pantalla completa para verlo en grande."],
+  "Regarde la vidéo jusqu'au bout pour gagner +§1 XP.": ["Watch the video to the end to earn +§1 XP.", "Mira el vídeo hasta el final para ganar +§1 XP."],
 };

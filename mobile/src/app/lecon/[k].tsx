@@ -5,7 +5,7 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native
 import { DESCRIPTIONS, LECONS, NUMERO, niveau, videoDeLecon } from "@/contenu";
 import { useJoueur } from "@/etat/joueur";
 import { Barre, Bouton, C, Ecran, F, Kashy, Texte, useT } from "@/ui/kit";
-import { IcFermer, IcLecture } from "@/ui/icones";
+import { IcFermer, IcLecture, IcOk } from "@/ui/icones";
 import { LectureVideo } from "@/ui/LectureVideo";
 
 type Etape = "video" | "texte" | "quiz";
@@ -49,7 +49,6 @@ export default function Lecon() {
   return (
     <Ecran
       dessus
-      centre={etape === "video"}
       haut={
         <View style={st.haut}>
           <Pressable accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={() => router.back()} style={st.fermer}>
@@ -85,9 +84,25 @@ export default function Lecon() {
               <Text style={st.bulleTx}>
                 {videoVue
                   ? t("Bien joué ! Passe maintenant à la leçon, puis à la question.")
-                  : t("Regarde la vidéo jusqu'au bout pour gagner +§1 XP. Touche le plein écran pour la voir en grand.", video.info?.xp ?? 15)}
+                  : t("Regarde la vidéo jusqu'au bout pour gagner +§1 XP.", video.info?.xp ?? 15)}
               </Text>
             </View>
+          </View>
+          <View style={st.prog}>
+            <Text style={st.progTitre}>{t("Au programme")}</Text>
+            {([
+              [t("Regarder la vidéo"), `+${video.info?.xp ?? 15} XP`, videoVue],
+              [t("Lire la leçon"), "", false],
+              [t("Répondre à la question"), "+10 XP", false],
+            ] as [string, string, boolean][]).map(([nom, xp, fait], i) => (
+              <View key={nom} style={st.progLigne}>
+                <View style={[st.progNum, fait && st.progFait]}>
+                  {fait ? <IcOk couleur="#5B3B00" taille={16} /> : <Text style={st.progNumTx}>{i + 1}</Text>}
+                </View>
+                <Text style={st.progNom}>{nom}</Text>
+                {xp ? <Text style={st.progXp}>{xp}</Text> : null}
+              </View>
+            ))}
           </View>
         </>
       ) : null}
@@ -160,6 +175,14 @@ const st = StyleSheet.create({
   bulle: { flex: 1, backgroundColor: C.pale, borderWidth: 1, borderColor: C.encre, borderBottomWidth: 3, borderRadius: 16, borderBottomLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
   qui: { fontFamily: F.gras, fontSize: 12.5, letterSpacing: 0.8, color: C.bleu },
   bulleTx: { fontFamily: F.corps, fontSize: 15.2, lineHeight: 22, color: C.encre },
+  prog: { backgroundColor: C.carte, borderWidth: 1, borderColor: C.ligne, borderRadius: 18, padding: 14, gap: 10 },
+  progTitre: { fontFamily: F.titre, fontSize: 18, color: C.encre },
+  progLigne: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 36 },
+  progNum: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.bleu, alignItems: "center", justifyContent: "center" },
+  progFait: { backgroundColor: "#F5AE12", borderWidth: 2, borderColor: "#FFD45E" },
+  progNumTx: { fontFamily: F.noir, fontSize: 13, color: "#fff" },
+  progNom: { flex: 1, fontFamily: F.gras, fontSize: 15.5, color: C.encre },
+  progXp: { fontFamily: F.noir, fontSize: 13, color: C.orTexte },
   corps: { fontFamily: F.corps, fontSize: 17, lineHeight: 27, color: C.encre },
   revoir: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44 },
   revoirTx: { fontFamily: F.noir, fontSize: 15, color: C.bleu, textDecorationLine: "underline" },
