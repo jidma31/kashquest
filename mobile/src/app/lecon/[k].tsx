@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { DESCRIPTIONS, LECONS, NUMERO, niveau, videoDeLecon } from "@/contenu";
 import { useJoueur } from "@/etat/joueur";
+import { traduireAvecTitre, typo } from "@/etat/langue";
 import { Barre, Bouton, C, Ecran, F, Kashy, Texte, useT } from "@/ui/kit";
 import { IcFermer, IcLecture, IcOk } from "@/ui/icones";
+import { Calculateur } from "@/ui/explorer";
 import { LectureVideo } from "@/ui/LectureVideo";
 
 type Etape = "video" | "texte" | "quiz";
@@ -121,6 +123,7 @@ export default function Lecon() {
             </View>
           </View>
           <Text style={st.corps}>{t(l.body)}</Text>
+          {(l as { calc?: boolean }).calc ? <Calculateur /> : null}
           {video ? (
             <Pressable accessibilityRole="button" onPress={() => setEtape("video")} style={st.revoir}>
               <IcLecture couleur={C.bleu} />
@@ -148,7 +151,7 @@ export default function Lecon() {
           {choix !== null ? (
             <View style={{ gap: 4 }}>
               <Text style={[st.verdict, { color: choix === l.g ? C.okTexte : C.koTexte }]}>{choix === l.g ? t("Bonne réponse.") : t("Pas tout à fait.")}</Text>
-              <Text style={st.why}>{t(l.why)}</Text>
+              <Text style={st.why}>{typo(traduireAvecTitre(choix === l.g ? "Bonne réponse." : "À retenir.", l.why, j.langue)[1])}</Text>
             </View>
           ) : null}
         </>
@@ -160,7 +163,7 @@ export default function Lecon() {
             <Kashy humeur="champion" taille={130} style={{ marginTop: -70 }} />
             <Text style={st.niv}>{t("Niveau §1", nouveauNiveau ?? 0)}</Text>
             <Text style={st.nivRang}>{t(niveau(j.xp).rang)}</Text>
-            <Text style={st.nivTx}>{t("Continue comme ça !")}</Text>
+            <Text style={st.nivTx}>{t("Tu progresses vite. Continue comme ça !")}</Text>
             <View style={{ alignSelf: "stretch" }}><Bouton titre={t("Continuer")} onPress={() => setNouveauNiveau(null)} /></View>
           </View>
         </View>

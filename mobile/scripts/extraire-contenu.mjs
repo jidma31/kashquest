@@ -59,6 +59,8 @@ const defis = lire("DAILY");
 const dico = lire("LEX");
 const articles = lire("ARTICLES");
 const missions = lire("SCENARIOS");
+const fiches = lire("INSTR").map(({ sym, p0, mu, vol, ...x }) => x);
+const categoriesDico = lire("CATS");
 
 // Les dessins de Kashy et du coffre : on recopie le code du site tel quel.
 const dessins = [
@@ -72,6 +74,25 @@ const dessins = [
   "export " + fonctionDe("chestArt"),
 ].join("\n\n");
 writeFileSync(join(sortie, "dessins.js"), dessins);
+
+// La traduction du site (trTxt) : elle découpe une phrase en morceaux et remplace les nombres par §1, §2…
+// On recopie ses fonctions telles quelles, avec la table de traductions.
+const traducteur = [
+  "// Fichier fabriqué par scripts/extraire-contenu.mjs à partir de index.html. Ne pas modifier.",
+  "/* eslint-disable */",
+  'import T from "./traductions.json";',
+  "const G = { lang: \"fr\" };",
+  "const I18N_K = T.cles, I18N_T = { en: T.en, es: T.es };",
+  ...["LNG", "lngI", "NUMRE", "lngNum", "lngEsc", "lngUn", "lngSgn"].map(n => `const ${n} = ${texteDe(n)};`),
+  "const LNG_LET = /[A-Za-zÀ-ÿ]/;",
+  "let LNG_SA = null;",
+  ...["lngKey", "lngLook", "lngComp", "lngGet1", "lngGet", "trTxt"].map(fonctionDe),
+  "const lngFill = " + texteDe("lngFill") + ";",
+  "export function trSite(texte, langue) { G.lang = langue; return trTxt(texte); }",
+  "// Pour un texte avec des balises (<b>, <i>), comme innerHTML sur le site.",
+  "export function trHtml(html, langue) { G.lang = langue; const [k, nums] = lngKey(html.replace(/&/g, \"&amp;\")); const t = lngGet(k, nums); return t === null ? null : t.replace(/&nbsp;/g, \"\\u00a0\").replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/&amp;/g, \"&\"); }",
+].join("\n\n");
+writeFileSync(join(sortie, "traduction-site.js"), traducteur);
 
 const ecrire = (nom, data) => writeFileSync(join(sortie, nom + ".json"), JSON.stringify(data));
 ecrire("lecons", lecons);
@@ -87,5 +108,7 @@ ecrire("defis", defis);
 ecrire("dico", dico);
 ecrire("articles", articles);
 ecrire("missions", missions);
+ecrire("fiches", fiches);
+ecrire("categories-dico", categoriesDico);
 
 console.log(`OK : ${lecons.length} leçons, ${missions.length} missions, ${dico.length} mots, ${articles.length} fiches, ${mondes.length} mondes, ${Object.keys(videoDeLecon).length} vidéos, ${Object.keys(traductions.cles).length} phrases traduites.`);

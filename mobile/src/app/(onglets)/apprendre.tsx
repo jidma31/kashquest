@@ -1,13 +1,35 @@
 // Apprendre, comme sur le site : la progression, puis chaque cycle avec ses mondes et ses leçons.
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CYCLES, LECONS, MONDES, NUMERO, VIDEO_DE_LECON, leconsDuMonde, mondeDeLecon } from "@/contenu";
 import { cycleOuvert, leconFaite, leconVerrouillee, leconsReussies, prochaineLecon, useJoueur } from "@/etat/joueur";
 import { Badge, Barre, C, Carte, Ecran, F, Petit, Texte, Titre, useT } from "@/ui/kit";
 import { IcCadenas, IcLecture, IcOk } from "@/ui/icones";
+import { Dictionnaire, Fiches, Journal } from "@/ui/explorer";
+
+// Les 4 rubriques d'Apprendre, comme les puces du site : Leçons, Dictionnaire, Actions & ETF, Actus.
+const RUBRIQUES = [["lecons", "Leçons"], ["dico", "Dictionnaire"], ["fiches", "Actions & ETF"], ["actus", "Actus"]] as const;
+type Rubrique = (typeof RUBRIQUES)[number][0];
 
 export default function Apprendre() {
+  const t = useT();
+  const [vue, setVue] = useState<Rubrique>("lecons");
+  return (
+    <Ecran>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={st.puces} style={{ flexGrow: 0, marginHorizontal: -16 }}>
+        {RUBRIQUES.map(([k, nom]) => (
+          <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: vue === k }} onPress={() => setVue(k)} style={[st.puce, vue === k && st.puceOn]}>
+            <Text style={[st.puceTx, vue === k && { color: C.or2 }]}>{t(nom)}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {vue === "lecons" ? <><Titre>{t("Apprendre la finance")}</Titre><Parcours /></> : vue === "dico" ? <Dictionnaire /> : vue === "fiches" ? <Fiches /> : <Journal />}
+    </Ecran>
+  );
+}
+
+function Parcours() {
   const { j } = useJoueur();
   const t = useT();
   const ouvert = cycleOuvert(j);
@@ -17,8 +39,7 @@ export default function Apprendre() {
   const nbVideos = new Set(Object.values(VIDEO_DE_LECON)).size;
 
   return (
-    <Ecran>
-      <Titre>{t("Apprendre la finance")}</Titre>
+    <>
 
       <Carte style={{ borderColor: C.encre, gap: 8 }}>
         <View style={st.ligne}>
@@ -98,12 +119,16 @@ export default function Apprendre() {
           </View>
         );
       })}
-    </Ecran>
+    </>
   );
 }
 
 const ombre = { shadowColor: "#1B1F5E", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 2 };
 const st = StyleSheet.create({
+  puces: { flexDirection: "row", gap: 8, paddingHorizontal: 16 },
+  puce: { borderRadius: 10, borderWidth: 1, borderColor: C.ligne, backgroundColor: C.carte, paddingHorizontal: 12, paddingVertical: 8, minHeight: 40, justifyContent: "center" },
+  puceOn: { backgroundColor: C.encre, borderColor: C.encre },
+  puceTx: { fontFamily: F.noir, fontSize: 13.5, color: C.encre },
   ligne: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   aide: { fontFamily: F.corps, fontSize: 14, lineHeight: 21, color: C.doux },
   cycle: { backgroundColor: C.carte, borderRadius: 20, borderWidth: 1, borderColor: C.ligne, paddingHorizontal: 16, paddingVertical: 14, gap: 4, ...ombre },

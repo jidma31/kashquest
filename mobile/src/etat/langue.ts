@@ -1,33 +1,37 @@
 // Traductions : la même table que le site (I18N), indexée par les phrases françaises.
 // Une phrase absente de la table reste en français.
-import table from "@/contenu/traductions.json";
+import { trHtml, trSite } from "@/contenu/traduction-site";
 import type { Langue } from "./joueur";
 import { PHRASES_APPLI } from "./phrases-appli";
 
-const T = table as { cles: Record<string, number>; en: string[]; es: string[] };
 
-const chercher = (phrase: string, langue: "en" | "es") => {
-  const a = PHRASES_APPLI[phrase];
-  const i = T.cles[phrase];
-  return a ? a[langue === "en" ? 0 : 1] : i === undefined ? undefined : T[langue][i];
-};
-
+// Même méthode que trTxt sur le site (copiée dans contenu/traduction-site.js) :
+// nombres remplacés par §1, §2…, et phrase découpée en morceaux si elle n'est pas dans la table.
 export function traduire(phrase: string, langue: Langue, ...nombres: (string | number)[]) {
   let s = phrase;
-  if (langue !== "fr") {
-    let t = chercher(phrase, langue);
-    // Comme lngTx sur le site : « Gagne 40 XP » est rangé sous « Gagne §1 XP ».
-    if (!t && !nombres.length && /\d/.test(phrase)) {
-      const vus: string[] = [];
-      const modele = phrase.replace(/\d+(?:[.,]\d+)?/g, x => { vus.push(x); return "§" + vus.length; });
-      const u = chercher(modele, langue);
-      if (u) t = vus.reduce((acc, x, i) => acc.replace("§" + (i + 1), x), u);
-    }
-    if (t) s = t;
-  }
-  // Les nombres sont notés §1, §2… dans la table, comme sur le site.
   nombres.forEach((n, i) => { s = s.replace("§" + (i + 1), String(n)); });
-  return s;
+  if (langue === "fr") return s;
+  const a = PHRASES_APPLI[phrase];
+  if (a) {
+    let r = a[langue === "en" ? 0 : 1];
+    nombres.forEach((n, i) => { r = r.replace("§" + (i + 1), String(n)); });
+    return r;
+  }
+  const cle = langue + "|" + s;
+  let r = memoire.get(cle);
+  if (r === undefined) { r = trSite(s, langue); memoire.set(cle, r); }
+  return r;
+}
+// Les traductions déjà calculées, pour ne pas refaire le découpage à chaque affichage.
+const memoire = new Map<string, string>();
+
+// Une phrase précédée d'un titre en gras sur le site (« <b>Les risques.</b> … ») :
+// on traduit le tout, puis on sépare le titre et le texte.
+export function traduireAvecTitre(titre: string, texte: string, langue: Langue): [string, string] {
+  if (langue === "fr") return [titre, texte];
+  const r = trHtml(`<b>${titre}</b> ${texte}`, langue) ?? "";
+  const m = r.match(/^<b>([\s\S]*?)<\/b>\s*([\s\S]*)$/);
+  return m ? [m[1], m[2]] : [traduire(titre, langue), traduire(texte, langue)];
 }
 
 // Espace insécable avant : ; ? ! » % € et après «, comme nbFix sur le site.

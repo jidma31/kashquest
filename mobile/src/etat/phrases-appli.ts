@@ -1,6 +1,21 @@
 // Phrases propres à l'appli (absentes du site), avec leur traduction.
 // Format : "phrase française": ["anglais", "espagnol"].
 export const PHRASES_APPLI: Record<string, [string, string]> = {
+  "Bonne réponse.": ["Correct answer.", "Respuesta correcta."],
+  "Chaque leçon réussie te rapporte des XP. Fais-en une par jour pour garder ta flamme.": ["Every lesson you pass earns XP. Do one a day to keep your flame going.", "Cada lección superada te da XP. Haz una al día para mantener tu llama."],
+  "Ensuite :": ["Next:", "Después:"],
+  "Jouer sur kashquest.fr": ["Play on kashquest.fr", "Jugar en kashquest.fr"],
+  "Les jeux arrivent bientôt dans l'appli. En attendant, ils t'attendent sur le site.": ["Games are coming to the app soon. Meanwhile, they're waiting for you on the website.", "Los juegos llegarán pronto a la app. Mientras tanto, te esperan en la web."],
+  "Revoir la vidéo": ["Watch the video again", "Volver a ver el vídeo"],
+  "Rechercher un mot…": ["Search for a word…", "Buscar una palabra…"],
+  "Rechercher un mot": ["Search for a word", "Buscar una palabra"],
+  "Aucun mot trouvé.": ["No word found.", "No se encontró ninguna palabra."],
+  "Comprends ce que tu achètes avant de jouer dans le simulateur.": ["Understand what you buy before playing in the simulator.", "Entiende lo que compras antes de jugar en el simulador."],
+  "lu": ["read", "leído"],
+  "Tes 3 quêtes sont faites. Reviens demain pour un nouveau coffre.": ["Your 3 quests are done. Come back tomorrow for a new chest.", "Tus 3 misiones están hechas. Vuelve mañana para un nuevo cofre."],
+  "ans": ["years", "años"],
+  "§1 / §2 vidéos vues.": ["§1 / §2 videos watched.", "§1 / §2 vídeos vistos."],
+  "Actions & ETF": ["Stocks & ETFs", "Acciones y ETF"],
   "Reviens demain pour un nouveau défi.": ["Come back tomorrow for a new challenge.", "Vuelve mañana para un nuevo reto."],
   "Quêtes": ["Quests", "Misiones"],
   "Badges": ["Badges", "Insignias"],
