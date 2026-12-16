@@ -17,6 +17,7 @@ function Pile() {
       <Stack.Screen name="bienvenue" options={{ gestureEnabled: false }} />
       <Stack.Screen name="jour" options={{ presentation: "modal" }} />
       <Stack.Screen name="mission/[id]" options={{ presentation: "modal" }} />
+      <Stack.Screen name="arcade/[jeu]" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
     </Stack>
   );
 }

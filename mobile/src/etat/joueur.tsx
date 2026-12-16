@@ -31,13 +31,15 @@ export type Joueur = {
   reads: number;                // fiches, articles et leçons lus
   dt: { d: string; t: number; s: number } | null; // palier du jour pour le défi
   partie: Partie | null;        // mission en cours (S sur le site)
+  // Arcade : sur le site, ces valeurs sont dans localStorage (kq_arc_tix, kq_arc_day, kq_arcade_best, kq_jet_best).
+  arc: { tix: number; day: { d: string; n: number }; best: number; jet: number };
   site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
 const VIDE: Joueur = {
   xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
   xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
-  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, site: {},
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, site: {},
 };
 const CLE = "kq_app_v1";
 
@@ -75,6 +77,7 @@ type Actions = {
   decider: (a: Action) => void;
   quitterMission: () => void;
   ouvrirCoffreMonde: (id: string) => boolean;
+  retourArcade: (o: { tix?: number; day?: { d: string; n: number }; xp?: number; best?: number; jet?: number }) => void;
 };
 const Ctx = createContext<Actions | null>(null);
 
@@ -99,7 +102,12 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   const annoncer = (liste: string[]) => {
     if (!liste.length) return;
     const neufs = liste.map(texte => ({ id: ++numero.current, texte }));
-    setMessages(m => [...m, ...neufs].slice(-3));
+    // 3 messages au plus ; « +1 partie d'arcade » laisse sa place en premier, comme sur le site.
+    setMessages(m => {
+      const tous = [...m, ...neufs];
+      while (tous.length > 3) { const i = tous.findIndex(x => x.texte === "+1 partie d'arcade"); tous.splice(i >= 0 ? i : 0, 1); }
+      return tous;
+    });
     for (const x of neufs) setTimeout(() => setMessages(m => m.filter(y => y.id !== x.id)), 3500);
   };
 
@@ -113,6 +121,8 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     n.fait = { ...n.fait, [cle]: 1 };
     n.xp += xp; n.xpTot = (n.xpTot || 0) + xp; q.xp += xp;
     if (cle.startsWith("quiz:")) q.les += 1;
+    // Comme award() sur le site : une leçon, un défi ou un coffre = 1 partie d'arcade.
+    if (/^(quiz|daily|chest):/.test(cle)) { n.arc = { ...n.arc, tix: n.arc.tix + 1 }; msg.push("+1 partie d'arcade"); }
     verifier(n, msg);
     return true;
   };
@@ -194,6 +204,24 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  // Retour d'une partie d'arcade (arcadeClaim sur le site) : tickets, records et XP gagnés.
+  const retourArcade = (o: { tix?: number; day?: { d: string; n: number }; xp?: number; best?: number; jet?: number }) => {
+    const a = ref.current, n: Joueur = { ...a, arc: { ...a.arc } }, msg: string[] = [];
+    if (o.tix !== undefined && isFinite(o.tix)) n.arc.tix = Math.max(0, o.tix);
+    if (o.day) n.arc.day = o.day;
+    if (o.best) n.arc.best = Math.max(n.arc.best, o.best);
+    if (o.jet) n.arc.jet = Math.max(n.arc.jet, o.jet);
+    if (o.xp && o.xp > 0) {
+      const xp = Math.min(200, Math.round(o.xp));
+      toucherJour(n, msg);
+      n.xp += xp; n.xpTot = (n.xpTot || 0) + xp;
+      n.q = { ...qday(n), xp: qday(n).xp + xp };
+      msg.push("+§1 XP|" + xp);
+      verifier(n, msg);
+    }
+    enregistrer(n); annoncer(msg);
+  };
+
   const importer = (code: string) => {
     const n = lireCode(code, ref.current, VIDE);
     if (!n) return false;
@@ -202,7 +230,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde }}>
+    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade }}>
       {children}
     </Ctx.Provider>
   );

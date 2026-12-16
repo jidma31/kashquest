@@ -1,6 +1,9 @@
 // Phrases propres à l'appli (absentes du site), avec leur traduction.
 // Format : "phrase française": ["anglais", "espagnol"].
 export const PHRASES_APPLI: Record<string, [string, string]> = {
+  "Encore quelques leçons à réussir pour le débloquer.": ["A few more lessons to pass to unlock it.", "Te faltan algunas lecciones para desbloquearlo."],
+  "Dans le navigateur, le jeu s'ouvre sur le site.": ["In the browser, the game opens on the website.", "En el navegador, el juego se abre en la web."],
+  "Le jeu n'a pas pu se charger. Vérifie ta connexion à Internet.": ["The game couldn't load. Check your Internet connection.", "El juego no se pudo cargar. Revisa tu conexión a Internet."],
   "Étape §1 / §2": ["Step §1 / §2", "Etapa §1 / §2"],
   "depuis ton départ": ["since you started", "desde tu inicio"],
   "Je réinvestis mes liquidités (§1).": ["I reinvest my cash (§1).", "Reinvierto mi liquidez (§1)."],
