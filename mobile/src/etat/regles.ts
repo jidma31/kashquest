@@ -2,7 +2,7 @@
 // défi du jour, coffre, badges, récompenses et succès.
 // Toutes ces fonctions travaillent sur une copie du joueur (j) et la modifient.
 import { LECONS } from "@/contenu";
-import DEFIS from "@/contenu/defis.json";
+import { qOf } from "@/contenu/questions-site";
 import type { Joueur } from "./joueur";
 
 // ---- Dates (comme dstr et dayNum sur le site) ----
@@ -54,22 +54,24 @@ export function toucherJour(j: Joueur, msg: string[]) {
 }
 
 // ---- Défi du jour ----
-// Sur le site, les joueurs de haut niveau ont des questions de calcul fabriquées.
-// Dans l'appli (v1), tout le monde a les questions de base du palier 0 (DAILY).
 export type Question = { q: string; o: string[]; g: number; why: string };
 // Le palier est figé pour la journée (G.dt sur le site), sinon la question changerait après un gain d'XP.
 export function figerPalier(j: Joueur, niveauN: number) {
   const d = dstr(0);
   if (!j.dt || j.dt.d !== d) j.dt = { d, t: Math.min(6, Math.floor(niveauN / 10)), s: niveauN < 10 ? niveauN - 1 : niveauN % 10 };
 }
+// Le palier du jour : questions de base au palier 0, puis questions de calcul (qOf sur le site).
+const palier = (j: Joueur, niveauN: number) => j.dt && j.dt.d === dstr(0) ? j.dt : { t: Math.min(6, Math.floor(niveauN / 10)), s: niveauN < 10 ? niveauN - 1 : niveauN % 10 };
 export function defiDuJour(j: Joueur, niveauN: number): Question {
-  const r = rngS(dayNum() * 2654435761 + 0 * 97 + 0);
-  const sub = j.dt && j.dt.d === dstr(0) ? j.dt.s : Math.max(0, Math.min(9, niveauN - 1));
-  const k = Math.min(DEFIS.length, 8 + sub * 2);
-  const q = DEFIS[(Math.floor(r() * 1000)) % k];
-  const rot = Math.floor(r() * 3);
-  return { q: q.q, why: q.why, o: q.o.map((_, i) => q.o[(i + rot) % 3]), g: (q.g - rot + 3) % 3 };
+  const z = palier(j, niveauN);
+  return qOf(z.t, Math.max(0, z.s), dayNum(), 0);
 }
+// Entraînement rapide : 3 questions de plus par jour, 4 XP chacune (trSet sur le site).
+export function entrainement(j: Joueur, niveauN: number): Question[] {
+  const z = palier(j, niveauN), n = dayNum();
+  return [1, 2, 3].map(i => qOf(z.t, Math.max(0, z.s), n + i * 7, i));
+}
+export const reponsesEntrainement = (j: Joueur): (number | null)[] => (j.entr && j.entr.d === dstr(0) ? j.entr.a : [null, null, null]);
 export const defiFait = (j: Joueur) => !!(j.daily && j.daily.d === dstr(0));
 
 // ---- Quêtes du jour ----

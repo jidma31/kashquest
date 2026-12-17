@@ -1,7 +1,7 @@
 // Jouer : la salle de jeux (simulateur, arcade, missions), la Ligue et les Amis.
 import * as Linking from "expo-linking";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { VueAmis, VueLigue } from "@/ui/ligue";
 import { SITE } from "@/contenu";
@@ -129,7 +129,10 @@ type Rubrique = (typeof RUBRIQUES)[number][0];
 
 export default function Jouer() {
   const t = useT();
-  const [vue, setVue] = useState<Rubrique>("salle");
+  // L'accueil peut ouvrir directement la Ligue ou les Amis (carte « Ta team »).
+  const param = useLocalSearchParams<{ vue?: string }>().vue;
+  const [vue, setVue] = useState<Rubrique>(param === "ligue" || param === "amis" ? param : "salle");
+  useEffect(() => { if (param === "ligue" || param === "amis") setVue(param); }, [param]);
   return (
     <Ecran>
       <View accessibilityRole="tablist" style={st.puces}>

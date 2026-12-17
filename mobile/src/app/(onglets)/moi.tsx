@@ -1,11 +1,13 @@
 // Moi, comme sur le site : deux onglets, Récompenses (le rang) et Réglages.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { Alert, Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { CYCLES, LECONS, VIDEO_DE_LECON, niveau } from "@/contenu";
 import { leconsReussies, serie, useJoueur, type Joueur, type Langue } from "@/etat/joueur";
 import { BADGES, RECOMPENSES, SUCCES, leconsFaites } from "@/etat/regles";
 import { ecrireCode } from "@/etat/sauvegarde";
 import { HEURES, autoriser } from "@/etat/rappels";
+import { activerSons, bruit } from "@/ui/sons";
 import { KashyDessin, SKINS } from "@/ui/dessin";
 import { IcCadenas, IcOk } from "@/ui/icones";
 import { QuetesDuJour } from "@/ui/jour";
@@ -27,7 +29,10 @@ export default function Moi() {
   const [code, setCode] = useState("");
   const [codeMsg, setCodeMsg] = useState("");
   const t = useT();
-  const [vue, setVue] = useState<"rang" | "reglages">("rang");
+  // L'accueil peut ouvrir directement les Réglages (bannière de sauvegarde).
+  const param = useLocalSearchParams<{ vue?: string }>().vue;
+  const [vue, setVue] = useState<"rang" | "reglages">(param === "reglages" ? "reglages" : "rang");
+  useEffect(() => { if (param === "reglages") setVue("reglages"); }, [param]);
   const nv = niveau(j.xp);
   const part = nv.suivant ? (j.xp - nv.debut) / (nv.suivant - nv.debut) : 1;
   const vues = Object.keys(j.fait).filter(c => c.startsWith("vid:")).length;
@@ -170,6 +175,16 @@ export default function Moi() {
               ))}
             </View>
           </Carte>
+          <Carte>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Section titre={t("Sons et vibrations")} />
+                <Texte style={{ color: C.doux, fontSize: 15 }}>{t("Bruitages des quiz, des récompenses et des nouveaux niveaux.")}</Texte>
+              </View>
+              <Switch value={j.sfx !== false} accessibilityLabel={t("Sons et vibrations")} trackColor={{ true: C.or, false: C.ligne }} thumbColor="#fff"
+                onValueChange={v => { changer({ sfx: v }); if (v) { activerSons(true); bruit("ok"); } }} />
+            </View>
+          </Carte>
           {Platform.OS !== "web" ? (
             <Carte>
               <Section titre={t("Rappel quotidien")} />
@@ -201,7 +216,7 @@ export default function Moi() {
           <Carte>
             <Section titre={t("Sauvegarde")} />
             <Texte style={{ color: C.doux, fontSize: 15 }}>{t("Ton code garde toute ta progression. Il marche aussi sur kashquest.fr (Moi, Réglages).")}</Texte>
-            <Bouton titre={t("Partager mon code")} onPress={() => Share.share({ message: ecrireCode(j) })} />
+            <Bouton titre={t("Partager mon code")} onPress={() => { Share.share({ message: ecrireCode(j) }); changer({ bk: Date.now(), bkXp: j.xpTot || j.xp }); }} />
             <TextInput value={code} onChangeText={x => { setCode(x); setCodeMsg(""); }} placeholder="KQ1.…" placeholderTextColor={C.doux}
               autoCapitalize="none" autoCorrect={false} multiline style={st.champ} accessibilityLabel={t("Colle ton code ici")} />
             <Bouton type="or" titre={t("Reprendre ma progression")} desactive={!code.trim()} onPress={() => {

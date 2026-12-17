@@ -301,6 +301,16 @@ export function rivalSVG(kind, mood, px){
   <polygon class="bolt" points="58,-4 38,28 50,28 38,62 68,22 55,22 68,-4" fill="#ffe14d" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
 }
 
+const ROMN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"];
+
+export const V5_SUB = { gagner:"Premiers euros, salaire et job d'été.", conso:"Pub, abonnements et bons comparatifs.", impots:"À quoi servent les impôts, TVA et impôt sur le revenu.", assur:"Pourquoi s'assurer, et ce qui te protège déjà.", entre:"Chiffre d'affaires, créer et financer un projet.", logement:"Louer ou acheter, crédit et coûts cachés.", avenir:"Retraite, études et projets à financer.", eco:"Croissance, chômage, dette et échanges mondiaux.", budget:"Besoins, budget, carte et arnaques.", bases:"Action, obligation, ETF : les mots de la Bourse.", prix:"Pourquoi les prix bougent, et ce que le temps change.", protege:"Livret, inflation, diversification et frais.",
+  action:"Ta première crise, ton premier portefeuille.", reflexes:"Enveloppes, impôts, devises et crédit.", marches:"Banques centrales, obligations, krachs et PER.", pro:"Allocation, biais, ESG et cryptos." };
+
+export function wShield(c, n, px, lk){
+  const t = ROMN[n - 1] || String(n), fs = t.length > 3 ? 9 : t.length > 2 ? 10.5 : t.length > 1 ? 12.5 : 14;
+  return `<svg class="wsh" width="${px}" height="${Math.round(px * 1.15)}" viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="wsg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E7A6"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#8A6B12"/></linearGradient></defs><path d="M20 1.5l17 5.2v14.6c0 11.6-7.3 18.8-17 23.4C10.3 40.1 3 32.9 3 21.3V6.7z" fill="url(#wsg${n})"/><path d="M20 4.6l14 4.3v12.4c0 9.6-6 15.6-14 19.6-8-4-14-10-14-19.6V8.9z" fill="${lk ? "#8E97B3" : c}"/><path d="M20 7.4l11.2 3.4v10.5c0 7.9-4.9 12.9-11.2 16.3" fill="#ffffff22"/><text x="20" y="${27 - (14 - fs) / 3}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${fs}" fill="#fff">${lk ? "" : t}</text>${lk ? '<rect x="14.5" y="19" width="11" height="8.5" rx="1.8" fill="#fff"/><path d="M16.8 19v-2.4a3.2 3.2 0 0 1 6.4 0V19" fill="none" stroke="#fff" stroke-width="1.8"/>' : ""}</svg>`;
+}
+
 export function cupSVG(i, px, dim){
   const c = LG[i].col, id = ++cupN, N = "#1b1f5e", g = "cg" + id, m = "cm" + id, k = "ck" + id, au = "ca" + id, dia = i === 5;
   const rom = ["I", "II", "III", "IV", "V", "VI"][i], f1 = n => n.toFixed(1);

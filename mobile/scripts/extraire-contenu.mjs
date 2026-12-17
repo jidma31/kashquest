@@ -74,6 +74,9 @@ const dessins = [
   "export " + fonctionDe("chestArt"),
   "export const LG = " + texteDe("LG") + ";",
   "export " + fonctionDe("rivalSVG"),
+  "const ROMN = " + texteDe("ROMN") + ";",
+  "export const V5_SUB = " + texteDe("V5_SUB") + ";",
+  "export " + fonctionDe("wShield"),
   "export " + fonctionDe("cupSVG"),
 ].join("\n\n");
 writeFileSync(join(sortie, "dessins.js"), dessins);
@@ -107,6 +110,17 @@ const ligue = [
   ...["lgZones", "lgSolo", "pseudoOK", "msgOK"].map(n => "export " + fonctionDe(n)),
 ].join("\n\n");
 writeFileSync(join(sortie, "ligue-site.js"), ligue);
+
+// Les questions du défi du jour et de l'entraînement (qOf) : questions de base (DAILY) au palier 0,
+// puis questions de calcul fabriquées au hasard (TPL) pour les paliers suivants.
+const questions = [
+  "// Fichier fabriqué par scripts/extraire-contenu.mjs à partir de index.html. Ne pas modifier.",
+  "/* eslint-disable */",
+  ...["DAILY", "fN", "pc", "eu", "TPL"].map(n => `const ${n} = ${texteDe(n)};`),
+  ...["rngS", "pickP", "mk3"].map(fonctionDe),
+  "export " + fonctionDe("qOf"),
+].join("\n\n");
+writeFileSync(join(sortie, "questions-site.js"), questions);
 
 
 

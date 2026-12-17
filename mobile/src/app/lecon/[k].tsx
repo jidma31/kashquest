@@ -5,6 +5,7 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native
 import { DESCRIPTIONS, LECONS, NUMERO, niveau, videoDeLecon } from "@/contenu";
 import { useJoueur } from "@/etat/joueur";
 import { traduireAvecTitre, typo } from "@/etat/langue";
+import { bruit } from "@/ui/sons";
 import { Barre, Bouton, C, Ecran, F, Kashy, Texte, useT } from "@/ui/kit";
 import { IcFermer, IcLecture, IcOk } from "@/ui/icones";
 import { Calculateur } from "@/ui/explorer";
@@ -40,6 +41,7 @@ export default function Lecon() {
   const repondre = (i: number) => {
     if (choix !== null) return;
     setChoix(i);
+    bruit(i === l.g ? "ok" : "ko");
     if (i === l.g) {
       const r = gagner("quiz:" + k, 10);
       if (r && r.niveauApres > r.niveauAvant) setNouveauNiveau(r.niveauApres);

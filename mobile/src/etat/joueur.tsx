@@ -4,9 +4,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau } from "@/contenu";
-import { coffreOuvert, defiDuJour, defiFait, dstr, figerPalier, qday, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
+import { coffreOuvert, defiDuJour, defiFait, dstr, entrainement, figerPalier, qday, reponsesEntrainement, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
 import { lireCode, type Site } from "./sauvegarde";
 import { programmerRappels } from "./rappels";
+import { activerSons, bruit } from "@/ui/sons";
 import { SAISON, avancer, bilanSaison, copie, nouvelleSaison as saisonNeuve, ordre, type Saison } from "./simulateur";
 import { cycleActuel, enLigne, envoyerXp, finirCycle, lireLigue, nouvelleLigue, profilComplet, type Cercle, type Ligue, type Profil } from "./ligue";
 import { agir, bilan, finie, mission, nouvellePartie, type Action, type Partie } from "./missions";
@@ -47,13 +48,16 @@ export type Joueur = {
   nseas: number;                // saisons terminées (G.nseas)
   sids: string[];               // identifiants des saisons déjà comptées (G.sids)
   voix: boolean;                // la voix du rival est activée
+  sfx: boolean;                 // sons et vibrations (G.sfx sur le site)
+  bk?: number; bkXp?: number; bkLater?: number; // dernière sauvegarde du code, et « Plus tard » (G.bk, G.bkXp, G.bkLater)
+  entr: { d: string; a: (number | null)[] } | null; // réponses de l'entraînement rapide du jour (G.tr)
   site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
 const VIDE: Joueur = {
   xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
   xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
-  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, prof: null, lg: nouvelleLigue(), circles: [], blk: [], sim: null, nseas: 0, sids: [], voix: true, site: {},
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, prof: null, lg: nouvelleLigue(), circles: [], blk: [], sim: null, nseas: 0, sids: [], voix: true, sfx: true, entr: null, site: {},
 };
 const CLE = "kq_app_v1";
 
@@ -85,6 +89,7 @@ type Actions = {
   changer: (modif: Partial<Joueur>) => void;
   remettreAZero: () => void;
   repondreDefi: (choix: number) => void;
+  repondreEntrainement: (i: number, choix: number) => void;
   ouvrirCoffre: () => boolean;
   compter: (quoi: "acts" | "reads") => void;
   importer: (code: string) => boolean;
@@ -119,6 +124,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   const nbJours = Object.keys(j.days).length;
   useEffect(() => { if (pret) programmerRappels(ref.current); }, [pret, j.remN, j.remH, j.langue, nbJours]);
   useEffect(() => { if (pret) synchroLigue(); }, [pret]);
+  useEffect(() => { activerSons(j.sfx !== false); }, [j.sfx]);
   useEffect(() => {
     const abo = AppState.addEventListener("change", e => { if (e === "active") { programmerRappels(ref.current); synchroLigue(); } });
     return () => abo.remove();
@@ -127,11 +133,17 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<{ id: number; texte: string }[]>([]);
   const numero = useRef(0);
 
-  const enregistrer = (n: Joueur) => { setJ(n); ref.current = n; AsyncStorage.setItem(CLE, JSON.stringify(n)); };
+  const enregistrer = (n: Joueur) => {
+    // Nouveau niveau : le son « niveau », comme lvlCheck sur le site.
+    if (niveau(n.xp).n > niveau(ref.current.xp).n) bruit("level");
+    setJ(n); ref.current = n; AsyncStorage.setItem(CLE, JSON.stringify(n));
+  };
 
   // Messages en haut de l'écran : 3 au plus à la fois, chacun reste 3,5 s.
   const annoncer = (liste: string[]) => {
     if (!liste.length) return;
+    // Badge, accessoire ou palier de série : le son « récompense ».
+    if (liste.some(m => /^(Nouveau badge|Récompense débloquée|Promotion)/.test(m))) bruit("reward");
     const neufs = liste.map(texte => ({ id: ++numero.current, texte }));
     // 3 messages au plus ; « +1 partie d'arcade » laisse sa place en premier, comme sur le site.
     setMessages(m => {
@@ -211,6 +223,21 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     const ok = choix === defiDuJour(n, niveau(n.xp).n).g;
     n.daily = { d, pick: choix, ok };
     if (ok) gagnerDans(n, "daily:" + d, 10 + Math.min(n.streak.n - 1, 5) * 2, msg);
+    bruit(ok ? "ok" : "ko");
+    verifier(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+
+  const repondreEntrainement = (i: number, choix: number) => {
+    const a = ref.current, d = dstr(0), rep = reponsesEntrainement(a);
+    if (rep[i] !== null) return;
+    const n: Joueur = { ...a }, msg: string[] = [];
+    figerPalier(n, niveau(n.xp).n);
+    toucherJour(n, msg);
+    n.entr = { d, a: rep.map((x, k) => (k === i ? choix : x)) };
+    const ok = choix === entrainement(n, niveau(n.xp).n)[i].g;
+    if (ok) gagnerDans(n, "tr:" + d + ":" + i, 4, msg);
+    bruit(ok ? "ok" : "ko");
     verifier(n, msg);
     enregistrer(n); annoncer(msg);
   };
@@ -222,6 +249,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     const n: Joueur = { ...a }, msg: string[] = [];
     n.q = { ...qday(n), claimed: 1 };
     gagnerDans(n, "chest:" + dstr(0), 30, msg);
+    setTimeout(() => bruit("reward"), 900); // quand le couvercle s'ouvre
     enregistrer(n); annoncer(msg.filter(m => !m.startsWith("+")));
     return true;
   };
@@ -253,7 +281,9 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     n.partie = agir(m, n.partie, a);
     // Fin de partie : +20 XP la première fois, et le drapeau « patient » si on n'a rien vendu.
     if (finie(m, n.partie)) {
-      if (bilan(m, n.partie).patient) n.flags = { ...n.flags, patient: 1 };
+      const b = bilan(m, n.partie);
+      if (b.patient) n.flags = { ...n.flags, patient: 1 };
+      bruit(b.final >= b.sansRien ? "reward" : "lose");
       gagnerDans(n, "sc:" + m.id, 20, msg);
     }
     verifier(n, msg);
@@ -267,6 +297,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     if (!m || !mondeFini(a, m) || a.fait["unit:" + id]) return false;
     const n: Joueur = { ...a }, msg: string[] = [];
     gagnerDans(n, "unit:" + id, 25, msg);
+    bruit("reward");
     enregistrer(n); annoncer(msg);
     return true;
   };
@@ -339,7 +370,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade, synchroLigue, profil, annoncer, commencerSaison, avancerSemaine, passerOrdre, changerMontant }}>
+    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, repondreEntrainement, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade, synchroLigue, profil, annoncer, commencerSaison, avancerSemaine, passerOrdre, changerMontant }}>
       {children}
     </Ctx.Provider>
   );

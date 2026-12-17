@@ -12,6 +12,7 @@ import { KashyDessin } from "@/ui/dessin";
 import { IcFermer } from "@/ui/icones";
 import { Barre, Bouton, C, Carte, Ecran, F, Petit, Section, Texte, useT } from "@/ui/kit";
 import { dire, taire } from "@/ui/voix";
+import { bruit } from "@/ui/sons";
 
 const nettoyer = (xml: string) => xml.replace(/<svg[^>]*?(viewBox="[^"]*")[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" $1>');
 // Sur le site, le CSS cache les effets du rival (éclair, nuage, fumée, larmes…) et les montre seulement pendant l'animation.
@@ -52,8 +53,11 @@ function Rival({ cle, humeur, texte, clips, version }: { cle: CleRival; humeur: 
   const secousse = useMemo(() => new Animated.Value(0), [version]);
   useEffect(() => {
     if (j.voix) dire(clips, j.langue);
+    // Le rival perd la semaine : l'éclair (zap) puis le petit air triste, comme strikeFX sur le site.
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    if (humeur === "lose") { bruit("zap"); minuteur = setTimeout(() => bruit("lose"), 1200); }
     if (humeur === "lose") Animated.sequence([0, 1, 2, 3, 4, 5].map(i => Animated.timing(secousse, { toValue: i % 2 ? -6 : 6, duration: 60, useNativeDriver: true })).concat([Animated.timing(secousse, { toValue: 0, duration: 60, useNativeDriver: true })])).start();
-    return () => taire();
+    return () => { taire(); if (minuteur) clearTimeout(minuteur); };
   }, [version]);
   return (
     <View style={st.rv}>

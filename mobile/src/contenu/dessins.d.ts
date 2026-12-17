@@ -6,3 +6,5 @@ export const ACCS: Record<string, string>;
 export const LG: { id: string; n: string; col: string[] }[];
 export function cupSVG(tier: number, px: number, dim?: boolean): string;
 export function rivalSVG(kind: "equilibre" | "audacieux", mood: "neutral" | "smug" | "lose", px: number): string;
+export const V5_SUB: Record<string, string>;
+export function wShield(couleur: string, numero: number, px: number, verrou?: boolean): string;

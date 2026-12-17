@@ -103,7 +103,7 @@ function CarteProfil() {
 
 // ---- La Ligue ----
 export function VueLigue() {
-  const { j, changer, synchroLigue, profil } = useJoueur();
+  const { j, changer, synchroLigue } = useJoueur();
   const t = useT();
   const [lignes, setLignes] = useState<Ligne[]>([]);
   const [erreur, setErreur] = useState(false);
@@ -116,7 +116,8 @@ export function VueLigue() {
   }, [L.tier, L.cyc, enL]);
   useEffect(() => { charger(); const id = setInterval(charger, 15000); return () => clearInterval(id); }, [charger]);
 
-  const st0 = classement(L, j.prof ?? profil(), enL ? lignes : []), n = st0.length, z = lgZones(n);
+  // Pendant l'affichage, on ne crée pas l'avatar (ça changerait l'état en plein rendu) : on prend un avatar vide.
+  const st0 = classement(L, j.prof ?? { id: "moi", tok: "", name: "", col: AV_COLS[0], online: false, ask: false }, enL ? lignes : []), n = st0.length, z = lgZones(n);
   const moi = st0.find(x => x.me)!, haut = L.tier === LIGUES.length - 1, bas = L.tier === 0, lig = LIGUES[L.tier];
   let cible = 0, etiquette = "";
   if (n >= 5) { cible = Math.max(1, st0[Math.max(0, z.up - 1)].xp); etiquette = haut ? "Pour rester champion" : "Pour monter"; }
@@ -192,7 +193,7 @@ export function VueLigue() {
           {LIGUES.map((l, i) => (
             <View key={l.id} style={[st.marche, i === L.tier && st.marcheOn]}>
               <Coupe tier={i} taille={42} eteinte={i > L.tier} />
-              <Text style={st.marcheTx}>{t(l.n.split(" ")[0])}</Text>
+              <Text style={st.marcheTx} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{t(l.n.split(" ")[0])}</Text>
             </View>
           ))}
         </View>

@@ -1,6 +1,19 @@
 // Phrases propres à l'appli (absentes du site), avec leur traduction.
 // Format : "phrase française": ["anglais", "espagnol"].
 export const PHRASES_APPLI: Record<string, [string, string]> = {
+  "Coffre ouvert": ["Chest opened", "Cofre abierto"],
+  "Garde ta progression": ["Keep your progress", "Guarda tu progreso"],
+  "Copie ton code de sauvegarde : il te permet de tout récupérer sur un autre téléphone ou sur le site.": ["Copy your save code: it lets you get everything back on another phone or on the website.", "Copia tu código de guardado: te permite recuperarlo todo en otro teléfono o en la web."],
+  "Verrouillé": ["Locked", "Bloqueado"],
+  "Palier §1": ["Tier §1", "Nivel §1"],
+  "§1 / 3 questions": ["§1 / 3 questions", "§1 / 3 preguntas"],
+  "4 XP par bonne réponse": ["4 XP per correct answer", "4 XP por respuesta correcta"],
+  "Reviens demain pour 3 nouvelles questions.": ["Come back tomorrow for 3 new questions.", "Vuelve mañana para 3 preguntas nuevas."],
+  "Lycée et plus · pour aller loin": ["High school and beyond · to go further", "Bachillerato y más · para ir más lejos"],
+  "Sauvegarder": ["Save", "Guardar"],
+  "Plus tard": ["Later", "Más tarde"],
+  "Sons et vibrations": ["Sounds and vibrations", "Sonidos y vibraciones"],
+  "Bruitages des quiz, des récompenses et des nouveaux niveaux.": ["Sound effects for quizzes, rewards and new levels.", "Efectos de sonido de los quiz, las recompensas y los nuevos niveles."],
   "Couper la voix du rival": ["Mute the rival's voice", "Silenciar la voz del rival"],
   "Activer la voix du rival": ["Turn on the rival's voice", "Activar la voz del rival"],
   "Profil : le prudent": ["Profile: the cautious one", "Perfil: el prudente"],
