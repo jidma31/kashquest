@@ -7,6 +7,7 @@ import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau } from "@/contenu";
 import { coffreOuvert, defiDuJour, defiFait, dstr, figerPalier, qday, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
 import { lireCode, type Site } from "./sauvegarde";
 import { programmerRappels } from "./rappels";
+import { cycleActuel, enLigne, envoyerXp, finirCycle, lireLigue, nouvelleLigue, profilComplet, type Cercle, type Ligue, type Profil } from "./ligue";
 import { agir, bilan, finie, mission, nouvellePartie, type Action, type Partie } from "./missions";
 
 export type Langue = "fr" | "en" | "es";
@@ -37,19 +38,24 @@ export type Joueur = {
   arc: { tix: number; day: { d: string; n: number }; best: number; jet: number };
   remH: number;                 // heure du rappel quotidien (G.remH)
   remN: boolean;                // rappel activé (G.remN)
+  prof: Profil | null;          // avatar de ligue (G.prof) : pseudo, couleur, identifiant
+  lg: Ligue;                    // ligue en cours (G.lg)
+  circles: Cercle[];            // cercles de chat (G.circles)
+  blk: string[];                // joueurs bloqués (G.blk)
   site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
 const VIDE: Joueur = {
   xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
   xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
-  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, site: {},
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, prof: null, lg: nouvelleLigue(), circles: [], blk: [], site: {},
 };
 const CLE = "kq_app_v1";
 
 // La version 1 gardait les jours dans un tableau « jours » : on la convertit.
 function migrer(o: any): Joueur {
   const j: Joueur = { ...VIDE, ...o };
+  if (!j.lg) j.lg = nouvelleLigue();
   if (Array.isArray(o?.jours)) {
     const jours: string[] = [...o.jours].sort();
     j.days = Object.fromEntries(jours.map(d => [d, 1 as const]));
@@ -82,6 +88,9 @@ type Actions = {
   quitterMission: () => void;
   ouvrirCoffreMonde: (id: string) => boolean;
   retourArcade: (o: { tix?: number; day?: { d: string; n: number }; xp?: number; best?: number; jet?: number }) => void;
+  synchroLigue: () => Promise<void>;
+  profil: () => Profil;
+  annoncer: (liste: string[]) => void;
 };
 const Ctx = createContext<Actions | null>(null);
 
@@ -100,8 +109,9 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   // Rappels : on reprogramme quand le réglage change, quand un jour est joué, et quand l'appli revient au premier plan.
   const nbJours = Object.keys(j.days).length;
   useEffect(() => { if (pret) programmerRappels(ref.current); }, [pret, j.remN, j.remH, j.langue, nbJours]);
+  useEffect(() => { if (pret) synchroLigue(); }, [pret]);
   useEffect(() => {
-    const abo = AppState.addEventListener("change", e => { if (e === "active") programmerRappels(ref.current); });
+    const abo = AppState.addEventListener("change", e => { if (e === "active") { programmerRappels(ref.current); synchroLigue(); } });
     return () => abo.remove();
   }, []);
 
@@ -123,6 +133,41 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     for (const x of neufs) setTimeout(() => setMessages(m => m.filter(y => y.id !== x.id)), 3500);
   };
 
+  // ---- Ligue (lgSync, lgAdd sur le site) ----
+  const occupe = useRef(false), minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Chaque XP gagné compte aussi pour la ligue. En ligne, on envoie le total 4 s plus tard.
+  const ajouterLigue = (n: Joueur, xp: number) => {
+    const L = { ...n.lg };
+    if (L.cyc < cycleActuel()) return; // le cycle sera clos par synchroLigue
+    L.cx += xp; n.lg = L;
+    if (enLigne(n.prof) && !minuteur.current) {
+      minuteur.current = setTimeout(() => { minuteur.current = null; const a = ref.current; if (enLigne(a.prof)) envoyerXp(a.prof!, a.lg).catch(() => {}); }, 4000);
+    }
+  };
+  // Fin de cycle : on calcule le rang (en ligne) ou on applique la règle solo (hors ligne).
+  const synchroLigue = async () => {
+    const a = ref.current, cur = cycleActuel();
+    if (a.lg.cyc >= cur || occupe.current) return;
+    occupe.current = true;
+    const L: Ligue = { ...a.lg, hist: [...a.lg.hist] }, msg: string[] = [];
+    try {
+      if (enLigne(a.prof)) {
+        let rang = 1, nb = 1;
+        try {
+          await envoyerXp(a.prof!, L);
+          const autres = (await lireLigue(L.tier, L.cyc, 200)).filter(r => r.id !== a.prof!.id);
+          rang = 1 + autres.filter(r => (r.xp | 0) > L.cx).length; nb = autres.length + 1;
+        } catch {}
+        finirCycle(L, rang, nb, msg);
+      }
+      let g = 0;
+      while (L.cyc < cur && g++ < 24) finirCycle(L, 1, 1, g === 1 && !msg.length ? msg : []);
+    } finally {
+      occupe.current = false;
+      enregistrer({ ...ref.current, lg: L }); annoncer(msg);
+    }
+  };
+
   // Même règle que award() sur le site : une récompense ne se gagne qu'une fois.
   const gagnerDans = (n: Joueur, cle: string, xp: number, msg: string[]) => {
     if (n.fait[cle]) return false;
@@ -132,6 +177,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     n.q = q;
     n.fait = { ...n.fait, [cle]: 1 };
     n.xp += xp; n.xpTot = (n.xpTot || 0) + xp; q.xp += xp;
+    ajouterLigue(n, xp);
     if (cle.startsWith("quiz:")) q.les += 1;
     // Comme award() sur le site : une leçon, un défi ou un coffre = 1 partie d'arcade.
     if (/^(quiz|daily|chest):/.test(cle)) { n.arc = { ...n.arc, tix: n.arc.tix + 1 }; msg.push("+1 partie d'arcade"); }
@@ -194,7 +240,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     toucherJour(n, msg);
     const q = { ...qday(n) };
     n.q = q; q.acts += 1; n.acts = (n.acts || 0) + 1;
-    if ((q.pxp ?? 0) < 20) { q.pxp = (q.pxp ?? 0) + 1; n.xp += 1; n.xpTot = (n.xpTot || 0) + 1; }
+    if ((q.pxp ?? 0) < 20) { q.pxp = (q.pxp ?? 0) + 1; n.xp += 1; n.xpTot = (n.xpTot || 0) + 1; ajouterLigue(n, 1); }
     n.partie = agir(m, n.partie, a);
     // Fin de partie : +20 XP la première fois, et le drapeau « patient » si on n'a rien vendu.
     if (finie(m, n.partie)) {
@@ -228,10 +274,20 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
       toucherJour(n, msg);
       n.xp += xp; n.xpTot = (n.xpTot || 0) + xp;
       n.q = { ...qday(n), xp: qday(n).xp + xp };
+      ajouterLigue(n, xp);
       msg.push("+§1 XP|" + xp);
       verifier(n, msg);
     }
     enregistrer(n); annoncer(msg);
+  };
+
+  // L'avatar de ligue, créé la première fois avec un identifiant au hasard.
+  const profil = () => {
+    const a = ref.current;
+    if (a.prof && /^[0-9a-f]{24}$/.test(a.prof.id) && /^[0-9a-f]{32}$/.test(a.prof.tok)) return a.prof;
+    const p = profilComplet(a.prof);
+    enregistrer({ ...a, prof: p });
+    return p;
   };
 
   const importer = (code: string) => {
@@ -242,7 +298,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade }}>
+    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade, synchroLigue, profil, annoncer }}>
       {children}
     </Ctx.Provider>
   );

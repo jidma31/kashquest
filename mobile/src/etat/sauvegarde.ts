@@ -49,7 +49,7 @@ function nettoyer(v: unknown, prof: number): unknown {
 }
 
 // Les champs que l'appli connaît, avec leur nom sur le site.
-const CONNUS = ["xp", "done", "start", "startSet", "lang", "openAll", "xpTot", "days", "streak", "jk", "q", "daily", "badges", "rw", "acc", "skin", "flags", "acts", "reads", "dt", "remH", "remN"];
+const CONNUS = ["xp", "done", "start", "startSet", "lang", "openAll", "xpTot", "days", "streak", "jk", "q", "daily", "badges", "rw", "acc", "skin", "flags", "acts", "reads", "dt", "remH", "remN", "prof", "lg", "circles", "blk"];
 
 // Appli → site : le code à coller sur kashquest.fr (Moi, Réglages, Sauvegarde).
 export function ecrireCode(j: Joueur) {
@@ -58,6 +58,7 @@ export function ecrireCode(j: Joueur) {
     xp: j.xp, xpTot: j.xpTot, done: j.fait, start: j.depart ?? 0, startSet: j.depart !== null, lang: j.langue, openAll: j.toutOuvert,
     days: j.days, streak: j.streak, jk: j.jk, q: j.q ?? undefined, daily: j.daily ?? undefined, badges: j.badges, rw: j.rw,
     acc: j.acc, skin: j.skin, flags: j.flags, acts: j.acts, reads: j.reads, dt: j.dt ?? undefined, remH: j.remH, remN: j.remN,
+    prof: j.prof ?? undefined, lg: j.lg, circles: j.circles, blk: j.blk,
   };
   const b = enBase64(versOctets(JSON.stringify(G))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return "KQ1." + b + "." + somme(b);
@@ -86,6 +87,14 @@ export function lireCode(texte: string, actuel: Joueur, vide: Joueur): Joueur | 
       jk: typeof o.jk === "number" ? o.jk : 1, q: o.q || null, daily: o.daily || null,
       badges: o.badges || {}, rw: o.rw || {}, acc: typeof o.acc === "string" ? o.acc : "", skin: typeof o.skin === "string" ? o.skin : "or",
       flags: o.flags || {}, acts: +o.acts || 0, reads: +o.reads || 0, site,
+      // Ligue et chat : le même avatar (identifiant et jeton) que sur le site, donc la même place au classement.
+      prof: o.prof && typeof o.prof === "object" && /^[0-9a-f]{24}$/.test(o.prof.id || "") ? {
+        id: o.prof.id, tok: /^[0-9a-f]{32}$/.test(o.prof.tok || "") ? o.prof.tok : "", name: String(o.prof.name || "").slice(0, 16),
+        col: /^#[0-9a-f]{6}$/i.test(o.prof.col || "") ? o.prof.col : "#ff6f91", online: !!o.prof.online, ask: false, consent: o.prof.consent } : actuel.prof,
+      lg: o.lg && typeof o.lg === "object" && isFinite(+o.lg.cyc) ? { tier: Math.max(0, Math.min(5, +o.lg.tier || 0)), cyc: +o.lg.cyc, cx: Math.max(0, +o.lg.cx || 0),
+        hist: Array.isArray(o.lg.hist) ? o.lg.hist.slice(0, 8) : [], last: null } : actuel.lg,
+      circles: Array.isArray(o.circles) ? o.circles.filter((c: any) => c && /^[A-HJ-NP-Z2-9]{10}$/.test(c.code)).slice(0, 5).map((c: any) => ({ code: c.code, name: String(c.name || "Cercle d'amis").slice(0, 40) })) : actuel.circles,
+      blk: Array.isArray(o.blk) ? o.blk.filter((x: any) => /^[0-9a-f]{24}$/.test(x)).slice(-200) : actuel.blk,
       remH: [12, 17, 18, 19, 20].includes(+o.remH) ? +o.remH : 18, remN: !!o.remN,
       dt: o.dt && typeof o.dt === "object" ? { d: String(o.dt.d || ""), t: +o.dt.t || 0, s: +o.dt.s || 0 } : null,
     };

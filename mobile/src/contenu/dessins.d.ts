@@ -3,3 +3,5 @@ export type Peau = { id: string; n: string; c: string[]; sh: string; arm: string
 export function kashyDraw(humeur: string, px: number, accessoire: string, peau: Peau, contour?: string, tenue?: string): string;
 export function chestArt(etat: "locked" | "ready" | "open", px: number, anim?: boolean): string;
 export const ACCS: Record<string, string>;
+export const LG: { id: string; n: string; col: string[] }[];
+export function cupSVG(tier: number, px: number, dim?: boolean): string;

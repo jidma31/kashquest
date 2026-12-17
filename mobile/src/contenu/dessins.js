@@ -2,7 +2,7 @@
 
 /* eslint-disable */
 
-let MGN = 0, CHN = 0;
+let MGN = 0, CHN = 0, cupN = 0;
 
 export const ACCS = {
   party:`<path d="M34 34 L58 5 L84 34 Z" fill="#c76bff" stroke="#1b1f5e" stroke-width="3.2" stroke-linejoin="round"/><circle cx="58" cy="5" r="6" fill="#ffc233" stroke="#1b1f5e" stroke-width="2.6"/><circle cx="52" cy="22" r="3.2" fill="#ffd23d"/><circle cx="66" cy="14" r="3.2" fill="#ff5c8a"/><circle cx="60" cy="28" r="3" fill="#19c7ff"/>`,
@@ -263,4 +263,55 @@ export function chestArt(state, px, anim){
   else if (state === "open") inner = `${shadow}${openLid}${treasure}${body}${plate}${sparks}`;
   else inner = `${shadow}<g class="cqw">${body}${lid}${state === "ready" ? glowSeam : ""}${plate}${state === "locked" ? padlock : ""}</g>${state === "ready" ? sparks : ""}`;
   return `<svg class="cq cq-${anim ? "anim" : state}" viewBox="0 0 ${W} ${H}" width="${px}" height="${Math.round(px * H / W)}" aria-hidden="true">${defs}${inner}</svg>`;
+}
+
+export const LG = [
+  { id:"bronze", n:"Bronze", col:["#f2b27a", "#cd7f32", "#8a4f1c"] },
+  { id:"argent", n:"Argent", col:["#f4f7fc", "#b9c2d3", "#7d879c"] },
+  { id:"or", n:"Or", col:["#fff1a8", "#ffc233", "#c98a00"] },
+  { id:"rubis", n:"Rubis", col:["#ff8aa0", "#e0143c", "#8f0a26"] },
+  { id:"emeraude", n:"Émeraude", col:["#8df2c8", "#12b886", "#0a6b4f"] },
+  { id:"diamant", n:"Diamant Cristal", col:["#e9fdff", "#7fe7ff", "#7d8bff"] }
+];
+
+export function cupSVG(i, px, dim){
+  const c = LG[i].col, id = ++cupN, N = "#1b1f5e", g = "cg" + id, m = "cm" + id, k = "ck" + id, au = "ca" + id, dia = i === 5;
+  const rom = ["I", "II", "III", "IV", "V", "VI"][i], f1 = n => n.toFixed(1);
+  const GOLD = ["#fff3b0", "#ffc233", "#b87a00"];
+  const star = (cx, cy, R, r, fill, st) => { let pts = ""; for (let n = 0; n < 10; n++){ const a = -Math.PI / 2 + n * Math.PI / 5, rr = n % 2 ? r : R; pts += f1(cx + rr * Math.cos(a)) + "," + f1(cy + rr * Math.sin(a)) + " "; } return `<polygon points="${pts}" fill="${fill}" stroke="${st || N}" stroke-width="2" stroke-linejoin="round"/>`; };
+  const leaf = (x, y, rot, fill) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="6.6" ry="2.7" transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})" fill="${fill}" stroke="${N}" stroke-width="1.5"/>`;
+  const laurel = fill => { let o = ""; for (let n = 0; n < 7; n++){ const th = (106 + n * 11) * Math.PI / 180, tan = th * 180 / Math.PI + 90;
+    o += leaf(60 + 52 * Math.cos(th), 62 + 52 * Math.sin(th), tan - 32, fill) + leaf(60 + 44 * Math.cos(th), 62 + 44 * Math.sin(th), tan + 32, fill); }
+    return `<g>${o}</g><g transform="translate(120 0) scale(-1 1)">${o}</g>`; };
+  const gem = (cx, cy, w, h, fill, line) => `<polygon points="${f1(cx - w / 2)},${f1(cy - h * .15)} ${f1(cx - w * .3)},${f1(cy - h / 2)} ${f1(cx + w * .3)},${f1(cy - h / 2)} ${f1(cx + w / 2)},${f1(cy - h * .15)} ${f1(cx)},${f1(cy + h / 2)}" fill="${fill}" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/><path d="M${f1(cx - w / 2)} ${f1(cy - h * .15)}H${f1(cx + w / 2)}M${f1(cx - w * .3)} ${f1(cy - h / 2)}L${f1(cx - w * .12)} ${f1(cy - h * .15)}L${f1(cx)} ${f1(cy + h / 2)}L${f1(cx + w * .12)} ${f1(cy - h * .15)}L${f1(cx + w * .3)} ${f1(cy - h / 2)}" stroke="${line}" stroke-width="1.3" fill="none" stroke-linejoin="round"/>`;
+  const wing = n4 => { const F = ["M33 44Q14 38 7 14Q26 18 35 34Z", "M33 51Q9 49 2 29Q22 29 34 42Z", "M33 58Q9 60 2 44Q20 42 34 51Z", "M34 64Q14 70 7 58Q20 54 35 58Z"].slice(0, n4 ? 4 : 3);
+    const w = F.map(d => `<path d="${d}" fill="url(#${g})" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/>`).join("");
+    return `<g>${w}</g><g transform="translate(120 0) scale(-1 1)">${w}</g>`; };
+  const sp = (x, y, sz, cls, col) => `<path class="sp ${cls}" d="M${x} ${y - sz}l${sz * .28} ${sz * .72} ${sz * .72} ${sz * .28} -${sz * .72} ${sz * .28} -${sz * .28} ${sz * .72} -${sz * .28} -${sz * .72} -${sz * .72} -${sz * .28} ${sz * .72} -${sz * .28}z" fill="${col}"/>`;
+  const bowl = "M30 24H90V50Q90 80 60 85Q30 80 30 50Z";
+  const gr = dia
+    ? `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4feff"/><stop offset=".35" stop-color="#7fe7ff"/><stop offset=".7" stop-color="#8c7bff"/><stop offset="1" stop-color="#ff9be8"/></linearGradient>`
+    : `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`;
+  const defs = `<defs>${gr}<linearGradient id="${m}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity=".55"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient><clipPath id="${k}"><path d="${bowl}"/><rect x="53" y="80" width="14" height="14"/></clipPath><radialGradient id="${au}"><stop offset="0" stop-color="${c[1]}" stop-opacity=".55"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient></defs>`;
+  const handle = d => `<path d="${d}" fill="none" stroke="${N}" stroke-width="10.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c[1]}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round" transform="translate(-1 -1)"/>`;
+  const handles = (i <= 2) ? handle("M30 30H20Q10 30 10 40Q10 58 33 64") + handle("M90 30H100Q110 30 110 40Q110 58 87 64") : "";
+  const shards = dia ? `<polygon points="30,30 11,36 15,56 33,64" fill="url(#${g})" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 36L24 46L33 64M30 30L24 46" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" fill="none"/><polygon points="90,30 109,36 105,56 87,64" fill="url(#${g})" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/><path d="M109 36L96 46L87 64M90 30L96 46" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" fill="none"/>` : "";
+  const back = (i >= 2 ? `<circle class="aura" cx="60" cy="56" r="56" fill="url(#${au})"/>` : "") + (i >= 1 && i <= 4 ? laurel(i === 4 ? "#2de39f" : c[1]) : "") + (i === 3 ? wing(false) : i === 4 ? wing(true) : "");
+  const crown = i >= 2 && !dia ? `<path d="M43 20L45 6L53 13L60 2L67 13L75 6L77 20Z" fill="${GOLD[1]}" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="60" cy="9" r="2.6" fill="${i === 3 ? "#ff3b5c" : i === 4 ? "#2de39f" : "#fff"}" stroke="${N}" stroke-width="1.4"/><path d="M47 16H73" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>` : i === 1 ? star(60, 10, 8, 3.6, c[0]) : "";
+  const crystal = dia ? `<polygon points="30,24 36,8 43,24" fill="#e9fdff" stroke="#4a6cff" stroke-width="2" stroke-linejoin="round"/><polygon points="43,24 52,4 60,24" fill="#bff3ff" stroke="#4a6cff" stroke-width="2" stroke-linejoin="round"/><polygon points="60,24 68,2 77,24" fill="#e9fdff" stroke="#4a6cff" stroke-width="2" stroke-linejoin="round"/><polygon points="77,24 84,6 90,24" fill="#d9c9ff" stroke="#4a6cff" stroke-width="2" stroke-linejoin="round"/>` : "";
+  const emblem = i === 0 ? star(60, 49, 14, 6, c[0], c[2]) : i === 1 ? star(60, 50, 14, 6, "#fff", c[2]) + star(42, 62, 5, 2.4, "#fff", c[2]) + star(78, 62, 5, 2.4, "#fff", c[2])
+    : i === 2 ? star(60, 49, 16, 7, "#fff7c8", c[2]) : i === 3 ? gem(60, 50, 26, 30, "#ff3b5c", "#ffd0d9")
+    : i === 4 ? `<polygon points="50,36 70,36 76,44 76,56 70,64 50,64 44,56 44,44" fill="#2de39f" stroke="${N}" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 36L54 44H66L70 36M44 44H76M44 56H76M54 44V56M66 44V56M50 64L54 56M70 64L66 56" stroke="#d8fff0" stroke-width="1.2" fill="none"/>`
+    : gem(60, 50, 28, 32, "#e9fdff", "#8fd3ff");
+  const facets = dia ? `<path d="M30 24L60 85L90 24M30 50H90M45 24L60 85M75 24L60 85M30 24L45 50L30 50M90 24L75 50" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none"/>` : "";
+  const plinth = `<rect x="44" y="93" width="32" height="8" rx="2.5" fill="${c[1]}" stroke="${N}" stroke-width="3"/><rect x="29" y="100" width="62" height="14" rx="4.5" fill="${dia ? "url(#" + g + ")" : c[2]}" stroke="${N}" stroke-width="3.2"/><rect x="45" y="103.5" width="30" height="7.5" rx="2" fill="${N}"/><text x="60" y="110" text-anchor="middle" font-size="7" font-weight="800" fill="${c[0]}" font-family="KQ,system-ui,sans-serif">${rom}</text>`;
+  const stem = `<rect x="53" y="80" width="14" height="15" fill="url(#${g})" stroke="${N}" stroke-width="3"/><ellipse cx="60" cy="89" rx="11.5" ry="3.6" fill="${c[0]}" stroke="${N}" stroke-width="2.4"/>`;
+  const up = (i === 4 ? sp(10, 18, 7, "", "#8df2c8") + sp(110, 24, 6, "s2", "#8df2c8") : "") + (dia ? sp(10, 16, 8, "", "#fff") + sp(110, 22, 7, "s2", "#fff") + sp(104, 82, 6, "s3", "#e9fdff") + sp(16, 78, 5, "s3", "#ffd9fb") : i === 2 ? sp(12, 22, 6, "", "#fff") + sp(108, 18, 5, "s2", "#fff") : "");
+  return `<svg class="cup t${i} ${dia ? "dia" : ""} ${dim ? "dim" : ""}" viewBox="0 0 120 120" width="${px}" height="${px}" aria-hidden="true">${defs}${back}${handles}${shards}${plinth}${stem}${crown}${crystal}
+  <path d="${bowl}" fill="url(#${g})"/><path d="${bowl}" fill="url(#${m})"/>${facets}
+  <path d="M37 31V50Q38 66 50 75" stroke="#fff" stroke-opacity=".65" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g clip-path="url(#${k})"><polygon class="shn" points="14,10 30,10 18,100 2,100" fill="#fff" opacity=".6"/></g>
+  <path d="${bowl}" fill="none" stroke="${N}" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="25" y="16" width="70" height="10" rx="5" fill="${dia ? "#e9fdff" : c[0]}" stroke="${N}" stroke-width="3.4"/><path d="M33 20.5H62" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
+  ${emblem}${up}</svg>`;
 }

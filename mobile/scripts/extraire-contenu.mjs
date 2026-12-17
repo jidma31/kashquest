@@ -66,12 +66,14 @@ const categoriesDico = lire("CATS");
 const dessins = [
   "// Fichier fabriqué par scripts/extraire-contenu.mjs à partir de index.html. Ne pas modifier.",
   "/* eslint-disable */",
-  "let MGN = 0, CHN = 0;",
+  "let MGN = 0, CHN = 0, cupN = 0;",
   "export const ACCS = " + texteDe("ACCS") + ";",
   "export const ACC_BACK = " + texteDe("ACC_BACK") + ";",
   "export " + fonctionDe("kashyRole"),
   "export " + fonctionDe("kashyDraw"),
   "export " + fonctionDe("chestArt"),
+  "export const LG = " + texteDe("LG") + ";",
+  "export " + fonctionDe("cupSVG"),
 ].join("\n\n");
 writeFileSync(join(sortie, "dessins.js"), dessins);
 
@@ -93,6 +95,17 @@ const traducteur = [
   "export function trHtml(html, langue) { G.lang = langue; const [k, nums] = lngKey(html.replace(/&/g, \"&amp;\")); const t = lngGet(k, nums); return t === null ? null : t.replace(/&nbsp;/g, \"\\u00a0\").replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/&amp;/g, \"&\"); }",
 ].join("\n\n");
 writeFileSync(join(sortie, "traduction-site.js"), traducteur);
+
+// La ligue et le chat : les mêmes règles que le site, recopiées telles quelles.
+// Les listes de mots du filtre doivent rester identiques à celles de Supabase (kq_txt_bad).
+const ligue = [
+  "// Fichier fabriqué par scripts/extraire-contenu.mjs à partir de index.html. Ne pas modifier.",
+  "/* eslint-disable */",
+  ...["KQ_ONLINE", "LG_SIZE", "LG_SOLO", "AV_ANIMALS", "AV_ADJ", "AV_COLS", "BAD_SUB", "BAD_TOK", "BAD_TOK_PSEUDO", "_nrm", "CHAT_APPS", "DISTRESS", "distressed", "CHAT_Q", "CODE_AL", "fmtCode", "normCode", "codeOK"]
+    .map(n => `export const ${n} = ${texteDe(n)};`),
+  ...["lgZones", "lgSolo", "pseudoOK", "msgOK"].map(n => "export " + fonctionDe(n)),
+].join("\n\n");
+writeFileSync(join(sortie, "ligue-site.js"), ligue);
 
 const ecrire = (nom, data) => writeFileSync(join(sortie, nom + ".json"), JSON.stringify(data));
 ecrire("lecons", lecons);

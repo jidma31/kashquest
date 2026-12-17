@@ -1,7 +1,9 @@
 // Jouer : la salle de jeux. L'arcade et les missions sont dans l'appli ; le simulateur arrive ensuite.
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { VueAmis, VueLigue } from "@/ui/ligue";
 import { SITE } from "@/contenu";
 import { prochaineLecon, useJoueur } from "@/etat/joueur";
 import { infoTickets, jeuOuvert, seuil } from "@/etat/arcade";
@@ -11,14 +13,14 @@ import { KashyDessin } from "@/ui/dessin";
 import { IcCadenas, IcOk } from "@/ui/icones";
 import { Barre, Bouton, C, Carte, CarteNuit, Ecran, F, Petit, Section, Sous, Titre, useT } from "@/ui/kit";
 
-export default function Jouer() {
+function Salle() {
   const { j } = useJoueur();
   const t = useT();
   const pass = passOuvert(j);
   const enCours = j.partie && mission(j.partie.id);
   const ouvrir = (id: string) => router.push({ pathname: "/mission/[id]", params: { id } });
   return (
-    <Ecran>
+    <>
       <View style={{ gap: 4 }}>
         <Text style={st.k}>{t("Salle de jeux")}</Text>
         <Titre trait={false} style={{ fontSize: 28, lineHeight: 31 }}>{t("Joue, gagne des XP, bats le marché.")}</Titre>
@@ -110,11 +112,36 @@ export default function Jouer() {
         </Carte>
       ))}
       <Bouton type="lien" titre={t("Jouer sur kashquest.fr")} onPress={() => Linking.openURL(SITE)} />
+    </>
+  );
+}
+
+// Les 3 rubriques de Jouer, comme sur le site : Salle de jeux, Ligue, Amis.
+const RUBRIQUES = [["salle", "Salle de jeux"], ["ligue", "Ligue"], ["amis", "Amis"]] as const;
+type Rubrique = (typeof RUBRIQUES)[number][0];
+
+export default function Jouer() {
+  const t = useT();
+  const [vue, setVue] = useState<Rubrique>("salle");
+  return (
+    <Ecran>
+      <View accessibilityRole="tablist" style={st.puces}>
+        {RUBRIQUES.map(([k, nom]) => (
+          <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: vue === k }} onPress={() => setVue(k)} style={[st.puce, vue === k && st.puceOn]}>
+            <Text style={[st.puceTx, vue === k && { color: C.or2 }]}>{t(nom)}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {vue === "salle" ? <Salle /> : vue === "ligue" ? <VueLigue /> : <VueAmis allerLigue={() => setVue("ligue")} />}
     </Ecran>
   );
 }
 
 const st = StyleSheet.create({
+  puces: { flexDirection: "row", gap: 8 },
+  puce: { borderRadius: 10, borderWidth: 1, borderColor: C.ligne, backgroundColor: C.carte, paddingHorizontal: 12, paddingVertical: 8, minHeight: 40, justifyContent: "center" },
+  puceOn: { backgroundColor: C.encre, borderColor: C.encre },
+  puceTx: { fontFamily: F.noir, fontSize: 13.5, color: C.encre },
   k: { fontFamily: F.noir, fontSize: 13, color: C.orTexte },
   kc: { fontFamily: F.noir, fontSize: 12.5, color: C.orTexte },
   titre: { fontFamily: F.titre, fontSize: 21, color: C.encre },
