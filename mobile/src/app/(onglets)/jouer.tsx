@@ -1,4 +1,4 @@
-// Jouer : la salle de jeux. L'arcade et les missions sont dans l'appli ; le simulateur arrive ensuite.
+// Jouer : la salle de jeux (simulateur, arcade, missions), la Ligue et les Amis.
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -7,6 +7,7 @@ import { VueAmis, VueLigue } from "@/ui/ligue";
 import { SITE } from "@/contenu";
 import { prochaineLecon, useJoueur } from "@/etat/joueur";
 import { infoTickets, jeuOuvert, seuil } from "@/etat/arcade";
+import { SAISON } from "@/etat/simulateur";
 import { LISTE, finie, mission } from "@/etat/missions";
 import { PASS_N, leconsFaites, passOuvert } from "@/etat/regles";
 import { KashyDessin } from "@/ui/dessin";
@@ -37,6 +38,20 @@ function Salle() {
           </View>
         </CarteNuit>
       ) : null}
+
+      <Section titre={t("Simulateur")} />
+      <CarteNuit style={{ gap: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <KashyDessin taille={72} tenue="trader" />
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={st.nuitK}>{t("Gère ton portefeuille")}</Text>
+            <Text style={st.nuitT}>{t("Saison d'entraînement")}</Text>
+          </View>
+        </View>
+        <Text style={st.nuitD}>{t("10 000 € virtuels, 26 semaines, des actions et des ETF. Bats le Rival Équilibre !")}</Text>
+        {j.sim && j.sim.w < SAISON ? <Text style={st.nuitM}>{t("Semaine §1 / §2", j.sim.w, SAISON)}</Text> : j.nseas ? <Text style={st.nuitM}>{t("§1 saisons jouées", j.nseas)}{j.flags.rivalwin ? " · " + t("Rival battu") : ""}</Text> : null}
+        <Bouton type="or" titre={j.sim && j.sim.w < SAISON ? t("Reprendre") : t("Commencer une saison")} onPress={() => router.push("/simulateur")} />
+      </CarteNuit>
 
       <Section titre={t("Arcade")} />
       {([["kashy-run", "Kashy Run", "Course sans fin qui accélère. Évite les arnaques, enchaîne les combos, bats ton record.", j.arc.best],
@@ -103,14 +118,6 @@ function Salle() {
 
       <Petit>{t("Simulation pédagogique, sans argent réel et sans conseil en investissement. Les prix sont arrondis et approximatifs, hors dividendes. Les performances passées ne préjugent pas des performances futures.")}</Petit>
 
-      <Section titre={t("Bientôt dans l'appli")} />
-      {([["Simulateur", "Gère ton portefeuille", "Actions, ETF, et un rival IA à battre."]] as const).map(([k, titre, d]) => (
-        <Carte key={k} style={{ gap: 4 }}>
-          <Text style={st.kc}>{t(k)}</Text>
-          <Text style={st.titre}>{t(titre)}</Text>
-          <Sous style={{ fontSize: 14 }}>{t(d)}</Sous>
-        </Carte>
-      ))}
       <Bouton type="lien" titre={t("Jouer sur kashquest.fr")} onPress={() => Linking.openURL(SITE)} />
     </>
   );

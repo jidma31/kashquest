@@ -43,7 +43,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#E9C657"
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "scheme": "kashquest",
     "experiments": {

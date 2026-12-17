@@ -73,6 +73,7 @@ const dessins = [
   "export " + fonctionDe("kashyDraw"),
   "export " + fonctionDe("chestArt"),
   "export const LG = " + texteDe("LG") + ";",
+  "export " + fonctionDe("rivalSVG"),
   "export " + fonctionDe("cupSVG"),
 ].join("\n\n");
 writeFileSync(join(sortie, "dessins.js"), dessins);
@@ -107,6 +108,8 @@ const ligue = [
 ].join("\n\n");
 writeFileSync(join(sortie, "ligue-site.js"), ligue);
 
+
+
 const ecrire = (nom, data) => writeFileSync(join(sortie, nom + ".json"), JSON.stringify(data));
 ecrire("lecons", lecons);
 ecrire("mondes", mondes);
@@ -123,5 +126,15 @@ ecrire("articles", articles);
 ecrire("missions", missions);
 ecrire("fiches", fiches);
 ecrire("categories-dico", categoriesDico);
+// Le simulateur : les titres avec leurs paramètres de prix, les événements, les rivaux et leurs répliques.
+ecrire("marche", {
+  titres: lire("INSTR").map(({ id, type, name, sub, p0, mu, vol, tags }) => ({ id, type, name, sub, p0, mu, vol, tags })),
+  evenements: lire("EVENTS"),
+  rivaux: lire("BOTS"),
+  repliques: lire("RV_LINES"),
+  etourdi: lire("RV_FAINT"),
+  questions: lire("COACH_Q"),
+  saison: lire("SEASON"), frais: lire("FEE"), depart: lire("CASH0"),
+});
 
 console.log(`OK : ${lecons.length} leçons, ${missions.length} missions, ${dico.length} mots, ${articles.length} fiches, ${mondes.length} mondes, ${Object.keys(videoDeLecon).length} vidéos, ${Object.keys(traductions.cles).length} phrases traduites.`);

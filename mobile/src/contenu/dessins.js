@@ -274,6 +274,33 @@ export const LG = [
   { id:"diamant", n:"Diamant Cristal", col:["#e9fdff", "#7fe7ff", "#7d8bff"] }
 ];
 
+export function rivalSVG(kind, mood, px){
+  const A = kind === "audacieux", N = "#1b1f5e", g = "rg" + (++cupN), fc = A ? ["#ffb08a", "#ff6a3d"] : ["#a6defc", "#4aa3e8"], acc = A ? "#e0143c" : "#ffc233";
+  const lose = mood === "lose", smug = mood === "smug";
+  const BR = { flat:["M29 26Q36 21 44 26", "M56 26Q64 21 71 26"], smug:["M29 24Q36 19 44 24", "M56 24Q64 19 71 24"], sad:["M29 33L44 27", "M71 33L56 27"] };
+  const brow = k => `<path d="${BR[k][0]}" stroke="${N}" stroke-width="4.4" stroke-linecap="round"/><path d="${BR[k][1]}" stroke="${N}" stroke-width="4.4" stroke-linecap="round"/>`;
+  const eyeS = (cx, sm) => `<ellipse cx="${cx}" cy="44" rx="8" ry="9" fill="#fff" stroke="${N}" stroke-width="2.4"/><circle cx="${cx + 1}" cy="44" r="3.6" fill="${N}"/><circle cx="${cx + 2.2}" cy="42.4" r="1.2" fill="#fff"/>`;
+  const eyeX = cx => `<path d="M${cx - 6} 38L${cx + 6} 50M${cx + 6} 38L${cx - 6} 50" stroke="${N}" stroke-width="3.2" stroke-linecap="round"/>`;
+  const rings = A ? "" : `<circle cx="37" cy="44" r="12" fill="none" stroke="${N}" stroke-width="2.4"/><circle cx="63" cy="44" r="12" fill="none" stroke="${N}" stroke-width="2.4"/><path d="M49 43H51" stroke="${N}" stroke-width="2.4"/>`;
+  const mSad = `<path d="M38 65Q50 53 62 65" stroke="${N}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`, mSmug = `<path d="M33 54Q50 76 67 54Z" fill="#7a1230" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><path d="M40 62Q50 70 60 62Q50 58 40 62Z" fill="#ff7aa2"/><path d="M38 54H62" stroke="#fff" stroke-width="4"/>`, mFlat = `<path d="M36 56Q50 70 64 56" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+  const face = lose ? `<g class="pre">${eyeS(37, true)}${eyeS(63, true)}${rings}${brow("smug")}${mSmug}</g><g class="post">${eyeX(37)}${eyeX(63)}${brow("sad")}${mSad}</g>`
+    : `${eyeS(37, smug)}${eyeS(63, smug)}${rings}${brow(smug ? "smug" : "flat")}${smug ? mSmug : mFlat}`;
+  const star = (x, y, r) => { let q = ""; for (let n = 0; n < 10; n++){ const a = -Math.PI / 2 + n * Math.PI / 5, rr = n % 2 ? r * .45 : r; q += (x + rr * Math.cos(a)).toFixed(1) + "," + (y + rr * Math.sin(a)).toFixed(1) + " "; } return `<polygon points="${q}" fill="#ffd54a" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/>`; };
+  return `<svg viewBox="-6 -22 112 130" width="${px}" height="${px * 130 / 112}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fc[0]}"/><stop offset="1" stop-color="${fc[1]}"/></linearGradient></defs>
+  <g class="flag"><path d="M92 100V50" stroke="${N}" stroke-width="3" stroke-linecap="round"/><path class="fl" d="M92 50L108 56L92 64Z" fill="#fff" stroke="${N}" stroke-width="2" stroke-linejoin="round"/></g>
+  <path d="M16 102Q16 74 50 72Q84 74 84 102Z" fill="#2a2f9e" stroke="${N}" stroke-width="3" stroke-linejoin="round"/><path d="M41 72L50 85L59 72Z" fill="#fff" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 80L45 86L48 102H52L55 86Z" fill="${acc}" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/>
+  <rect x="18" y="12" width="64" height="60" rx="20" fill="url(#${g})" stroke="${N}" stroke-width="3.4"/>
+  ${A ? `<rect x="17" y="17" width="66" height="9" rx="3" fill="${acc}" stroke="${N}" stroke-width="2.4"/><path d="M82 19L95 12L91 24L82 25Z" fill="${acc}" stroke="${N}" stroke-width="2.2" stroke-linejoin="round"/>` : `<path d="M18 30Q16 9 50 9Q84 9 82 30Q70 19 50 19Q32 19 18 30Z" fill="${N}"/>`}
+  <path class="spikes" d="M24 14L18 -2L33 9L38 -8L46 8L52 -10L58 8L66 -8L71 9L84 -2L78 14Z" fill="${N}" stroke="${N}" stroke-width="2" stroke-linejoin="round"/>
+  ${face}
+  <path class="tear t1" d="M30 52Q26 60 30 63Q34 60 30 52Z" fill="#7fd6ff" stroke="${N}" stroke-width="1.4"/><path class="tear t2" d="M70 52Q66 60 70 63Q74 60 70 52Z" fill="#7fd6ff" stroke="${N}" stroke-width="1.4"/>
+  <rect class="soot" x="18" y="12" width="64" height="60" rx="20" fill="#2b2420"/>
+  <g class="smoke"><circle cx="34" cy="4" r="5" fill="#9aa0b8"/><circle cx="52" cy="-2" r="6.5" fill="#9aa0b8"/><circle cx="68" cy="4" r="5" fill="#9aa0b8"/></g>
+  <g class="stars"><g class="sr">${star(28, 4, 7)}${star(50, -2, 6)}${star(72, 4, 7)}</g></g>
+  <path class="cloud" d="M20 -2Q10 -2 10 -9Q10 -16 19 -16Q22 -24 33 -22Q40 -30 51 -24Q62 -30 69 -21Q80 -22 83 -14Q92 -13 91 -6Q90 -2 80 -2Z" fill="#59607c" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon class="bolt" points="58,-4 38,28 50,28 38,62 68,22 55,22 68,-4" fill="#ffe14d" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+}
+
 export function cupSVG(i, px, dim){
   const c = LG[i].col, id = ++cupN, N = "#1b1f5e", g = "cg" + id, m = "cm" + id, k = "ck" + id, au = "ca" + id, dia = i === 5;
   const rom = ["I", "II", "III", "IV", "V", "VI"][i], f1 = n => n.toFixed(1);

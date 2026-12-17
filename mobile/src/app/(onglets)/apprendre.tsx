@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CYCLES, LECONS, MONDES, NUMERO, VIDEO_DE_LECON, leconsDuMonde, mondeDeLecon } from "@/contenu";
-import { cycleOuvert, leconFaite, leconVerrouillee, leconsReussies, mondeFini, prochaineLecon, useJoueur } from "@/etat/joueur";
+import { cycleOuvert, etapeFaite, leconFaite, leconVerrouillee, leconsReussies, mondeFini, prochaineLecon, useJoueur } from "@/etat/joueur";
 import { mission } from "@/etat/missions";
 import { Coffre } from "@/ui/dessin";
 import { Badge, Barre, C, Carte, Ecran, F, Petit, Texte, Titre, useT } from "@/ui/kit";
@@ -145,6 +145,22 @@ function Parcours() {
                         <View style={{ flex: 1, gap: 1 }}>
                           <Text style={st.titreLecon}>{t(mi.title)}</Text>
                           <Text style={st.statut}>{t("Mission")} · {fait ? t("Terminée") : "+20 XP"}</Text>
+                        </View>
+                        <View style={st.plus}><Text style={st.plusTx}>+</Text></View>
+                      </Pressable>
+                    );
+                  })}
+                  {m.nodes.filter(n => n[0] === "s" || n[0] === "r").map(n => {
+                    const fait = etapeFaite(j, n as [string, string]), sim = n[0] === "s";
+                    const sous = sim ? "Simulateur" : j.flags.rivalwin ? "Rival battu" : (j.nseas || 0) ? `${j.nseas} saison sur 2 · ou bats-le` : "2 saisons face à lui, ou bats-le";
+                    return (
+                      <Pressable key={n[0]} accessibilityRole="button" onPress={() => router.push("/simulateur")} style={({ pressed }) => [st.lecon, pressed && { opacity: 0.8 }]}>
+                        <View style={[st.num, fait ? st.numFait : { backgroundColor: C.encre }]}>
+                          {fait ? <IcOk couleur="#5B3B00" taille={18} /> : <Text style={[st.numTx, { color: C.or2 }]}>{sim ? "€" : "IA"}</Text>}
+                        </View>
+                        <View style={{ flex: 1, gap: 1 }}>
+                          <Text style={st.titreLecon}>{t(sim ? "Ton premier portefeuille" : "Défier le rival IA")}</Text>
+                          <Text style={st.statut}>{t(sous)}</Text>
                         </View>
                         <View style={st.plus}><Text style={st.plusTx}>+</Text></View>
                       </Pressable>

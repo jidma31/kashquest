@@ -7,6 +7,7 @@ import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau } from "@/contenu";
 import { coffreOuvert, defiDuJour, defiFait, dstr, figerPalier, qday, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
 import { lireCode, type Site } from "./sauvegarde";
 import { programmerRappels } from "./rappels";
+import { SAISON, avancer, bilanSaison, copie, nouvelleSaison as saisonNeuve, ordre, type Saison } from "./simulateur";
 import { cycleActuel, enLigne, envoyerXp, finirCycle, lireLigue, nouvelleLigue, profilComplet, type Cercle, type Ligue, type Profil } from "./ligue";
 import { agir, bilan, finie, mission, nouvellePartie, type Action, type Partie } from "./missions";
 
@@ -42,13 +43,17 @@ export type Joueur = {
   lg: Ligue;                    // ligue en cours (G.lg)
   circles: Cercle[];            // cercles de chat (G.circles)
   blk: string[];                // joueurs bloqués (G.blk)
+  sim: Saison | null;           // saison du simulateur en cours (P sur le site)
+  nseas: number;                // saisons terminées (G.nseas)
+  sids: string[];               // identifiants des saisons déjà comptées (G.sids)
+  voix: boolean;                // la voix du rival est activée
   site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
 const VIDE: Joueur = {
   xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
   xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
-  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, prof: null, lg: nouvelleLigue(), circles: [], blk: [], site: {},
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, prof: null, lg: nouvelleLigue(), circles: [], blk: [], sim: null, nseas: 0, sids: [], voix: true, site: {},
 };
 const CLE = "kq_app_v1";
 
@@ -89,6 +94,10 @@ type Actions = {
   ouvrirCoffreMonde: (id: string) => boolean;
   retourArcade: (o: { tix?: number; day?: { d: string; n: number }; xp?: number; best?: number; jet?: number }) => void;
   synchroLigue: () => Promise<void>;
+  commencerSaison: () => void;
+  avancerSemaine: () => void;
+  passerOrdre: (id: string, achat: boolean) => void;
+  changerMontant: (m: number | "max") => void;
   profil: () => Profil;
   annoncer: (liste: string[]) => void;
 };
@@ -281,6 +290,38 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     enregistrer(n); annoncer(msg);
   };
 
+  // ---- Simulateur ----
+  // Une décision (semaine ou ordre) compte comme les missions : quête « 6 décisions » et 1 XP (20 au plus par jour).
+  const decision = (n: Joueur, msg: string[]) => {
+    toucherJour(n, msg);
+    const q = { ...qday(n) };
+    n.q = q; q.acts += 1; n.acts = (n.acts || 0) + 1;
+    if ((q.pxp ?? 0) < 20) { q.pxp = (q.pxp ?? 0) + 1; n.xp += 1; n.xpTot = (n.xpTot || 0) + 1; ajouterLigue(n, 1); }
+  };
+  const commencerSaison = () => { const n: Joueur = { ...ref.current, sim: saisonNeuve() }, msg: string[] = []; toucherJour(n, msg); enregistrer(n); annoncer(msg); };
+  const changerMontant = (m: number | "max") => { const a = ref.current; if (a.sim) enregistrer({ ...a, sim: { ...a.sim, amt: m } }); };
+  const passerOrdre = (id: string, achat: boolean) => {
+    const a = ref.current; if (!a.sim) return;
+    const n: Joueur = { ...a, sim: copie(a.sim) }, msg: string[] = [];
+    ordre(n.sim!, id, achat); decision(n, msg); verifier(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+  const avancerSemaine = () => {
+    const a = ref.current; if (!a.sim || a.sim.w >= SAISON) return;
+    const n: Joueur = { ...a, sim: copie(a.sim) }, msg: string[] = [];
+    avancer(n.sim!); decision(n, msg);
+    // Fin de saison : +30 XP la première fois, la saison compte pour le défi du rival, et les badges.
+    if (n.sim!.w >= SAISON) {
+      const b = bilanSaison(n.sim!);
+      if (!n.sids.includes(n.sim!.sid)) { n.sids = [...n.sids, n.sim!.sid].slice(-20); n.nseas = (n.nseas || 0) + 1; }
+      if (b.gagne) n.flags = { ...n.flags, rivalwin: 1 };
+      if (b.titre === "Profil : le diversifié") n.flags = { ...n.flags, diversifie: 1 };
+      gagnerDans(n, "season", 30, msg);
+    }
+    verifier(n, msg);
+    enregistrer(n); annoncer(msg);
+  };
+
   // L'avatar de ligue, créé la première fois avec un identifiant au hasard.
   const profil = () => {
     const a = ref.current;
@@ -298,7 +339,7 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade, synchroLigue, profil, annoncer }}>
+    <Ctx.Provider value={{ j, pret, messages, gagner, changer: m => enregistrer({ ...ref.current, ...m }), remettreAZero: () => enregistrer(VIDE), repondreDefi, ouvrirCoffre, compter, importer, commencerMission, decider, quitterMission, ouvrirCoffreMonde, retourArcade, synchroLigue, profil, annoncer, commencerSaison, avancerSemaine, passerOrdre, changerMontant }}>
       {children}
     </Ctx.Provider>
   );
@@ -315,11 +356,12 @@ export const leconFaite = (j: Joueur, k: number) => !!j.fait["quiz:" + k];
 export const leconsReussies = (j: Joueur) => LECONS.filter(l => leconFaite(j, l.k)).length;
 
 // Une étape d'un monde est-elle faite ? (pnode sur le site)
-// Le simulateur (« s ») et le rival (« r ») ne sont pas encore dans l'appli : on ne les compte pas.
 export function etapeFaite(j: Joueur, n: [string, string | number]) {
   if (n[0] === "l") return !!j.fait["quiz:" + n[1]];
   if (n[0] === "v") return !!j.fait["vid:" + n[1]];
   if (n[0] === "m") return !!j.fait["sc:" + n[1]];
+  if (n[0] === "s") return !!j.fait.season;                          // une saison du simulateur terminée
+  if (n[0] === "r") return !!j.flags.rivalwin || (j.nseas || 0) >= 2; // battre le rival, ou 2 saisons face à lui
   return true;
 }
 export const mondeFini = (j: Joueur, m: (typeof MONDES)[number]) => m.nodes.every(n => etapeFaite(j, n as [string, string | number]));

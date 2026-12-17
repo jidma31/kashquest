@@ -5,3 +5,4 @@ export function chestArt(etat: "locked" | "ready" | "open", px: number, anim?: b
 export const ACCS: Record<string, string>;
 export const LG: { id: string; n: string; col: string[] }[];
 export function cupSVG(tier: number, px: number, dim?: boolean): string;
+export function rivalSVG(kind: "equilibre" | "audacieux", mood: "neutral" | "smug" | "lose", px: number): string;
