@@ -1,15 +1,23 @@
 // Point de départ de l'appli : polices, état du joueur, et la pile d'écrans.
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { View, ActivityIndicator } from "react-native";
+import { useEffect } from "react";
+import { View } from "react-native";
 import { JoueurProvider, useJoueur } from "@/etat/joueur";
 import { C } from "@/ui/kit";
 import { Messages } from "@/ui/jour";
 
+// L'écran de lancement (la pièce K sur fond bleu nuit) reste affiché jusqu'à ce que
+// les polices et la progression soient chargées.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ duration: 300, fade: true });
+
 function Pile() {
   const { pret } = useJoueur();
-  if (!pret) return <View style={{ flex: 1, backgroundColor: C.fond, justifyContent: "center" }}><ActivityIndicator color={C.or} /></View>;
+  useEffect(() => { if (pret) SplashScreen.hideAsync().catch(() => {}); }, [pret]);
+  if (!pret) return <View style={{ flex: 1, backgroundColor: C.fond }} />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.fond } }}>
       <Stack.Screen name="(onglets)" />

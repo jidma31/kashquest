@@ -49,7 +49,7 @@ function nettoyer(v: unknown, prof: number): unknown {
 }
 
 // Les champs que l'appli connaît, avec leur nom sur le site.
-const CONNUS = ["xp", "done", "start", "startSet", "lang", "openAll", "xpTot", "days", "streak", "jk", "q", "daily", "badges", "rw", "acc", "skin", "flags", "acts", "reads", "dt"];
+const CONNUS = ["xp", "done", "start", "startSet", "lang", "openAll", "xpTot", "days", "streak", "jk", "q", "daily", "badges", "rw", "acc", "skin", "flags", "acts", "reads", "dt", "remH", "remN"];
 
 // Appli → site : le code à coller sur kashquest.fr (Moi, Réglages, Sauvegarde).
 export function ecrireCode(j: Joueur) {
@@ -57,7 +57,7 @@ export function ecrireCode(j: Joueur) {
     ...j.site,
     xp: j.xp, xpTot: j.xpTot, done: j.fait, start: j.depart ?? 0, startSet: j.depart !== null, lang: j.langue, openAll: j.toutOuvert,
     days: j.days, streak: j.streak, jk: j.jk, q: j.q ?? undefined, daily: j.daily ?? undefined, badges: j.badges, rw: j.rw,
-    acc: j.acc, skin: j.skin, flags: j.flags, acts: j.acts, reads: j.reads, dt: j.dt ?? undefined,
+    acc: j.acc, skin: j.skin, flags: j.flags, acts: j.acts, reads: j.reads, dt: j.dt ?? undefined, remH: j.remH, remN: j.remN,
   };
   const b = enBase64(versOctets(JSON.stringify(G))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return "KQ1." + b + "." + somme(b);
@@ -86,6 +86,7 @@ export function lireCode(texte: string, actuel: Joueur, vide: Joueur): Joueur | 
       jk: typeof o.jk === "number" ? o.jk : 1, q: o.q || null, daily: o.daily || null,
       badges: o.badges || {}, rw: o.rw || {}, acc: typeof o.acc === "string" ? o.acc : "", skin: typeof o.skin === "string" ? o.skin : "or",
       flags: o.flags || {}, acts: +o.acts || 0, reads: +o.reads || 0, site,
+      remH: [12, 17, 18, 19, 20].includes(+o.remH) ? +o.remH : 18, remN: !!o.remN,
       dt: o.dt && typeof o.dt === "object" ? { d: String(o.dt.d || ""), t: +o.dt.t || 0, s: +o.dt.s || 0 } : null,
     };
   } catch {

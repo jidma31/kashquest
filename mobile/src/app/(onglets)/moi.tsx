@@ -5,6 +5,7 @@ import { CYCLES, LECONS, VIDEO_DE_LECON, niveau } from "@/contenu";
 import { leconsReussies, serie, useJoueur, type Joueur, type Langue } from "@/etat/joueur";
 import { BADGES, RECOMPENSES, SUCCES, leconsFaites } from "@/etat/regles";
 import { ecrireCode } from "@/etat/sauvegarde";
+import { HEURES, autoriser } from "@/etat/rappels";
 import { KashyDessin, SKINS } from "@/ui/dessin";
 import { IcCadenas, IcOk } from "@/ui/icones";
 import { QuetesDuJour } from "@/ui/jour";
@@ -169,6 +170,27 @@ export default function Moi() {
               ))}
             </View>
           </Carte>
+          {Platform.OS !== "web" ? (
+            <Carte>
+              <Section titre={t("Rappel quotidien")} />
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <Texte style={{ flex: 1, color: C.doux, fontSize: 15 }}>{t("Pour garder ta flamme allumée, choisis l'heure de ton rappel.")}</Texte>
+                <Switch value={j.remN} accessibilityLabel={t("Rappel quotidien")} trackColor={{ true: C.or, false: C.ligne }} thumbColor="#fff"
+                  onValueChange={async v => {
+                    if (v && !(await autoriser())) { Alert.alert(t("Rappel quotidien"), t("Autorise les notifications de Kash Quest dans les réglages du téléphone.")); return; }
+                    changer({ remN: v });
+                  }} />
+              </View>
+              {j.remN ? (
+                <View style={st.choix2}>
+                  {HEURES.map(h => (
+                    <Choix key={h} on={j.remH === h} onPress={() => changer({ remH: h })}><Text style={st.choixTx}>{h} h</Text></Choix>
+                  ))}
+                </View>
+              ) : null}
+              <Petit>{t("Pas de message si tu as déjà joué ce jour-là.")}</Petit>
+            </Carte>
+          ) : null}
           <Carte>
             <Section titre={t("Mode démo")} />
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -220,6 +242,7 @@ const st = StyleSheet.create({
   etoile: { width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: C.ligne },
   badge: { flexBasis: "45%", flexGrow: 1, alignItems: "center", gap: 4, padding: 10, borderRadius: 14, borderWidth: 1.5, borderColor: C.ligne, backgroundColor: C.pale },
   badgeRond: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: C.ligne, alignItems: "center", justifyContent: "center", backgroundColor: C.carte },
+  choix2: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   champ: { minHeight: 70, borderWidth: 1.5, borderColor: C.ligne, borderRadius: 12, padding: 12, fontFamily: F.corps, fontSize: 14, color: C.encre, backgroundColor: C.pale, textAlignVertical: "top" },
   choixTx: { fontFamily: F.gras, fontSize: 15.5, color: C.encre },
 });

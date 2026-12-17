@@ -2,9 +2,11 @@
 // Il est gardé dans le téléphone (AsyncStorage) et rechargé au lancement.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { AppState } from "react-native";
 import { LECONS, MONDES, leconsDuMonde, mondeDeLecon, niveau } from "@/contenu";
 import { coffreOuvert, defiDuJour, defiFait, dstr, figerPalier, qday, quetes, serieDuJour, toucherJour, verifier, type Jour } from "./regles";
 import { lireCode, type Site } from "./sauvegarde";
+import { programmerRappels } from "./rappels";
 import { agir, bilan, finie, mission, nouvellePartie, type Action, type Partie } from "./missions";
 
 export type Langue = "fr" | "en" | "es";
@@ -33,13 +35,15 @@ export type Joueur = {
   partie: Partie | null;        // mission en cours (S sur le site)
   // Arcade : sur le site, ces valeurs sont dans localStorage (kq_arc_tix, kq_arc_day, kq_arcade_best, kq_jet_best).
   arc: { tix: number; day: { d: string; n: number }; best: number; jet: number };
+  remH: number;                 // heure du rappel quotidien (G.remH)
+  remN: boolean;                // rappel activé (G.remN)
   site: Site;                   // champs du site que l'appli ne gère pas encore, gardés tels quels
 };
 
 const VIDE: Joueur = {
   xp: 0, fait: {}, depart: null, langue: "fr", toutOuvert: false,
   xpTot: 0, days: {}, streak: { last: "", n: 0, best: 0 }, jk: 1, q: null, daily: null,
-  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, site: {},
+  badges: {}, rw: {}, acc: "", skin: "or", flags: {}, acts: 0, reads: 0, dt: null, partie: null, arc: { tix: 1, day: { d: "", n: 0 }, best: 0, jet: 0 }, remH: 18, remN: false, site: {},
 };
 const CLE = "kq_app_v1";
 
@@ -91,6 +95,14 @@ export function JoueurProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(CLE)
       .then(txt => { if (txt) { const n = migrer(JSON.parse(txt)); setJ(n); ref.current = n; } })
       .finally(() => setPret(true));
+  }, []);
+
+  // Rappels : on reprogramme quand le réglage change, quand un jour est joué, et quand l'appli revient au premier plan.
+  const nbJours = Object.keys(j.days).length;
+  useEffect(() => { if (pret) programmerRappels(ref.current); }, [pret, j.remN, j.remH, j.langue, nbJours]);
+  useEffect(() => {
+    const abo = AppState.addEventListener("change", e => { if (e === "active") programmerRappels(ref.current); });
+    return () => abo.remove();
   }, []);
 
   const [messages, setMessages] = useState<{ id: number; texte: string }[]>([]);
