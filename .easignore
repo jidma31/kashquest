@@ -1,0 +1,15 @@
+# Pour EAS Build : on n'envoie que l'appli (dossier mobile), pas le site.
+/*
+!/mobile
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
+/mobile/web-build/
+/mobile/store/
+/mobile/expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.DS_Store
